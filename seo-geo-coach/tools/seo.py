@@ -55,6 +55,7 @@ import gsc_report
 import i18n
 import moved
 import panel
+import platforms
 import site_profile
 import site_audit
 import store
@@ -112,6 +113,19 @@ def split(text):
     return [x.strip() for x in re.split(r"[,，、\n]", text or "") if x.strip()]
 
 
+def own(url):
+    """只收自己的網站。給 Facebook 專頁或蝦皮賣場時先擋下來，不然會去檢查整個平台。"""
+    full = url if "://" in url else "https://" + url
+    host = urlsplit(full).netloc
+    if "://" not in url and ("." not in host.strip(".") or "@" in host or " " in url):
+        sys.exit(t(f"「{url}」不是網址。網址像這樣：https://example.com\n給 AI：問使用者的網址，或用網頁搜尋找到後請使用者確認。還沒有網站就執行 setup --no-site --company 名稱。",
+                   f"“{url}” is not a web address. An address looks like https://example.com\nFor the AI: ask the user for it, or search the web and have the user confirm. If there is no website yet, run setup --no-site --company NAME."))
+    if kind := platforms.borrowed(host):
+        sys.exit(t(f"這是{kind[0]}，不是自己的網站，所以不能檢查。\n給 AI：先問使用者有沒有自己的網站，例如名片、招牌或簡介裡的網址，有就用那個網址執行 setup。沒有的話，執行 setup --no-site --company 名稱，再照 `core/situations.md` 的「還沒有網站」做。",
+                   f"This is {kind[1]}, not the user's own website, so it can't be checked.\nFor the AI: ask whether they have a website of their own, such as the address on a business card, a sign or a profile. If so, run setup with that address. If not, run setup --no-site --company NAME and follow “No website yet” in `core/situations.en.md`."))
+    return full
+
+
 def apply_site(cfg, x):
     for k in ("company", "goal", "editor", "vendor", "market", "platform"):
         if getattr(x, k, None):
@@ -128,7 +142,7 @@ def apply_site(cfg, x):
             sys.exit(t("沒有這個行業代號：", "Unknown industry code: ") + listed(bad) + t("。可用：", ". Choose from: ") + listed(f"{k} ({t(v['name'], v['name_en'])})" for k, v in known.items()))
         cfg["industries"] = want
     for a in getattr(x, "add_site", None) or []:
-        if (o := site_audit.base_of(a if "://" in a else "https://" + a)) not in cfg["sites"]:
+        if (o := site_audit.base_of(own(a))) not in cfg["sites"]:
             cfg["sites"].append(o)
     for spec in getattr(x, "page_type", None) or []:
         k, _, pats = spec.partition("=")
@@ -297,11 +311,11 @@ def setup(x):
         sys.exit(t("請給網址。還沒有網站就用：setup --no-site --company 名稱", "Give the address. No website yet? Use: setup --no-site --company NAME"))
     base, status, html = "", 0, ""
     if x.url:
-        first = x.url[0] if "://" in x.url[0] else "https://" + x.url[0]
+        first, *more = map(own, x.url)
         status, final, html = site_audit.fetch(first)
         if status in site_audit.SMALL and "://" not in x.url[0] and (plain := site_audit.fetch("http://" + x.url[0]))[0] == 200:
             status, final, html = plain
-        landed = final if status == 200 else first
+        landed = own(final) if status == 200 else first
         root_ok = urlsplit(landed).path in ("", "/") or site_audit.fetch(site_audit.origin(landed) + "/")[0] == 200
         base = site_audit.base_of(landed, root_ok)
         if status == 200 and landed.rstrip("/") != base:  # 給的是內頁時，另外讀首頁
@@ -324,7 +338,7 @@ def setup(x):
 
     cfg = {**store.EMPTY, **store.read("site.json", {})}
     if base:
-        cfg["sites"] = list(dict.fromkeys([*cfg["sites"], base, *(site_audit.base_of(u if "://" in u else "https://" + u) for u in x.url[1:])]))
+        cfg["sites"] = list(dict.fromkeys([*cfg["sites"], base, *map(site_audit.base_of, more)]))
     store.place_files(folder, bool(cfg["sites"]))
     home = site_audit.extract(base, base + "/", 200, html, cfg) if status == 200 else None
     if home:

@@ -101,6 +101,16 @@
 5. **網域用公司的名義買，** 帳號自己保管，打開自動續約。不要讓廠商用他的帳號幫你買。
 6. 網站上線後，執行 `setup 網址 --folder 原本的資料夾名稱`，進度會接在一起。
 
+**只有粉絲專頁或 Instagram 時，** 先把它當成你的第一頁來寫：
+
+- 帳號設成公開。Instagram 還要換成專業帳號，Google 才可能收錄照片和影片。
+- 名稱寫店名和做什麼。簡介第一行寫在哪裡、賣什麼、怎麼買。
+- 電話、地址、營業時間填進欄位，和 Google 商家檔案一模一樣。
+- 價格、時間和怎麼預約，用文字寫成一篇置頂貼文，不要只放圖片。
+- 私訊裡最常回答的三題，也寫成公開貼文。私訊和限時動態，Google 和 AI 都看不到。
+
+只有蝦皮這類賣場時，看 `modules/audit/shop.md` 的「只有賣場，沒有自己的網站」。
+
 ## 網站只有一頁
 
 先請使用者點選單裡的項目，看網址列有沒有變：
@@ -155,5 +165,5 @@
 - 網頁索引報表 https://support.google.com/webmasters/answer/7440203 ｜安全性問題 https://support.google.com/webmasters/answer/9044101
 - 檢舉評論 https://support.google.com/business/answer/4596773 ｜勒索表單 https://support.google.com/business/contact/merchant_extortion ｜評論規定 https://support.google.com/contributionpolicy/answer/7400114
 - 商家檔案規定 https://support.google.com/business/answer/3038177 ｜要求擁有權 https://support.google.com/business/answer/4566671
-- 著作權移除 https://support.google.com/legal/troubleshooter/1114905
+- 著作權移除 https://support.google.com/legal/troubleshooter/1114905 ｜Instagram 和搜尋引擎 https://help.instagram.com/147542625391305
 - 網址裡的 `#` https://developers.google.com/search/docs/crawling-indexing/url-structure ｜一頁式廣告詐騙的特徵（刑事局說明，中央社報導）https://www.cna.com.tw/news/asoc/201906260208.aspx

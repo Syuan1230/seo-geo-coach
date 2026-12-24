@@ -101,6 +101,16 @@ Run `setup --no-site --company NAME` first. It creates the folder and a blank co
 5. **Buy the domain in the company's name,** keep the account yourself and turn on auto-renewal. Don't let a supplier buy it in theirs.
 6. When the site is live, run `setup ADDRESS --folder ORIGINAL-FOLDER` and your progress carries on.
 
+**If you only have a Facebook Page or Instagram,** treat it as your first web page:
+
+- Make the account public. On Instagram, also switch to a professional account, or Google won't index your photos and videos.
+- Put what you do in the name, next to the business name. Use the first line of the bio for where you are, what you sell and how to buy.
+- Fill in the phone, address and opening hours fields, exactly as in your Google Business Profile.
+- Write prices, times and how to book as text in a pinned post, not only in a picture.
+- Turn the three questions you answer most often in private messages into public posts. Google and AI can't see messages or stories.
+
+If you only have a marketplace store, see “Selling on a marketplace without your own site” in `modules/audit/shop.en.md`.
+
 ## A one-page website
 
 Ask the user to click the menu items and watch the address bar:
@@ -155,5 +165,5 @@ Ask the user to click the menu items and watch the address bar:
 - Page indexing report https://support.google.com/webmasters/answer/7440203, security issues https://support.google.com/webmasters/answer/9044101
 - Reporting reviews https://support.google.com/business/answer/4596773, extortion form https://support.google.com/business/contact/merchant_extortion, review rules https://support.google.com/contributionpolicy/answer/7400114
 - Business Profile rules https://support.google.com/business/answer/3038177, requesting ownership https://support.google.com/business/answer/4566671
-- Copyright removal https://support.google.com/legal/troubleshooter/1114905
+- Copyright removal https://support.google.com/legal/troubleshooter/1114905 | Instagram and search engines https://help.instagram.com/147542625391305
 - `#` in addresses https://developers.google.com/search/docs/crawling-indexing/url-structure, FTC advice on ads with very low prices https://consumer.ftc.gov/consumer-alerts/2025/08/social-media-ad-super-low-prices-well-known-brands-could-be-scam

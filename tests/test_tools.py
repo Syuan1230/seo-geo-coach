@@ -809,6 +809,21 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("說得出三件事", run(tool, "status", cwd=site).stdout)
         srv.shutdown()
 
+    def test_addresses_that_are_not_a_website(self):
+        """給粉絲專頁、賣場或店名時要先擋下來，不能跑去檢查整個 Facebook。"""
+        home, work, run = installed()
+        self.assertEqual(run(PACK / "install.py", "--home", home, "--work", work, "--force").returncode, 0)
+        tool = home / ".agents/skills/seo-geo-coach/tools/seo.py"
+        for given, said in (("https://www.facebook.com/goodday", "社群帳號"), ("shopee.tw/goodday", "賣場"), ("https://maps.app.goo.gl/abc", "地圖"), ("日安麵包", "不是網址")):
+            r = run(tool, "setup", given, cwd=work)
+            self.assertEqual(r.returncode, 1, given)
+            self.assertTrue(said in r.stderr and "--no-site" in r.stderr, r.stderr)
+        self.assertFalse([d for d in work.iterdir() if (d / "seo-data").is_dir()])
+        for host in ("goodday.en.alibaba.com", "www.google.com.tw", "m.facebook.com", "tw.shop.com", "24h.pchome.com.tw"):
+            self.assertEqual(bool(platforms.borrowed(host)), host != "tw.shop.com", host)
+        for host in ("bakery.example", "sites.google.com", "goodday.pixnet.net", "myshop.shoplineapp.com", "max.com", "facebook.com.bakery.example", "127.0.0.1:8000"):
+            self.assertFalse(platforms.borrowed(host), host)
+
     def test_double_click_files(self):
         """雙擊用的小程式要真的能執行；路徑有空格和中文也一樣。"""
         home, work, run = installed()

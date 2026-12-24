@@ -1,4 +1,4 @@
-"""從公開頁面的原始碼認出網站用什麼平台架的。每個平台去哪裡改，寫在 core/platforms.md。"""
+"""認出網站用什麼平台架的，以及哪些網址根本不是自己的網站。每個平台去哪裡改，寫在 core/platforms.md。"""
 import re
 from collections import Counter
 
@@ -32,6 +32,26 @@ SIGNS = [
 ]
 PLUGINS = [("WooCommerce", r"/plugins/woocommerce/"), ("Yoast SEO", r"yoast-schema-graph|Yoast SEO (?:Premium )?plugin"), ("Rank Math", r"rank-math-schema|by Rank Math"),
            ("All in One SEO", r"aioseo-schema|All in One SEO"), ("SEOPress", r"/plugins/wp-seopress")]
+
+# 開在別人平台上的一頁，不是自己的網站：不能改標題和版型，也不該去爬整個平台
+BORROWED = [
+    (("地圖或搜尋結果的連結", "a Google Maps or Google Search link"), r"maps\.app\.goo\.gl|goo\.gl|g\.page|g\.co|share\.google|(?:(?:maps|search|business)\.)?google\.TLD"),
+    (("社群帳號", "a social media account"),
+     r"(?:[a-z-]+\.)?facebook\.com|fb\.(?:com|me)|instagram\.com|threads\.(?:net|com)|tiktok\.com|youtube\.com|youtu\.be|(?:twitter|x)\.com|(?:[a-z]+\.)?linkedin\.com|(?:page\.|liff\.)?line\.me|lin\.ee|xiaohongshu\.com|xhslink\.com|dcard\.tw"),
+    (("放連結的頁面", "a page of links"), r"linktr\.ee|portaly\.cc|lit\.link|bio\.site|beacons\.ai|heylink\.me|taplink\.cc"),
+    (("購物或貿易平台上的賣場", "a store on a marketplace"),
+     r"shopee\.TLD|ruten\.com\.tw|(?:(?:24h|shopping|seller)\.)?pchome\.com\.tw|pcstore\.com\.tw|momoshop\.com\.tw|(?:tw\.)?(?:bid|mall|buy)\.yahoo\.com|(?:tw\.)?coupang\.com|(?:tw\.)?carousell\.TLD|pinkoi\.com|(?:item\.)?rakuten\.TLD|myship\.7-11\.com\.tw|mall\.iopenmall\.tw|amazon\.TLD|ebay\.TLD"
+     r"|(?:[\w-]+\.)*(?:etsy|alibaba|taobao|tmall|1688|made-in-china|globalsources|taiwantrade)\.com"),
+    (("訂位、外送或訂房平台上的頁面", "a page on a booking or delivery platform"),
+     r"inline\.app|ubereats\.com|foodpanda\.TLD|eztable\.com|booking\.com|agoda\.com|airbnb\.TLD|(?:tw\.)?trip\.com|tripadvisor\.TLD|klook\.com|kkday\.com"),
+    (("人力銀行或文章平台上的頁面", "a page on a job site or blogging platform"), r"104\.com\.tw|1111\.com\.tw|medium\.com|vocus\.cc|matters\.town|note\.com"),
+]
+
+
+def borrowed(host):
+    """網址在別人的平台上時，傳回那是什麼（中文、英文）；自己的網站傳回空的。"""
+    host = re.sub(r"^(?:www|m)\.|:\d+$", "", host.lower())
+    return next((name for name, rx in BORROWED if re.fullmatch(rx.replace("TLD", r"[a-z.]{2,6}"), host)), ())
 
 
 def detect(html):

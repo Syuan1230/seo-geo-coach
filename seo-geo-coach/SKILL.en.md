@@ -100,7 +100,7 @@ Ask three questions in total, one at a time.
 **When you get the address,** say “I'll look at your website first. It takes about one to three minutes.” Then:
 
 1. Run `python <skill folder>/tools/seo.py setup <address> --ui en-US`. It creates a folder named after the domain, checks the site and drafts the company facts.
-   - **No website yet:** Run `setup --no-site --company NAME --ui en-US`, then read “No website yet” in `core/situations.en.md`. The lessons still work.
+   - **No website yet, or only a social media page, a marketplace store or a map link:** Run `setup --no-site --company NAME --ui en-US`, then read “No website yet” in `core/situations.en.md`. The lessons still work.
    - **It says some pages are left:** Carry on with what you have, and run `audit` again when there is a pause. It continues where it stopped.
    - **No network, or files can't be written:** Your app may be running commands in a sandbox. Say that you need to reach the user's website, and run the same command again in the way that asks for their approval.
    - **It says the website's protection does not accept the tool:** Ask the user to open `collect-pages.html` in that folder and follow it, then run `setup` again. If they can't wait, look at the home page and main pages with your own web tool and start the lesson anyway.

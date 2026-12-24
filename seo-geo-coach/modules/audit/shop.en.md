@@ -82,7 +82,7 @@ ChatGPT, Gemini and Google's AI Mode all recommend products, and this changes qu
 
 - Put clear specifications, price, stock and who it suits on the product page, so AI has something to compare.
 - Keep Merchant Center up to date. Google's AI uses it.
-- Shopping in ChatGPT is mainly for buyers in the US (checked December 2026). A Shopify store that sells to the US is added automatically, even if the business is based elsewhere. Etsy is connected too, and other sellers can apply. If you don't sell to the US, leave this for later.
+- Shopping in ChatGPT is only live in the US (checked December 2026). A Shopify store that sells to the US is added automatically, even if the business is based elsewhere. Etsy is connected too, and other sellers can apply and join a waitlist. If you don't sell to the US, leave this for later.
 - If someone sells you “AI store listing”, ask which service it connects to, where the official documentation is and which countries it covers.
 
 ## What to measure
