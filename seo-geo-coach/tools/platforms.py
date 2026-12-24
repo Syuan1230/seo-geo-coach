@@ -41,10 +41,11 @@ BORROWED = [
     (("放連結的頁面", "a page of links"), r"linktr\.ee|portaly\.cc|lit\.link|bio\.site|beacons\.ai|heylink\.me|taplink\.cc"),
     (("購物或貿易平台上的賣場", "a store on a marketplace"),
      r"shopee\.TLD|ruten\.com\.tw|(?:(?:24h|shopping|seller)\.)?pchome\.com\.tw|pcstore\.com\.tw|momoshop\.com\.tw|(?:tw\.)?(?:bid|mall|buy)\.yahoo\.com|(?:tw\.)?coupang\.com|(?:tw\.)?carousell\.TLD|pinkoi\.com|(?:item\.)?rakuten\.TLD|myship\.7-11\.com\.tw|mall\.iopenmall\.tw|amazon\.TLD|ebay\.TLD"
-     r"|(?:[\w-]+\.)*(?:etsy|alibaba|taobao|tmall|1688|made-in-china|globalsources|taiwantrade)\.com"),
-    (("訂位、外送或訂房平台上的頁面", "a page on a booking or delivery platform"),
-     r"inline\.app|ubereats\.com|foodpanda\.TLD|eztable\.com|booking\.com|agoda\.com|airbnb\.TLD|(?:tw\.)?trip\.com|tripadvisor\.TLD|klook\.com|kkday\.com"),
-    (("人力銀行或文章平台上的頁面", "a page on a job site or blogging platform"), r"104\.com\.tw|1111\.com\.tw|medium\.com|vocus\.cc|matters\.town|note\.com"),
+     r"|minne\.com|creema\.jp|(?:[\w-]+\.)*(?:etsy|alibaba|taobao|tmall|1688|made-in-china|globalsources|taiwantrade)\.com"),
+    (("訂位、外送、訂房或店家資訊平台上的頁面", "a page on a booking, delivery or business listing site"),
+     r"inline\.app|ubereats\.com|foodpanda\.TLD|eztable\.com|gomaji\.com|booking\.com|agoda\.com|airbnb\.TLD|(?:tw\.)?trip\.com|tripadvisor\.TLD|klook\.com|kkday\.com"
+     r"|yelp\.TLD|opentable\.TLD|doordash\.com|grubhub\.com|toasttab\.com|thumbtack\.com|angi\.com|houzz\.TLD|nextdoor\.com|tabelog\.com|(?:beauty\.)?hotpepper\.jp|(?:r\.)?gnavi\.co\.jp|jalan\.net"),
+    (("人力銀行或文章平台上的頁面", "a page on a job site or blogging platform"), r"104\.com\.tw|1111\.com\.tw|medium\.com|vocus\.cc|matters\.town|note\.com|ameblo\.jp"),
 ]
 
 

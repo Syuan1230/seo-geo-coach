@@ -208,21 +208,18 @@ def show_page(p, issues, old=None):
 
 
 def words_in(path):
-    """讀稿子。Windows 記事本另存成 ANSI 的檔案也讀得到。"""
+    """讀稿子，Word 檔也可以。"""
     f = Path(path)
-    if not f.is_file():
-        sys.exit(t(f"找不到檔案：{path}", f"File not found: {path}"))
-    if f.suffix.lower() == ".docx":
+    if f.is_file() and f.suffix.lower() == ".docx":
         with zipfile.ZipFile(f) as z:
             body = z.read("word/document.xml").decode("utf-8")
         return unescape(re.sub(r"<[^>]+>", "", re.sub(r"</w:p>|<w:br/>|<w:tab/>", "\n", body)))
-    raw = f.read_bytes()
-    for code in ("utf-8-sig", "cp950", "cp932"):
-        try:
-            return raw.decode(code)
-        except UnicodeDecodeError:
-            pass
-    sys.exit(t(f"讀不懂這個檔案。請另存成 UTF-8 的文字檔：{path}", f"This file can't be read. Save it as a UTF-8 text file: {path}"))
+    text = store.words_of(f)
+    if text is None:
+        sys.exit(t(f"讀不到「{f.name}」裡的文字。PDF、圖片和其他格式，先把內容存成 .md 或 .txt，再檢查一次。", f"No text could be read from “{f.name}”. For a PDF, picture or other format, save the words as .md or .txt first, then check again."))
+    if not text.strip():
+        sys.exit(t(f"「{f.name}」是空的。", f"“{f.name}” is empty."))
+    return text
 
 
 def old_words(where):

@@ -196,8 +196,11 @@ def collected(sites, files=()):
             files = [*files, *sorted(hit, key=lambda f: f.stat().st_mtime)[-1:]]
     data, got, when = {}, [], []
     for f in files:
-        d = json.loads(Path(f).read_text(encoding="utf-8"))
-        if d.get("kind") != "seo-pages":
+        try:
+            d = json.loads(store.words_of(f) or "")
+        except ValueError:
+            d = None
+        if not isinstance(d, dict) or d.get("kind") != "seo-pages":
             raise SystemExit(t(f"{f} 不是「收集頁面.html」產生的檔案。", f"{f} was not made by collect-pages.html."))
         data.update(d["files"])
         got.append(d["site"])

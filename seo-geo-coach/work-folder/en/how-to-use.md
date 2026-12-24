@@ -29,4 +29,6 @@
 
 **Change the language:** Tell your AI “Switch the interface to Chinese”.
 
+**Move to a new computer:** Copy the whole `SEO-GEO` folder into Documents on the new computer. Then drop the ZIP into your AI there and say “Install this and carry on from my progress”.
+
 **Get a newer version:** Download the ZIP again from https://syuan1230.github.io/seo-geo-coach/en-us/, drop it into your AI and say “Update this skill”. Your company facts, progress and drafts stay.

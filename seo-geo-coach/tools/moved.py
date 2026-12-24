@@ -1,6 +1,5 @@
 """改版、換平台或搬家之後，逐一檢查舊網址現在到哪裡：照常打開、轉對了、全部轉到首頁，還是打不開。"""
 import csv
-import json
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -22,14 +21,14 @@ def old_pages(files=()):
     """舊網址和當時的標題。沒有指定檔案，就用每次全站檢查留下的紀錄。"""
     folder, seen, given = store.data_dir(), {}, {}
     for f in [*sorted((folder / "history").glob("audit-*.json")), *folder.glob("latest-audit.json")]:
-        for p in json.loads(f.read_text(encoding="utf-8"))["pages"]:
+        for p in store.parsed(f, {"pages": []})["pages"]:
             if p["status"] == 200 and p["kind"] != "util":
                 seen[mark(p["url"])] = (p["url"], p["title"])
     for f in map(Path, files):
         table = f.suffix.lower() in (".csv", ".zip", ".xlsx")
         found = [x["name"] for x in gsc_report.load(f)["page"]] if table else []
         if not found and f.suffix.lower() not in (".zip", ".xlsx"):
-            found = re.findall(r"https?://[^\s\"'<>,，]+", f.read_text(encoding="utf-8-sig", errors="replace"))
+            found = re.findall(r"https?://[^\s\"'<>,，]+", store.words_of(f) or "")
         for u in found:
             if not FILES.search(urlsplit(u).path):
                 given[mark(u)] = seen.get(mark(u), (u, ""))

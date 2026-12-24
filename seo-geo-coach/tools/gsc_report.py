@@ -58,15 +58,21 @@ def excel(z):
 
 def tables(path):
     path = Path(path)
-    if path.suffix.lower() in (".zip", ".xlsx"):
-        with zipfile.ZipFile(path) as z:
-            if "xl/workbook.xml" in z.namelist():
-                yield from excel(z)
-            for n in z.namelist():
-                if n.lower().endswith(".csv"):
-                    yield n, list(csv.reader(io.StringIO(z.read(n).decode("utf-8-sig", "replace"))))
+    if path.is_dir():  # 已經解壓縮的匯出檔
+        for f in sorted(path.glob("*.csv")):
+            yield from tables(f)
+    elif path.is_file() and path.suffix.lower() in (".zip", ".xlsx"):
+        try:
+            with zipfile.ZipFile(path) as z:
+                if "xl/workbook.xml" in z.namelist():
+                    yield from excel(z)
+                for n in z.namelist():
+                    if n.lower().endswith(".csv"):
+                        yield n, list(csv.reader(io.StringIO(z.read(n).decode("utf-8-sig", "replace"))))
+        except (zipfile.BadZipFile, ElementTree.ParseError):
+            raise SystemExit(t(f"「{path.name}」打不開，可能沒有下載完整。請重新匯出一次。", f"“{path.name}” can't be opened. The download may be incomplete, so export it again."))
     else:
-        yield path.name, list(csv.reader(io.StringIO(path.read_bytes().decode("utf-8-sig", "replace"))))
+        yield path.name, list(csv.reader(io.StringIO(store.words_of(path) or "")))
 
 
 def load(path):

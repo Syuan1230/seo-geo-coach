@@ -833,6 +833,33 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("說得出三件事", run(tool, "status", cwd=site).stdout)
         srv.shutdown()
 
+    def test_broken_and_wrong_files(self):
+        """檔案同步到一半、給錯檔案時，要說清楚是哪一個檔案、下一步做什麼，不能噴出程式錯誤。"""
+        home, work, run = installed()
+        self.assertEqual(run(PACK / "install.py", "--home", home, "--work", work, "--force").returncode, 0)
+        tool = home / ".agents/skills/seo-geo-coach/tools/seo.py"
+        self.assertEqual(run(tool, "setup", "--no-site", "--company", "日安麵包", cwd=work).returncode, 0)
+        site = work / "日安麵包"
+        run(tool, "lesson", "1", "--state", "3", "--evidence", "說得出三件事", cwd=site)
+        for broken in ("progress.json", "site.json"):
+            (site / "seo-data" / broken).write_text('{"lessons": {', encoding="utf-8")
+            r = run(tool, "status", cwd=site)
+            self.assertTrue(broken in r.stderr and "說得出三件事" in r.stdout and "日安麵包" in r.stdout, r.stdout + r.stderr)
+        (site / "seo-data/progress.json").write_text("", encoding="utf-8")
+        (site / "seo-data/progress.json.bak").unlink()
+        r = run(tool, "status", cwd=site)
+        self.assertTrue(r.returncode == 0 and "progress.json.broken" in r.stderr, r.stdout + r.stderr)
+        for name, raw in (("月報.pdf", b"%PDF-1.7"), ("圖.png", b"\x89PNG\0\0"), ("空的.md", b""), ("壞的.zip", b"PK\x03\x04x"), ("ga.csv", b"a,b\n1,2\n")):
+            (site / name).write_bytes(raw)
+        for command, said in ((("check", "月報.pdf"), "讀不到"), (("check", "圖.png"), "讀不到"), (("check", "空的.md"), "是空的"), (("check", "沒有.md"), "找不到檔案"), (("gsc", "壞的.zip"), "打不開"),
+                              (("gsc", "沒有.csv"), "找不到檔案"), (("gsc", "ga.csv"), "找不到查詢"), (("moved", "--from", "沒有.csv"), "找不到檔案")):
+            r = run(tool, *command, cwd=site)
+            self.assertTrue(r.returncode == 1 and said in r.stderr and "Traceback" not in r.stderr, f"{command} {r.stdout}{r.stderr}")
+        (site / "匯出").mkdir()
+        for name, rows in (("查詢.csv", "熱門查詢,點擊,曝光,點閱率,排名\n麵包 台中,10,200,5%,6.1\n"), ("網頁.csv", "熱門網頁,點擊,曝光,點閱率,排名\nhttps://bakery.example/,40,900,4%,5\n")):
+            (site / "匯出" / name).write_bytes(rows.encode("cp950"))
+        self.assertIn("麵包 台中", run(tool, "gsc", "匯出", cwd=site).stdout)
+
     def test_addresses_that_are_not_a_website(self):
         """給粉絲專頁、賣場或店名時要先擋下來，不能跑去檢查整個 Facebook。"""
         home, work, run = installed()

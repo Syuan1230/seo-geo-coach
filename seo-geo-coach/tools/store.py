@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shutil
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -72,9 +73,44 @@ def data_dir():
     return d
 
 
+def words_of(f):
+    """讀使用者給的文字檔。Windows 記事本和 Excel 存成 ANSI 或 Unicode 的也讀得到；圖片、PDF 這類傳回 None。"""
+    f = Path(f)
+    if not f.is_file():
+        sys.exit(t(f"找不到檔案：{f}", f"File not found: {f}"))
+    raw = f.read_bytes()
+    if raw[:4] in (b"%PDF", b"{\\rt", b"PK\x03\x04"):
+        return None
+    for code in ("utf-16",) if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else ("utf-8-sig", "cp950", "cp932") if b"\0" not in raw else ():
+        try:
+            return raw.decode(code)
+        except UnicodeDecodeError:
+            pass
+    return None
+
+
+def parsed(f, default):
+    """讀一個 JSON。雲端硬碟同步到一半或被改壞時，先用備份；沒有備份就把壞檔改名留著，當作沒有這個檔案。"""
+    if not f.exists():
+        return default
+    for x in (f, f.with_name(f.name + ".bak")):
+        try:
+            got = json.loads(x.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if x != f:
+            f.write_bytes(x.read_bytes())
+            print(t(f"（{f.name} 讀不出來，已經用備份還原。）", f"({f.name} could not be read, so it was restored from the backup.)"), file=sys.stderr)
+        return got
+    f.replace(f.with_name(f.name + ".broken"))
+    todo = {"site.json": t(f"重新執行 setup <網址> --folder {f.parent.parent.name}，公司資料、進度和稿件都還在。", f"Run setup <address> --folder {f.parent.parent.name} again. Company facts, progress and drafts are still there."),
+            "progress.json": t("課程進度照「交接」和使用者記得的重新記錄。", "Record the lesson progress again from the handoff notes and what the user remembers.")}
+    print(t(f"（{f.name} 讀不出來，已改名為 {f.name}.broken。", f"({f.name} could not be read and is now {f.name}.broken. ") + todo.get(f.name, t("重新檢查一次就會補上。", "Run the same check again to rebuild it.")) + t("）", ")"), file=sys.stderr)
+    return default
+
+
 def read(name, default):
-    f = data_dir() / name
-    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else default
+    return parsed(data_dir() / name, default)
 
 
 def write(name, obj):
@@ -83,6 +119,8 @@ def write(name, obj):
     tmp = f.with_suffix(f.suffix + ".tmp")
     tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
     tmp.replace(f)
+    if name in ("site.json", "progress.json"):
+        shutil.copyfile(f, f.with_name(name + ".bak"))
     return f
 
 
@@ -131,7 +169,7 @@ def place_home(work):
 
 def load(folder):
     """某個資料夾裡的網站設定。"""
-    return {**EMPTY, **json.loads((folder / DATA / "site.json").read_text(encoding="utf-8"))}
+    return {**EMPTY, **parsed(folder / DATA / "site.json", {})}
 
 
 def site(required=True):
