@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import store
+from i18n import t
 
 HEAD = {"clicks": r"click|點擊|点击|クリック", "impressions": r"impression|曝光|展示|表示回数", "position": r"position|排名|順位|掲載"}
 
@@ -65,8 +66,8 @@ def owner(query):
     q = query.lower()
     best = None
     for item in store.site()["keywords"]:
-        for t in item["terms"]:
-            words = t.lower().split()
+        for term in item["terms"]:
+            words = term.lower().split()
             hit = sum((w.rstrip("s") or w) in q for w in words)
             if hit == len(words) and (best is None or hit > best[0]):
                 best = (hit, item["page"])
@@ -76,7 +77,8 @@ def owner(query):
 def analyze(path):
     d = load(path)
     if not d["query"] and not d["page"]:
-        raise SystemExit("檔案裡找不到查詢或網頁資料。請在 Search Console「成效」頁按「匯出」，選 CSV，再把整個 ZIP 給我。")
+        raise SystemExit(t("檔案裡找不到查詢或網頁資料。請在 Search Console「成效」頁按「匯出」，選 CSV，再把整個 ZIP 給我。",
+                           "The file has no queries or pages. In Search Console, open Performance, choose Export and CSV, then give me the whole ZIP."))
     q, own = d["query"], brand_pattern()
     brand = [x for x in q if own.search(x["name"])]
     other = [x for x in q if not own.search(x["name"])]
@@ -97,15 +99,19 @@ def analyze(path):
 
 
 def markdown(r):
-    L = [f"# Search Console 分析｜{r['date']}", "", f"查詢表共 {r['queries']} 個查詢、{r['impressions']:.0f} 次曝光、{r['clicks']:.0f} 次點擊。",
-         f"品牌點擊 {r['brand_clicks']:.0f}，**非品牌點擊 {r['nonbrand_clicks']:.0f}**。非品牌比較接近新客。", "", "Google 會隱藏部分查詢，所以這裡的總和可能比整站數字小。", ""]
+    none = t("沒有符合的項目", "Nothing matches")
+    L = [t(f"# Search Console 分析｜{r['date']}", f"# Search Console report, {r['date']}"), "",
+         t(f"查詢表共 {r['queries']} 個查詢、{r['impressions']:.0f} 次曝光、{r['clicks']:.0f} 次點擊。", f"The query table has {r['queries']} queries, {r['impressions']:.0f} impressions and {r['clicks']:.0f} clicks."),
+         t(f"品牌點擊 {r['brand_clicks']:.0f}，**非品牌點擊 {r['nonbrand_clicks']:.0f}**。非品牌比較接近新客。", f"Brand clicks: {r['brand_clicks']:.0f}. **Non-brand clicks: {r['nonbrand_clicks']:.0f}.** Non-brand searches are closer to new customers."), "",
+         t("Google 會隱藏部分查詢，所以這裡的總和可能比整站數字小。", "Google hides some queries, so these totals can be smaller than the figures for the whole site."), ""]
     if r["small"]:
-        L += ["> 資料量很小，先當線索，不要下結論。", ""]
-    L += ["## 快到第一頁的查詢（平均排名 5–20）", "", "| 查詢 | 曝光 | 點擊 | 平均排名 | 應該由哪頁負責 |", "|---|---:|---:|---:|---|"]
-    L += [f"| {x['name']} | {x['impressions']:.0f} | {x['clicks']:.0f} | {x['position']:.1f} | {x['owner'] or '尚未分配'} |" for x in r["near"]] or ["| 沒有符合的查詢 | | | | |"]
-    L += ["", "## 看得到但很少人點", "", "| 查詢或網頁 | 曝光 | 點擊 | 平均排名 |", "|---|---:|---:|---:|"]
-    L += [f"| {x['name']} | {x['impressions']:.0f} | {x['clicks']:.0f} | {x['position']:.1f} |" for x in r["low_ctr"]] or ["| 沒有符合的項目 | | | |"]
+        L += [t("> 資料量很小，先當線索，不要下結論。", "> There is very little data. Treat it as a hint, not a conclusion."), ""]
+    L += [t("## 快到第一頁的查詢（平均排名 5–20）", "## Queries close to page one (average position 5–20)"), "",
+          t("| 查詢 | 曝光 | 點擊 | 平均排名 | 應該由哪頁負責 |", "| Query | Impressions | Clicks | Position | Page in charge |"), "|---|---:|---:|---:|---|"]
+    L += [f"| {x['name']} | {x['impressions']:.0f} | {x['clicks']:.0f} | {x['position']:.1f} | {x['owner'] or t('尚未分配', 'Not assigned')} |" for x in r["near"]] or [f"| {none} | | | | |"]
+    L += ["", t("## 看得到但很少人點", "## Seen but rarely clicked"), "", t("| 查詢或網頁 | 曝光 | 點擊 | 平均排名 |", "| Query or page | Impressions | Clicks | Position |"), "|---|---:|---:|---:|"]
+    L += [f"| {x['name']} | {x['impressions']:.0f} | {x['clicks']:.0f} | {x['position']:.1f} |" for x in r["low_ctr"]] or [f"| {none} | | | |"]
     if r["moved"]:
-        L += ["", "## 點擊變化最大的頁面", ""] + [f"- {urlsplit(x['name']).path or x['name']}：{x['prev']['clicks']:.0f} → {x['clicks']:.0f}" for x in r["moved"]]
-    L += ["", "這些是要人工查看的候選，不是一定要改。先選一個，打開頁面和實際搜尋結果再決定。"]
+        L += ["", t("## 點擊變化最大的頁面", "## Pages whose clicks changed most"), ""] + [f"- {urlsplit(x['name']).path or x['name']}{t('：', ': ')}{x['prev']['clicks']:.0f} → {x['clicks']:.0f}" for x in r["moved"]]
+    L += ["", t("這些是要人工查看的候選，不是一定要改。先選一個，打開頁面和實際搜尋結果再決定。", "These are candidates to look at, not a to-do list. Pick one, open the page and the real search results, then decide.")]
     return "\n".join(L)

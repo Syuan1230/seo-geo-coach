@@ -2,7 +2,7 @@
 
 [網站](https://syuan1230.github.io/seo-geo-coach/)｜[下載 ZIP](https://syuan1230.github.io/seo-geo-coach/download/seo-geo-coach.zip)｜[English](README.en.md)
 
-免費的 AI 技能包，把 ChatGPT、Claude 或 Gemini 變成 SEO 和 GEO 教練。給它你的網址，它會先檢查網站，再用十堂課帶你一邊學、一邊改，一次只做一件事。不用會寫程式。
+免費的 AI 技能包，把 ChatGPT、Claude 或 Gemini 變成 SEO 和 GEO 教練。給它你的網址，它會先檢查網站，再用十堂課帶你一邊學、一邊改，一次只做一件事。不用會寫程式，有繁體中文和英文介面。
 
 ## 開始使用
 
@@ -24,6 +24,8 @@
 - **看懂 SEO 公司：** 把術語、報告和報價翻成白話，再擬一則回覆。
 - **Search Console：** 分析匯出的檔案，指出該改哪一頁。
 
+**換介面語言：** 進度面板右上角可以直接切換中英文，或跟 AI 說「介面換成英文」，報告和檔名也會一起換。
+
 它不保證排名，也不會自己改你的網站。進度和檢查結果都存在你電腦的「文件/SEO-GEO」。
 
 ## 自己動手安裝
@@ -35,6 +37,7 @@ git clone https://github.com/Syuan1230/seo-geo-coach.git
 cd seo-geo-coach/seo-geo-coach
 python install.py            # ChatGPT（Codex）、Gemini CLI、Antigravity
 python install.py --claude   # 同時安裝到 Claude
+python install.py --lang en-US   # 使用英文介面
 ```
 
 ## 專案內容

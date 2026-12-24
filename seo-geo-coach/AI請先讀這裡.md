@@ -1,6 +1,8 @@
 # 給 AI：收到這個壓縮包時，照這裡做
 
-這是任何公司都能用的 SEO／GEO 教練技能。使用者把壓縮包交給你，是要你**先安裝技能，再開始帶他用**。不需要使用者自己解壓縮、打指令或讀說明。使用者說中文就用繁體中文；說別的語言就用那個語言。
+這是任何公司都能用的 SEO／GEO 教練技能。使用者把壓縮包交給你，是要你**先安裝技能，再開始帶他用**。不需要使用者自己解壓縮、打指令或讀說明。
+
+**If the user does not speak Chinese, follow `AI-START-HERE.md` instead.** 使用者說中文就照這一份，用繁體中文。
 
 ## 第 1 步：判斷你在哪種環境
 
@@ -17,10 +19,10 @@
 2. 解壓縮到系統暫存資料夾（Windows 是 `%TEMP%`，Mac 是 `/tmp`），在解開的 `seo-geo-coach` 資料夾執行：
 
    ```
-   python install.py
+   python install.py --lang zh-TW
    ```
 
-   - 你是 Claude 時改用 `python install.py --claude`，會同時裝到 `~/.claude/skills`。
+   - 你是 Claude 時再加上 `--claude`，會同時裝到 `~/.claude/skills`。
    - `python` 沒有反應：Windows 用 `py -3 install.py`，Mac 用 `python3 install.py`。
    - 系統要求使用者同意寫入時，說明原因並請對方按同意。安裝程式只複製檔案，內容可以先讀過再執行。
 3. 電腦沒有 Python 時，不要叫使用者去裝。改用檔案操作完成：

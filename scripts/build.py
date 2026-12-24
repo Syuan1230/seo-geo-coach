@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PACK = ROOT / "seo-geo-coach"
 ZIP = ROOT / "docs/download/seo-geo-coach.zip"
-FIRST = ["AI請先讀這裡.md", "AGENTS.md", "SKILL.md", "install.py"]
+FIRST = ["AI請先讀這裡.md", "AI-START-HERE.md", "AGENTS.md", "SKILL.md", "install.py"]
 SITE_PAGES = [ROOT / "docs/index.html", ROOT / "docs/en-us/index.html"]
 
 
@@ -20,11 +20,16 @@ def write(path, text):
 
 
 def bookmark():
-    """把 tools/collector.js 包成書籤，寫進 收集頁面.html。"""
+    """把 tools/collector.js 包成兩種語言的書籤，寫進 collect-pages.html。"""
     js = re.sub(r"/\*[\s\S]*?\*/", "", (PACK / "tools/collector.js").read_text(encoding="utf-8"), count=1).strip()
-    link = "javascript:" + urllib.parse.quote("\n".join(x.strip() for x in js.splitlines()), safe="~()*!.'")
-    page = PACK / "work-folder/site/收集頁面.html"
-    write(page, re.sub(r'(<a class="b" href=")[^"]*', lambda m: m[1] + html.escape(link, quote=True), page.read_text(encoding="utf-8"), count=1))
+    js = "\n".join(x.strip() for x in js.splitlines())
+    page = PACK / "work-folder/site/collect-pages.html"
+    text = page.read_text(encoding="utf-8")
+    for lang in ("zh-TW", "en-US"):
+        link = html.escape("javascript:" + urllib.parse.quote(js.replace("__UI__", lang), safe="~()*!.'"), quote=True)
+        text, n = re.subn(rf'(<a class="b" data-ui="{lang}" href=")[^"]*', lambda m: m[1] + link, text)
+        assert n == 1, lang
+    write(page, text)
 
 
 def pack():

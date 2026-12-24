@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -18,6 +19,7 @@ sys.path.insert(0, str(PACK / "tools"))
 os.environ["SEO_DATA"] = tempfile.mkdtemp()
 import copy_check as c
 import gsc_report as g
+import i18n
 import panel
 import site_audit as s
 import site_profile
@@ -107,7 +109,7 @@ class Audit(unittest.TestCase):
         self.assertIn("CONFLICT", {a for a, _ in got})
         self.assertNotIn(("TITLE_BARE", "/"), got)
         self.assertNotIn(("SCHEMA", "/menu/toast"), got)
-        self.assertEqual([i["detail"] for i in r["issues"] if i["rule"] == "ALT"], ["1/2 張沒有"])
+        self.assertEqual([i["detail"] for i in r["issues"] if i["rule"] == "ALT"], [{"zh-TW": "1/2 張沒有", "en-US": "1 of 2 images"}])
 
     def test_sitemap_and_compare(self):
         cfg = fresh(company="Acme Valves", type="b2b")
@@ -222,14 +224,135 @@ class Reports(unittest.TestCase):
         self.assertEqual(r["near"][0]["owner"], "/menu/toast")
 
 
+CHINESE = re.compile(r"[\u3400-\u9fff]")
+
+
+class Languages(unittest.TestCase):
+    """兩種介面語言要一樣完整。"""
+
+    def test_every_guide_has_both_languages(self):
+        guides = [PACK / "SKILL.md", PACK / "CREDITS.md", *(PACK / "core").glob("*.md"), *(PACK / "modules").glob("*/guide.md"), PACK / "modules/vendor/terms.md"]
+        for f in guides:
+            if f.name.endswith(".en.md"):
+                continue
+            en = f.with_name(f.stem + ".en.md")
+            self.assertTrue(en.is_file(), en)
+            a, b = (x.read_text(encoding="utf-8") for x in (f, en))
+            self.assertEqual(len(re.findall(r"^## ", a, re.M)), len(re.findall(r"^## ", b, re.M)), f"{f.name} 的段落數不同")
+            for path in re.findall(r"`((?:core|modules|sources|references|templates)/[\w./-]+\.md)`", b):
+                self.assertTrue((PACK / path).is_file() or (f.parent / path).is_file() or path.endswith("calques.md"), f"{en.name}: {path}")
+
+    def test_every_text_has_both_languages(self):
+        for code, (_, *texts, who, _) in s.RULES.items():
+            for zh, en in texts:
+                self.assertTrue(CHINESE.search(zh) and not CHINESE.search(en), code)
+            self.assertIn(who, s.WHO)
+        for x in store.core("lessons.json"):
+            self.assertFalse(any(CHINESE.search(v) for v in x["en"].values()))
+        for k_, v in store.core("claims.json").items():
+            for rule in v["rules"]:
+                re.compile(rule["match"])
+                self.assertTrue(rule["why"] and rule["why_en"], k_)
+                self.assertIn(rule["level"], ("block", "fix"))
+
+    def test_language_codes(self):
+        for given, want in {"en": "en-US", "en_GB": "en-US", "ja": "en-US", "zh-Hant": "zh-TW", "": ""}.items():
+            self.assertEqual(i18n.normal(given), want)
+
+    def test_english_wording_check(self):
+        fresh(industries=["food", "finance"])
+        with i18n.using("en-US"):
+            out = c.markdown(c.check("Our bread cures everything. A risk-free plan. It ensures comfort. [To confirm: year]\n\nWe opened in 2010."))
+        self.assertFalse(CHINESE.search(out), out)
+        for want in ("Not ready to publish: 3 to fix first", "cures", "risk-free", "To confirm"):
+            self.assertIn(want, out)
+
+
+def installed(*args):
+    """裝到暫存的家目錄，傳回（家目錄、工作資料夾、執行指令的函式）。"""
+    home, work = Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp()) / "SEO-GEO"
+    env = {k_: v for k_, v in os.environ.items() if k_ != "SEO_DATA"}
+    env.update(PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", HOME=str(home), USERPROFILE=str(home))
+
+    def run(*a, cwd=work.parent):
+        return subprocess.run([sys.executable, *map(str, a)], cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8")
+
+    return home, work, run
+
+
+def serve(pages):
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):
+            body = pages.get(self.path)
+            self.send_response(200 if body else 404)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write((body or "").encode())
+
+        def log_message(self, *_):
+            pass
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, f"http://127.0.0.1:{srv.server_port}"
+
+
 class EndToEnd(unittest.TestCase):
     """真的執行安裝和指令，網站用本機的假伺服器。"""
 
+    def test_english_interface(self):
+        text = "We bake sourdough every morning at six. Our starter is eight years old. " * 6
+        pages = {"/": page("Good Day Bread", text, "Sourdough baked daily.", "Bread", '<meta property="og:site_name" content="Good Day Bread">', lang="en").replace("首頁", "Home").replace("關於我們", "About").replace("吐司", "Toast").replace("貝果", "Bagel").replace("型錄", "Catalogue"),
+                 "/about": "<html lang=en><title>About</title><p>" + text + " Founded in 2010. Since 2012 we have won awards.</p></html>", "/menu/toast": "<html lang=en><title>X-200</title><h1>Toast</h1><p>Milk toast cures hunger every day, and it is soft and sweet too.</p></html>",
+                 "/menu/bagel": "<html lang=en><title>X-200</title><h1>Bagel</h1></html>"}
+        srv, url = serve(pages)
+        home, work, run = installed()
+        r = run(PACK / "install.py", "--home", home, "--work", work, "--force", "--lang", "en-US")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertFalse(CHINESE.search(r.stdout), r.stdout)
+        self.assertTrue((work / "how-to-use.md").is_file())
+        tool = home / ".agents/skills/seo-geo-coach/tools/seo.py"
+        outputs = [run(tool, "--help", cwd=work).stdout, run(tool, "audit", cwd=work).stderr]
+        r = run(tool, "setup", url, "--type", "local", "--industry", "food", "--page-type", "product=/menu/*", cwd=work)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        outputs.append(r.stdout)
+        site = next(d for d in work.iterdir() if (d / "seo-data").is_dir())
+        (site / "drafts/a.txt").write_text("We bake at six.", encoding="utf-8")
+        (site / "drafts/b.txt").write_text("Bread that cures colds, the leading X-9 choice.", encoding="utf-8")
+        (site / "gsc.csv").write_text("Top queries,Clicks,Impressions,CTR,Position\nsourdough bakery,2,300,0.6%,8.2\n", encoding="utf-8")
+        for args in [["rule", "handmade", "--why", "only toast"], ["keyword", "/menu/toast", "milk toast"], ["question", "1", "Where is a good bakery?"], ["page", "/menu/toast"], ["brief", "/about"], *(["pick", str(n)] for n in range(1, 11)),
+                     ["check", "drafts/b.txt", "--before", "drafts/a.txt"], ["voice"], ["term", "starter", "--ask", "What do you call it?"], ["term", "starter", "--en", "starter", "--source", "the baker"], ["fact", "Founded", "2010", "--source", "the owner"],
+                     ["gsc", "gsc.csv"], ["ai", "--tool", "Gemini", "--question", "1", "--mentioned", "no"], ["lesson", "1", "--state", "2", "--evidence", "named three things"], ["handoff"], ["audit"], ["page", "https://example.com/"], ["rule", "(", "--why", "x"]]:
+            r = run(tool, *args, cwd=site)
+            self.assertNotIn("Traceback", r.stderr, args)
+            outputs += [r.stdout, r.stderr]
+        for f in ("audit-report.md", "company-facts.md", "stock-phrases.md", "issues-for-web-team.md", "search-report.md"):
+            outputs.append((site / "seo-data" / f).read_text(encoding="utf-8"))
+        for out in outputs:
+            self.assertFalse(CHINESE.search(out), out)
+        html = (site / "seo-data/dashboard.html").read_text(encoding="utf-8")
+        self.assertIn('<html lang="en-US">', html)
+        zh, en = re.search(r'<main lang="zh-TW".*? hidden>(.*?)</main>.*<main lang="en-US"[^>]*>(.*?)</main>', html, re.S).groups()
+        self.assertFalse(CHINESE.search(en), en)
+        for a, b in (("下一步", "Next step"), ("一起做過", "Done together"), ("頁面幾乎沒有內文", "Page has almost no text")):
+            self.assertIn(a, zh)
+            self.assertIn(b, en)
+        self.assertEqual({x.name for x in site.iterdir()} & {"收集頁面.html", "稿件"}, set())
+
+        # 換成中文再換回來，資料要留著，檔名要跟著換
+        r = run(tool, "ui", "zh-TW", cwd=site)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue((site / "稿件/a.txt").is_file() and (site / "seo-data/面板.html").is_file() and (work / "使用說明.md").is_file())
+        self.assertFalse((site / "drafts").exists() or (site / "seo-data/dashboard.html").exists())
+        self.assertIn("# Good Day Bread 全站檢查", (site / "seo-data/檢查報告.md").read_text(encoding="utf-8"))
+        self.assertIn("第 6 課", run(tool, "pick", "6", cwd=site).stdout)
+        run(tool, "ui", "en-US", cwd=site)
+        self.assertTrue((site / "drafts/a.txt").is_file())
+        self.assertIn("named three things", (site / "seo-data/dashboard.html").read_text(encoding="utf-8"))
+        srv.shutdown()
+
     def test_install_setup_and_commands(self):
-        home, work = Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp()) / "SEO-GEO"
-        env = {k_: v for k_, v in os.environ.items() if k_ != "SEO_DATA"}
-        env.update(PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", HOME=str(home), USERPROFILE=str(home))
-        run = lambda *a, cwd=work.parent: subprocess.run([sys.executable, *map(str, a)], cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8")
+        home, work, run = installed()
         for _ in range(2):  # 第二次是更新
             r = run(PACK / "install.py", "--home", home, "--work", work, "--claude", "--force")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -239,20 +362,7 @@ class EndToEnd(unittest.TestCase):
         tool = home / ".agents/skills/seo-geo-coach/tools/seo.py"
         self.assertIn("還沒有設定網站", run(tool, "audit", cwd=work).stderr)
 
-        class H(BaseHTTPRequestHandler):
-            def do_GET(self):
-                body = BAKERY.get(self.path)
-                self.send_response(200 if body else 404)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.end_headers()
-                self.wfile.write((body or "").encode())
-
-            def log_message(self, *_):
-                pass
-
-        srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
-        threading.Thread(target=srv.serve_forever, daemon=True).start()
-        url = f"http://127.0.0.1:{srv.server_port}"
+        srv, url = serve(BAKERY)
         r = run(tool, "setup", url, "--company", "小麥日常", "--type", "local", "--goal", "預約", "--editor", "自己", "--industry", "food", "--page-type", "product=/menu/*", cwd=work)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         site = next(d for d in work.iterdir() if (d / "seo-data").is_dir())

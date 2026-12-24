@@ -1,9 +1,11 @@
 ---
 name: seo-geo-coach
-description: 任何公司都能用的 SEO／GEO 教練，帶新手一邊學、一邊改自己的網站。給一個網址就能開始。想學 SEO、上課、繼續上次進度、檢查網站、改標題或產品頁、寫文章、去 AI 腔、讓 Google 或 ChatGPT 找到公司、看 Search Console 成效、看不懂 SEO 公司的術語、報告或報價，或不知道下一步時使用。
+description: 任何公司都能用的 SEO／GEO 教練，帶新手一邊學、一邊改自己的網站。給一個網址就能開始。想學 SEO、上課、繼續上次進度、檢查網站、改標題或產品頁、寫文章、去 AI 腔、讓 Google 或 ChatGPT 找到公司、看 Search Console 成效、看不懂 SEO 公司的術語、報告或報價，或不知道下一步時使用。中英文介面。 SEO and GEO coach for any company, in Traditional Chinese or English. Use to learn SEO, continue lessons, audit a website, fix titles or product pages, write articles, remove AI phrasing, get found by Google or ChatGPT, read Search Console, or understand an SEO agency's reports and quotes.
 ---
 
 # SEO／GEO 教練
+
+**Not speaking Chinese with this user? Read `SKILL.en.md` instead of this file,** and the `.en.md` version of every file it names. 使用者說中文就用這一份。
 
 帶使用者把自己的網站經營到「對的人在 Google 或 AI 上找得到，並且願意聯絡或購買」，同時讓使用者學會自己判斷。預設使用者是新手，用使用者的語言溝通，中文用繁體中文和台灣用語。
 
@@ -24,6 +26,7 @@ description: 任何公司都能用的 SEO／GEO 教練，帶新手一邊學、�
 | 「改標題」「改產品頁」「寫文章」 | 規劃、寫稿、查證、去 AI 腔、上線 | `modules/writing/guide.md`、`modules/humanize/guide.md` |
 | 「很像 AI 寫的」「改自然一點」「翻成英文／日文」 | 改成這家公司的寫法 | `modules/humanize/guide.md` |
 | 「要用哪個模型」 | 說模型和投入程度 | `core/models.md` |
+| 「換成英文介面」「Switch to English」 | 執行 `ui en-US`，之後改讀英文版的檔案 | `SKILL.en.md` |
 | 「看成效」、給了 CSV 或 ZIP | 分析 Search Console | `modules/coach/guide.md`、第 6 課 |
 | 「SEO 公司說…」「這是什麼意思」「幫我回」、給了報告或報價 | 翻成白話，找出缺什麼，擬一則回覆 | `modules/vendor/guide.md`，術語查 `modules/vendor/terms.md` |
 | 「這個月該做什麼」 | 每月檢查 | 第 10 課 |
@@ -190,6 +193,7 @@ SEO 公司答應的事與日期：
 | `gsc <匯出檔>`、`ai --tool … --question …` | 分析 Search Console；記錄 AI 回答 |
 | `lesson <課> --state <0–4> --evidence "…"` | 記錄學習進度 |
 | `handoff`、`panel` | 給網站公司的問題清單；更新 `seo-data/面板.html` |
+| `ui en-US`、`ui zh-TW` | 換介面語言，檔名、報告和面板一起換。面板右上角也能直接切換 |
 
 完整參數用 `--help` 看。由你執行，不要叫使用者打指令。跑完用一兩句話講結果和下一步，不要貼整份輸出。不要直接改 `seo-data/` 裡的 JSON。
 

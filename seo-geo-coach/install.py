@@ -3,6 +3,9 @@
 
   python install.py            裝給 ChatGPT 桌面版（Codex）、Gemini CLI、Antigravity
   python install.py --claude   同時裝給 Claude
+  python install.py --lang en-US   使用英文介面（English interface）
+
+Installs the SEO and GEO coach skill. It only copies files.
 """
 import argparse
 import os
@@ -15,6 +18,11 @@ from pathlib import Path
 
 NAME = "seo-geo-coach"
 SRC = Path(__file__).resolve().parent
+sys.path.insert(0, str(SRC / "tools"))
+sys.dont_write_bytecode = True
+import i18n
+from i18n import t
+
 for stream in (sys.stdout, sys.stderr):
     if hasattr(stream, "reconfigure"):
         stream.reconfigure(encoding="utf-8", errors="replace")
@@ -42,20 +50,24 @@ def is_temporary():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--claude", action="store_true", help="同時裝到 ~/.claude/skills")
+    ap.add_argument("--lang", choices=list(i18n.LANGS), help="介面語言 / interface language")
     ap.add_argument("--home", type=Path, default=Path.home(), help=argparse.SUPPRESS)
     ap.add_argument("--work", type=Path, help="工作資料夾，預設是 文件/SEO-GEO")
     ap.add_argument("--force", action="store_true", help="在自己的 Linux 電腦上安裝")
     a = ap.parse_args()
+    roots = [a.home / ".agents" / "skills"] + ([a.home / ".claude" / "skills"] if a.claude else [])
+    before = next((f.read_text(encoding="utf-8") for r in roots for f in [r / NAME / "ui-language.txt"] if f.is_file()), "")
+    i18n.use(a.lang or before)
     if is_temporary() and not a.force:
-        print("這裡是 AI 的暫存環境，裝了也不會留在使用者的電腦。沒有安裝。\n請改走「AI請先讀這裡.md」的 B：直接讀 SKILL.md 開始使用。\n確定是自己的 Linux 電腦時，才加上 --force。")
+        print(t("這裡是 AI 的暫存環境，裝了也不會留在使用者的電腦。沒有安裝。\n請改走「AI請先讀這裡.md」的 B：直接讀 SKILL.md 開始使用。\n確定是自己的 Linux 電腦時，才加上 --force。",
+                "This is an AI's temporary space, so nothing installed here would stay on the user's computer. Not installed.\nFollow route B in AI-START-HERE.md and start from SKILL.en.md.\nAdd --force only if this is your own Linux computer."))
         return 2
     if not (SRC / "SKILL.md").is_file():
-        print("找不到 SKILL.md，壓縮包可能沒有完整解開。沒有安裝。")
+        print(t("找不到 SKILL.md，壓縮包可能沒有完整解開。沒有安裝。", "SKILL.md is missing. The ZIP may not be fully extracted. Not installed."))
         return 1
 
     work = a.work or (documents(a.home) if a.home == Path.home() else a.home / "Documents") / "SEO-GEO"
     work.mkdir(parents=True, exist_ok=True)
-    roots = [a.home / ".agents" / "skills"] + ([a.home / ".claude" / "skills"] if a.claude else [])
     for root in roots:
         target = root / NAME
         if target.resolve() == SRC:
@@ -66,24 +78,26 @@ def main():
             shutil.rmtree(fresh)
         shutil.copytree(SRC, fresh, ignore=shutil.ignore_patterns("__pycache__", "seo-data", ".git", ".github", "docs", "tests"))
         (fresh / "work-folder.txt").write_text(str(work), encoding="utf-8")
+        (fresh / "ui-language.txt").write_text(i18n.ui(), encoding="utf-8")
         if target.exists():
-            old = work / "舊版備份" / f"{root.parent.name.strip('.')}-{datetime.now():%Y%m%d-%H%M%S}"
+            old = work / t("舊版備份", "old-versions") / f"{root.parent.name.strip('.')}-{datetime.now():%Y%m%d-%H%M%S}"
             old.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(target), str(old))
-            print(f"舊版已移到：{old}")
+            print(t("舊版已移到：", "Old version moved to: ") + str(old))
         fresh.rename(target)
-        print(f"技能已安裝：{target}")
+        print(t("技能已安裝：", "Skill installed: ") + str(target))
 
     skill = roots[0] / NAME
-    for f in (SRC / "work-folder" / "home").iterdir():
+    for f in (SRC / "work-folder" / t("home", "home-en")).iterdir():
         shutil.copy2(f, work / f.name)
     r = subprocess.run([sys.executable, str(skill / "tools" / "seo.py"), "--help"], cwd=work, capture_output=True, text=True, encoding="utf-8",
                        env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1"})
     if r.returncode:
-        print("技能檔案已放好，但工具不能執行：\n" + (r.stderr or r.stdout)[-800:])
+        print(t("技能檔案已放好，但工具不能執行：", "The skill files are in place, but the tool does not run:") + "\n" + (r.stderr or r.stdout)[-800:])
         return 1
     count = sum(1 for f in skill.rglob("*") if f.is_file())
-    print(f"工作資料夾：{work}\n檔案數：{count}\n\n安裝完成。接著讀 {skill / 'SKILL.md'}，照「第一次使用」開始，先問使用者的網站網址。")
+    print(t(f"工作資料夾：{work}\n檔案數：{count}\n\n安裝完成。接著讀 {skill / 'SKILL.md'}，照「第一次使用」開始，先問使用者的網站網址。",
+            f"Work folder: {work}\nFiles: {count}\n\nInstalled. Now read {skill / 'SKILL.en.md'} and begin with “First time”: ask for the user's website address."))
     return 0
 
 
