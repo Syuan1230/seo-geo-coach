@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import tokenize
 import types
 import unittest
 import unittest.mock
@@ -648,6 +649,29 @@ def serve(pages):
     srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, f"http://127.0.0.1:{srv.server_port}"
+
+
+class OldPython(unittest.TestCase):
+    def test_quotes_inside_f_strings(self):
+        """Python 3.9 到 3.11 的 f 字串裡面，不能再用同一種引號或反斜線；3.12 以後不會報錯，所以在這裡先抓。"""
+        self.assertEqual(nested_quotes("f'{a[\"b\"]}' + f\"{x('c')}\""), [])
+        if sys.version_info >= (3, 12):
+            self.assertTrue(nested_quotes("f'{a}{' b' if c else ''}'"))
+        for f in [*(PACK / "tools").glob("*.py"), PACK / "install.py", *(BASE / "scripts").glob("*.py")]:
+            self.assertEqual(nested_quotes(f.read_text(encoding="utf-8")), [], f.name)
+
+
+def nested_quotes(code):
+    bad, outer = [], []
+    for tok in tokenize.generate_tokens(io.StringIO(code).readline):
+        kind = tokenize.tok_name[tok.type]
+        if kind == "FSTRING_END":
+            outer.pop()
+        elif kind in ("STRING", "FSTRING_START") and outer and ("\\" in tok.string or any(q in tok.string for q in outer)):
+            bad.append((tok.start[0], tok.string))
+        if kind == "FSTRING_START":
+            outer.append(tok.string.lstrip("rRfF"))
+    return bad
 
 
 class EndToEnd(unittest.TestCase):

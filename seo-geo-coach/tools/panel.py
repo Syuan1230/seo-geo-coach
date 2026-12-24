@@ -68,7 +68,8 @@ def changed(prog):
         titles = t("。標題：", ". Title: ") + (was or t("沒有", "none")) + " → " + now if x["before"] and now and was != now else ""
         state = x["result"] if x["closed"] else t("該回來看了", "Time to look again") if changes.is_due(x) else t(f"{x['look']} 回來看", f"Look again on {x['look']}")
         figures = t("。", ". ") + gsc_report.seen(x) if x.get("seen") else ""
-        items.append(f'<li><b>{e(x["what"])}</b>{link(x["where"]) if x["page"] else e(x["where"])}<span class="m">{e(x["date"] + titles)}</span><span class="r{' due' if not x["closed"] and changes.is_due(x) else ''}">{e(state + figures)}</span></li>')
+        due = " due" if not x["closed"] and changes.is_due(x) else ""
+        items.append(f'<li><b>{e(x["what"])}</b>{link(x["where"]) if x["page"] else e(x["where"])}<span class="m">{e(x["date"] + titles)}</span><span class="r{due}">{e(state + figures)}</span></li>')
     return f'<section><h2>{t("改過的頁面", "Pages you changed")}</h2><ul class="facts">{"".join(items)}</ul></section>' if items else ""
 
 
