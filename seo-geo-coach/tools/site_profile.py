@@ -9,6 +9,8 @@ from i18n import listed, t, tr
 from site_audit import PAGED, contacts, grouped, is_bare, mark, phrase
 
 ABOUT = re.compile(r"about|company|profile|story|brand|關於|公司|品牌|会社|概要", re.I)
+# 不是在賣東西的頁：選主要產品或服務頁時先跳過
+SIDE = re.compile(ABOUT.pattern + r"|contact|faq|\bteam|staff|access|traffic|location|shipping|delivery|returns?\b|refund|career|recruit|聯[絡繫]|交通|位置|團隊|常見問題|運送|配送|退換?貨|購物須知|徵才|招募|最新消息|お問い合わせ|アクセス|採用", re.I)
 KIND = {"home": ("首頁", "Home page"), "list": ("列表頁", "List page"), "product": ("產品頁", "Product page"), "article": ("文章", "Article"), "page": ("一般頁面", "General page"), "util": ("購物車、隱私權等功能頁", "Cart, privacy and similar pages")}
 
 
@@ -20,12 +22,12 @@ def pages():
 
 
 def claims(ok, limit=30):
-    """公司介紹類頁面上，寫了數字、認證、年份或承諾的句子。"""
-    order = sorted((p for p in ok if p["kind"] in ("home", "page", "list")), key=lambda p: (p["kind"] != "home", not ABOUT.search(p["path"] + p["title"]), len(p["path"])))
+    """公司介紹類頁面上，寫了數字、認證、年份或承諾的句子；產品頁只看認證和承諾，規格太多了。"""
+    order = sorted((p for p in ok if p["kind"] in ("home", "page", "list", "product")), key=lambda p: (p["kind"] == "product", p["kind"] != "home", not ABOUT.search(p["path"] + p["title"]), len(p["path"])))
     out, seen = [], set()
-    for p in order[:40]:
+    for p in order[:60]:
         for s in copy_check.sentences(p["description"] + "\n" + p["text"]):
-            kinds = [k for k, rx in copy_check.CLAIMS if k != copy_check.COMPARISON and re.search(rx, s, re.I)]
+            kinds = [k for k, rx in copy_check.CLAIMS if k != copy_check.COMPARISON and (p["kind"] != "product" or k in copy_check.PROMISES) and re.search(rx, s, re.I)]
             gist = re.sub(r"\W+", "", s.lower())[:60]
             if kinds and gist not in seen and 6 < len(s) < 260:
                 seen.add(gist)
@@ -107,35 +109,40 @@ def pick(number):
                 if not kinds or by[i["url"]]["kind"] in kinds:
                     yield i["url"], tr(i["detail"])
 
-    def kind(*ks, rich=True):
-        for p in sorted((p for p in ok if p["kind"] in ks and p["words"] > 0), key=lambda p: -p["words"] if rich else p["words"]):
+    def kind(*ks, rich=True, selling=False):
+        for p in sorted((p for p in ok if p["kind"] in ks and p["words"] > 0 and not (selling and p["kind"] == "page" and SIDE.search(p["path"] + p["title"]))), key=lambda p: -p["words"] if rich else p["words"]):
             yield p["url"], tr(KIND[p["kind"]]) + t(f"，內文約 {p['words']} 字", f", about {p['words']} words")
 
     dense = sorted(((len({m for k, rx in copy_check.CLAIMS for m in re.findall(rx, p["text"], re.I) if isinstance(m, str)}), p) for p in ok if p["kind"] != "util"), key=lambda x: -x[0])
     inbound = Counter(u.rstrip("/") for p in ok for u in p["links"] if u.rstrip("/") != p["url"].rstrip("/"))
     plan = {
-        1: [(t("空白或太薄、但標題對應重要主題的頁", "Empty or thin pages whose title covers an important topic"), hit("EMPTY", "THIN")), (t("主要產品或服務頁", "Main product or service pages"), kind("product", "page"))],
-        2: [(t("說法有風險、互相矛盾，或少了法規要求的資料", "Risky or contradictory claims, or missing legal information"), hit("RISK", "MUST", "CONFLICT")), (t("要有證明才能寫的說法", "Wording that needs proof"), hit("VERIFY")),
+        1: [(t("空白或太薄、但標題對應重要主題的頁", "Empty or thin pages whose title covers an important topic"), hit("EMPTY", "THIN")), (t("主要產品或服務頁", "Main product or service pages"), kind("product", "page", selling=True))],
+        2: [(t("說法有風險、互相矛盾，或少了法規要求的資料", "Risky or contradictory claims, or missing legal information"), hit("RISK", "MUST", "CONFLICT")), (t("要證明或改寫的說法", "Wording to prove or rewrite"), hit("VERIFY")),
             (t("寫了最多數字和宣稱的頁", "Pages with the most figures and claims"), ((p["url"], t(f"約 {n} 處要證明", f"about {n} things to prove")) for n, p in dense if n))],
         3: [(t("有標題但沒內容", "Title but no content"), hit("EMPTY")), (t("內容最少的一般頁面，可能要重寫", "General pages with the least text, which may need rewriting"), kind("page", rich=False))],
         4: [(t("標題太空、重複，或描述有問題", "Vague or repeated titles, or problem descriptions"), hit("TITLE_NONE", "TITLE_BARE", "DESC_CODE", "DUP_DESC", "DUP_TITLE")), (t("重要但沒有描述", "Important pages with no description"), hit("DESC_NONE", kinds=("home", "product", "page")))],
-        5: [(t("看不到聯絡資料或營業時間", "Contact details or hours are missing"), hit("CONTACT")), (t("說明太少的產品頁", "Product pages that say too little"), hit("THIN")), (t("產品頁", "Product pages"), kind("product")), (t("服務或一般頁面", "Service or general pages"), kind("page"))],
-        7: [(t("標題相同的頁", "Pages with the same title"), hit("DUP_TITLE")), (t("連到打不開的頁面", "Links to pages that don't open"), hit("LINK")), (t("站內很少連過去的產品頁或文章", "Product pages or articles with few links to them"), ((p["url"], t("只有 {} 頁連過來", "linked from only {} pages").format(inbound[p["url"].rstrip("/")])) for p in sorted((p for p in ok if p["kind"] in ("product", "article", "page")), key=lambda p: inbound[p["url"].rstrip("/")])))],
+        5: [(t("看不到聯絡資料或營業時間", "Contact details or hours are missing"), hit("CONTACT")), (t("說明太少的產品頁", "Product pages that say too little"), hit("THIN")), (t("產品頁", "Product pages"), kind("product")), (t("服務或一般頁面", "Service or general pages"), kind("page", selling=True))],
+        7: [(t("標題相同的頁", "Pages with the same title"), hit("DUP_TITLE")), (t("連到打不開的頁面", "Links to pages that don't open"), hit("LINK")), (t("站內很少連過去的產品頁或文章", "Product pages or articles with few links to them"), ((p["url"], t(f"選單以外，有 {n} 頁連過來", f"linked from {n} pages besides the menu") if (n := inbound[p["url"].rstrip("/")]) else t("選單以外，沒有別的頁面連過來", "no other page links here, apart from the menu")) for p in sorted((p for p in ok if p["kind"] in ("product", "article", "page")), key=lambda p: inbound[p["url"].rstrip("/")])))],
         8: [(t("AI 介紹公司時最可能引用", "Pages AI is most likely to use when describing the company"), ((p["url"], tr(KIND[p["kind"]])) for p in ok if p["kind"] == "home" or ABOUT.search(p["path"] + p["title"])))],
         9: [(t("現有文章", "Existing articles"), kind("article"))],
     }
     if number not in plan:
         return t("這一課不用挑頁面。第 6 課看 Search Console，第 10 課看面板。", "This lesson needs no page. Lesson 6 uses Search Console and lesson 10 uses the dashboard.")
     L, used = [t(f"# 第 {number} 課可以用的頁面", f"# Pages for lesson {number}"), ""], set()
+    if len(ok) == 1:
+        heads = [x for h, x in ok[0]["outline"] if h == "h2"]
+        L += [t("工具只找到這一頁，就從裡面挑一段來做。", "The tool found only this page, so choose one part of it. ") + (t("段落有：", "Its parts: ") + listed(heads[:12]) + t("。", ". ") if heads else "") + t("什麼時候該拆成幾頁，看 `core/situations.md` 的「網站只有一頁」。", "For when to split it, see “A one-page website” in `core/situations.en.md`."), "", f"- {ok[0]['url']}", ""]
     for why, items in plan[number]:
-        rows = []
+        rows = {}
         for u, d in items:
-            if u not in used and len(rows) < 5:
-                used.add(u)
-                rows.append(f"- {u}" + t(" — ", ": ") + d)
+            if u in rows:
+                rows[u] += [d] if len(rows[u]) < 3 else []
+            elif u not in used and len(rows) < 5:
+                rows[u] = [d]
+        used |= set(rows)
         if rows:
-            L += [f"**{why}**", *rows, ""]
-    return "\n".join(L + [t("這是程式依規則挑的。先打開看過，再選和生意最有關的一頁。", "The tool picked these by rule. Open them first, then choose the one closest to the business.")]) if used else t("找不到適合的頁面。請使用者選一個最重要的產品或服務。", "No suitable page found. Ask the user for their most important product or service.")
+            L += [f"**{why}**", *(f"- {u}" + t(" — ", ": ") + d[0] if len(d) == 1 else "\n  - ".join([f"- {u}", *d]) for u, d in rows.items()), ""]
+    return "\n".join(L + [t("這是程式依規則挑的。先打開看過，再選和生意最有關的一頁。", "The tool picked these by rule. Open them first, then choose the one closest to the business.")]) if used or len(ok) == 1 else t("找不到適合的頁面。請使用者選一個最重要的產品或服務。", "No suitable page found. Ask the user for their most important product or service.")
 
 
 def voice():

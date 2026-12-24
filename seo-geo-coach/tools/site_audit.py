@@ -19,7 +19,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 import platforms
 import store
-from i18n import both, t, tr
+from i18n import both, listed, t, tr
 from textkit import count_words, language, parse, parse_robots, risky, robots_allows
 
 UA = "seo-geo-coach/1.0 (site owner audit)"
@@ -46,6 +46,11 @@ JOB = re.compile(r"career|jobs?\b|recruit|hiring|徵才|人才|招募|採用", r
 LEFTOVER = re.compile(r"lorem ipsum|\b(?:your text here|add your (?:own )?text|sample page|just another wordpress site|copy of [\w-]+|welcome to wordpress\. this is your first post|it all begins with an idea|i['’]m a paragraph\. click here)|pair text with an image to focus on|share information about your brand with your customers|describe a product, make announcements"
                       r"|這是(?:一個)?範例頁面|範例(?:文字|頁面)|請在此輸入|在此輸入(?:文字|內容)|第一個區塊|首頁用資料|我是(?:一個)?段落。|按一下(?:這裡|此處)(?:即可)?(?:新增|編輯)|文字搭配圖片，以便強調特定商品|和顧客分享品牌資訊、描述商品|ここにテキスト|サンプルページ|ダミーテキスト", re.I)
 GENERIC = re.compile(r"(?:home ?page|home|index|welcome|untitled(?: page)?|new page|hello world!?|document|page ?\d*|首頁|未命名(?:頁面)?|歡迎(?:光臨)?|無標題文件|トップ(?:ページ)?|ホーム)$", re.I)
+# 單獨當標題時，看不出是哪一家、在講什麼的欄位名稱
+SECTION = re.compile(r"(?:關於(?:我們|本店)?|(?:公司|品牌)(?:簡介|介紹|故事)|服務(?:項目|介紹|內容)?|(?:產品|商品|作品|房型|課程|團隊|環境)(?:介紹|列表|一覽|集)?|最新消息|常見問題|聯[絡繫](?:我們|資訊)?|交通(?:資訊|方式|位置)?|菜單|價目表|收費(?:標準|方式)?|案例(?:分享)?|"
+                     r"about(?: us)?|(?:our )?(?:services?|products?|team|story|work|menu|rooms)|contact(?: us)?|faqs?|news|gallery|portfolio|pricing|location|会社(?:概要|案内)|お問い合わせ|サービス|製品(?:情報|紹介)?|よくある質問|アクセス)$", re.I)
+
+LEGAL = re.compile(r"股份有限公司|有限公司|公司|企業社|商行|工業|企業|實業|国際|國際|株式会社|有限会社|[\s,.]*\b(?:co|ltd|limited|inc|llc|corp|corporation|company|gmbh)\b\.?", re.I)
 
 # 公司自己的年資和成立年份。講的是某個人、某家分店或徵才條件時不算
 YEARS = [r"(?<![\d.])(\d{1,3})\+? ?years?(?:['’])?(?: of)?(?: [a-z-]+){0,2} (?:experience|expertise|history)", r"(?<![\d.])(\d{1,3})\s*(?:多|餘|幾)?\s*年(?:以上)?的?[^\s，。、\d]{0,4}(?:經驗|歷史|資歷)", r"(?<![\d.])(\d{1,3})\s*年(?:以上|余り)?の[^\s、。\d]{0,4}(?:経験|実績|歴史)"]
@@ -57,7 +62,7 @@ BRANCH = re.compile(r"分公司|子公司|分店|門市|分部|新廠|[一二三
 
 PHONE = re.compile(r"(?<![\w.-])(?:\+?886[\s()-]{0,3}|\(?0)\d(?:[\s()-]{0,2}\d){7,9}(?![\d-])|(?<![\w.-])\+\d{1,3}[-\s.()]{1,2}\d[\d\s().-]{6,14}\d(?!\d)|\(\d{3}\) ?\d{3}-\d{4}|(?<![\d-])\d{3}-\d{3}-\d{4}(?![\d-])")
 ADDRESS = re.compile(r"(?:[\u4e00-\u9fff]{1,3}[市縣])?[\u4e00-\u9fff]{1,3}[區鄉鎮市][\u4e00-\u9fff\d ]{1,16}(?:路|街|道|段|巷|弄|村|里|鄰)[^\n，。;；]{0,16}?\d+(?:[之-]\d+)?\s?號|\b(?!(?:19|20)\d\d )\d{1,5} [A-Z][\w.' -]{2,30} (?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Ln|Lane|Dr|Drive|Way|Hwy|Pl|Place|Sq|Square)\b|〒\s?\d{3}-\d{4}")
-HOURS = re.compile(r"營業時間|營業時段|開放時間|門診時間|公休|休館|営業時間|定休日|\b(?:opening|business|store|office) hours\b|\bhours:|\b(?:mon|monday|tue|tuesday|daily)\b[^\n]{0,20}\d{1,2}(?::\d{2})? ?(?:am|pm|[-–~])|\d{1,2}[:：]\d{2}\s*(?:am|pm)?\s*[-–—~～至到]\s*\d{1,2}[:：]\d{2}", re.I)
+HOURS = re.compile(r"(?:營業|開放|門診|看診|診療|服務|營運)時[間段]|入住(?:時間)?[^\n]{0,6}\d{1,2}|\bcheck[- ]?in\b[^\n]{0,12}\d|公休|休館|営業時間|定休日|\b(?:opening|business|store|office) hours\b|\bhours:|\b(?:mon|monday|tue|tuesday|daily)\b[^\n]{0,20}\d{1,2}(?::\d{2})? ?(?:am|pm|[-–~])|\d{1,2}[:：]\d{2}\s*(?:am|pm)?\s*[-–—~～至到]\s*\d{1,2}[:：]\d{2}", re.I)
 
 WHO = {"self": ("自己", "You"), "dev": ("網站公司", "Web team"), "both": ("一起", "Together")}
 # 規則：優先度、標題、為什麼、怎麼改、誰做、對應課程
@@ -81,9 +86,9 @@ RULES = {
     "CONFLICT": (1, ("公司數字互相矛盾", "Company figures disagree"), ("客人會起疑，AI 也可能引用錯的版本。", "Customers lose trust, and AI may cite the wrong one."),
                  ("向公司確認後，全站統一。", "Confirm the right figure, then use it on every page."), "self", 2),
     "CONTACT": (1, ("看不到電話、地址或營業時間", "Phone, address or hours are missing"), ("附近的客人最想知道這些；只放在圖片裡，手機不能點、Google 和 AI 也讀不到。", "Nearby customers look for these first. Inside an image, phones can't tap them and Google and AI can't read them."),
-                ("用文字寫在頁尾或聯絡頁，和 Google 商家檔案一模一樣。", "Write them as text in the footer or contact page, exactly as in your Google Business Profile."), "both", 5),
-    "VERIFY": (2, ("要有證明才能寫的說法", "Wording that needs proof"), ("沒有證據或條件不清楚時，可能被檢舉，客人也會追問。", "Without evidence or clear conditions, it can lead to a complaint or awkward questions."),
-               ("找得到證據就補上期間、範圍和來源，找不到就改寫或刪掉。", "If you have evidence, add the period, scope and source. If not, rewrite or delete it."), "self", 2),
+                ("用文字寫在頁尾或聯絡頁，和 Google 商家檔案一模一樣。到府服務、沒有店面的，地址改寫服務地區。", "Write them as text in the footer or contact page, exactly as in your Google Business Profile. If you only visit customers, give the service area instead of an address."), "both", 5),
+    "VERIFY": (2, ("要證明或改寫的說法", "Wording to prove or rewrite"), ("沒有證據或條件不清楚時，可能被檢舉，客人也會追問。", "Without evidence or clear conditions, it can lead to a complaint or awkward questions."),
+               ("照說明做：有證據就補上期間、範圍和來源，沒有就改寫或刪掉。", "Follow the note. With evidence, add the period, scope and source. Without it, rewrite or delete."), "self", 2),
     "LINK": (2, ("站內連結點了打不開", "Links on your site that don't open"), ("訪客會卡住，搜尋引擎也找不到那一頁。", "Visitors get stuck and search engines reach a dead end."),
              ("改成正確的網址，或拿掉連結。", "Point the link to the right address, or remove it."), "both", 7),
     "HEAD": (2, ("重要設定放錯位置", "Important settings are in the wrong place"), ("<head> 裡混進了不該有的標籤，Google 可能不讀後面的描述、標準網址或不收錄設定。", "The <head> contains a tag that doesn't belong there, so Google may ignore the description, canonical or robots settings after it."),
@@ -397,7 +402,7 @@ def kind_of(path, types, og, cfg, site=""):
 
 def extract(site, url, status, html, cfg=None, final="", whole=False):
     p = parse(html)
-    text, path = p.main_text, path_of(url)
+    text, path, schema = p.main_text, path_of(url), p.schema_types
     links, menu, tel = {}, {}, {}  # 用 dict 保留頁面上的順序
     for h, body in p.links:
         if h.lower().startswith("tel:"):
@@ -411,8 +416,8 @@ def extract(site, url, status, html, cfg=None, final="", whole=False):
     n = count_words(text)
     return {"site": site, "url": url, "path": path, "status": status, "title": p.title, "description": p.description, "lang": language(p.lang, text or p.title),
             "canonical": urljoin(url, p.canonical) if p.canonical else "", "robots": p.robots, "hreflang": {k: urljoin(url, v) for k, v in p.hreflang.items()},
-            "h1": p.h1, "outline": [list(x) for x in p.outline[:40]], "schema": p.schema_types, "og": p.og.get("type", ""), "name": p.og.get("site_name", ""), "words": n, "text": text if whole else text[:12000], "frame": p.frame_text[:3000],
-            "kind": kind_of(path, p.schema_types, p.og.get("type", ""), cfg or {}, site), "js": p.needs_js or p.scripts > 0 and len(p.links) < 5 and not p.images, "fields": p.fields,
+            "h1": p.h1, "outline": [list(x) for x in p.outline[:40]], "schema": schema, "og": p.og.get("type", ""), "name": p.og.get("site_name", "") or p.owner, "words": n, "text": text if whole else text[:12000], "frame": p.frame_text[:3000],
+            "kind": kind_of(path, schema, p.og.get("type", ""), cfg or {}, site), "js": p.needs_js or p.scripts > 0 and len(p.links) < 5 and not p.images, "fields": p.fields,
             "final": "" if not final or same_page(final, url) else final, "viewport": p.viewport, "late": sorted(p.late), "platform": platforms.detect(html), "tel": list(tel),
             "no_alt": sum(1 for _, a in p.images if a is None), "images": len(p.images), "links": list(links), "menu": list(menu)}
 
@@ -430,6 +435,25 @@ def settle(pages):
                 p = {**p, "moved": True}
         out.append(p)
     return out
+
+
+def own_name(pages):
+    """公司名稱：先看網頁設定裡寫的，沒有就找很多頁標題共用的那一段，或首頁標題裡也出現在頁尾、別頁標題的那一段。"""
+    def parts(p):
+        return [x for x in re.split(r"\s*[|｜–—·•»]\s*|\s+-\s+", p["title"].strip()) if x]
+
+    def fits(x):
+        return 1 < len(x) <= 60 and not GENERIC.match(x) and not SECTION.match(x)
+
+    ok = [p for p in pages if p["status"] == 200 and p["title"]]
+    home = next((p for p in ok if p["kind"] == "home"), None)
+    if home and home["name"]:
+        return home["name"]
+    ends = Counter(x for p in ok if len(v := parts(p)) > 1 for x in {v[0], v[-1]} if fits(x))
+    if ends and (top := ends.most_common(1)[0])[1] >= max(2, len(ok) * 0.4):
+        return top[0]
+    others = "\n".join([home["frame"], *(p["title"] for p in ok if p is not home)]).lower() if home else ""
+    return next((x for x in parts(home) if fits(x) and x.lower() in others), "") if home else ""
 
 
 def own_words(pages):
@@ -470,11 +494,16 @@ def slim(p):
 # ---------- 檢查 ----------
 
 def is_bare(title, brands):
-    """拿掉品牌和「首頁」這類字後什麼都不剩，或只剩型號。"""
+    """拿掉品牌和「首頁」這類字後什麼都不剩，或只剩型號、欄位名稱、系列編號。"""
     parts = [x.strip() for x in re.split(r"\s*[|｜–—:：·•»]\s*|\s+-\s+", title) if x.strip()]
-    rest = [x for x in parts if not GENERIC.match(x) and not any(b and b.lower() == x.lower() for b in brands)]
+    core = {LEGAL.sub("", b).strip(" ,.").lower() for b in brands if b} | {b.lower() for b in brands if b}
+    rest = [x for x in parts if not GENERIC.match(x) and x.lower() not in core and (LEGAL.sub("", x).strip(" ,.").lower() or x) not in core]
     if not rest:
         return "brand" if len(parts) == 1 or brands else ""
+    if len(parts) == 1 and SECTION.match(rest[0]):
+        return "section"
+    if all(re.fullmatch(r"[\u4e00-\u9fff]{1,6} ?(?:No\.?|#|-)? ?(?:\d{1,4}|[A-Z])", x) for x in rest):  # 晨光 01、經典款 A
+        return "series"
     code = r"(?=[^a-z]*\d)[A-Z0-9][A-Z0-9/ ._-]*"
     return "model" if all(re.fullmatch(code, x) for x in rest) else ""
 
@@ -533,17 +562,18 @@ def check(pages, robots, cfg, facts=None):
         elif kind == "product" and p["words"] < short:
             add("THIN", p, f"內容約 {p['words']} 字", f"About {p['words']} words")
         hay = f"{title}\n{desc}\n{text}" + ("\n" + p.get("frame", "") if kind == "home" else "")
-        said = {}  # 同一條規則一頁只列一次
-        for m, r in [*risky(hay, red, frames.get(p["site"], "")), *(risky("\n".join((title, *p["h1"])), names) if kind == "product" else ())]:
-            said.setdefault(r["match"], (m.group(0)[:60], r))
-        for said, r in said.values():
-            add("VERIFY" if r["level"] == "fix" else "RISK", p, f"出現「{said}」。{r['why']}", f"Says “{said}”. {r.get('why_en') or r['why']}")
+        said = {}  # 同一條規則一頁只列一次，把抓到的字放在一起
+        for m, r in [*risky(hay, [r for r in red if kind != "article" or r.get("articles", True)], frames.get(p["site"], "")), *(risky("\n".join((title, *p["h1"])), names) if kind == "product" else ())]:
+            said.setdefault(r["match"], (r, {}))[1].setdefault(m.group(0).lower(), m.group(0)[:60])
+        for r, words in said.values():
+            words = list(words.values())[:5]
+            add("VERIFY" if r["level"] == "fix" else "RISK", p, "出現" + "".join(f"「{x}」" for x in words) + f"。{r['why']}", "Says " + ", ".join(f"“{x}”" for x in words) + f". {r.get('why_en') or r['why']}")
         m = LEFTOVER.search(hay)
         if m and kind != "article":
             add("LEFTOVER", p, f"出現「{m.group(0)}」", f"Contains “{m.group(0)}”")
         if not title:
             add("TITLE_NONE", p, "沒有填寫", "Not filled in")
-        elif is_bare(title, [*cfg["brand"], cfg["company"], p["name"]]):
+        elif is_bare(title, [*cfg["brand"], cfg["company"], p["name"]]) not in ("", "section" if minor and kind != "home" else "", "" if kind == "product" else "series"):
             add("TITLE_BARE", p, f"標題：{title}", f"Title: {title}")
         if not desc:
             if kind != "util":
@@ -582,7 +612,7 @@ def check(pages, robots, cfg, facts=None):
         got = contacts(ok)
         lost = [n for n, k in ((("電話", "phone"), "phone"), (("地址", "address"), "address"), (("營業時間", "opening hours"), "hours")) if not got[k]]
         if lost:
-            add("CONTACT", front, "全站的文字裡找不到" + "、".join(x[0] for x in lost), "No text on the site shows the " + ", ".join(x[1] for x in lost))
+            add("CONTACT", front, "全站的文字裡找不到" + "、".join(x[0] for x in lost), "No text on the site shows the " + " or ".join(x[1] for x in lost))
     for n in missing(ok, cfg) if whole and ok else ():
         add("MUST", next((p for p in ok if p["kind"] == "home"), ok[0]), f"全站找不到{n['what']}（{n['law']}）", f"No page shows the {n['what_en']} ({n['law_en']})")
     conflicts(ok, cfg, add)
@@ -614,7 +644,9 @@ def contacts(ok):
             out["address"].setdefault(m.group(0).strip(), p["path"])
         for line in text.split("\n"):
             if m := HOURS.search(line):
-                said = line if len(line) < 90 else phrase(line, m)  # 整段寫在一起時，只取那一句
+                bits = re.split(r"(?<=[。！？；])", line)  # 整段寫在一起時，只取講時間的那幾句
+                hit = [i for i, x in enumerate(bits) if HOURS.search(x)]
+                said = "".join(bits[hit[0]:hit[-1] + 1]).strip("。 ") if hit else phrase(line, m)
                 if len(said) < 120:
                     out["hours"].setdefault(said, p["path"])
     return out
@@ -777,6 +809,9 @@ def run(cfg, get=fetch, log=print, limit=0, delay=0.15, seconds=0):
         else:
             store.remove(UNFINISHED)
     pages = settle([dict(p) for p in work["pages"]])
+    name = cfg["company"] or own_name([p for p in pages if p["site"] == sites[0]])
+    if name and not cfg["company"]:  # 還沒問過使用者時，先用標題裡的名稱判斷
+        cfg = {**cfg, "company": name}
     common = own_words(pages)
     total = sum(s["total"] or sum(p["site"] == site for p in pages) + len(s["todo"]) + len(s["later"]) for site, s in work["state"].items())
     robots = {site: s["robots"] for site, s in work["state"].items()}
@@ -785,7 +820,7 @@ def run(cfg, get=fetch, log=print, limit=0, delay=0.15, seconds=0):
         facts["https"] = {site: https_state(site, get) for site in sites}
         facts["dead"] = dead_links(pages, alive if get is fetch else lambda u: get(u)[0], until + 25 if until else None)
     result = {"date": when or work["date"], "sites": sites, "partial": bool(limit or work["refused"] or left), "refused": work["refused"], "total": max(total, len(pages)), "left": left,
-              "platform": platforms.most(p["platform"] for p in pages), "rules": list(RULES), "pages": pages, "robots": robots, "facts": facts, "common": common,
+              "platform": platforms.most(p["platform"] for p in pages), "name": name, "rules": list(RULES), "pages": pages, "robots": robots, "facts": facts, "common": common,
               "bots": {s: {b: robots_allows(parse_robots(x), b) for b, _ in BOTS} for s, x in robots.items() if x is not None}}
     finish(result, cfg)
     prev = store.read("latest-audit.json", None)
@@ -821,10 +856,12 @@ def recheck(cfg):
 
 
 def key(i):
-    """兩次檢查之間，怎樣算同一個問題。壞連結看它連到哪裡，不看是在哪一頁先發現的。"""
+    """兩次檢查之間，怎樣算同一個問題。壞連結看它連到哪裡，不看是在哪一頁先發現的；用詞看踩到哪一條規則。"""
     text = i["detail"]["zh-TW"] if isinstance(i["detail"], dict) else i["detail"]
     if i["rule"] == "LINK":
         return "|".join(("LINK", i["site"], text.split("（")[0]))
+    if i["rule"] in ("RISK", "VERIFY"):
+        text = text.partition("」。")[2]
     return "|".join((i["rule"], i["url"], text[:12] if i["rule"] in ("CONFLICT", "RISK", "VERIFY", "MUST", "BOT") else ""))
 
 
@@ -839,15 +876,44 @@ def grouped(issues):
 
 
 def for_them(fix):
-    """寫給對方看時，拿掉「請網站公司」。"""
-    for a, b in (("請網站公司", ""), ("Ask the web team whether", "Please tell us whether"), ("Ask the web team to", "Please"), ("ask the web team to", "please")):
+    """寫給對方看時，「請網站公司做」改成「請做」。"""
+    for a, b in (("請網站公司", "請"), ("Ask the web team whether", "Please tell us whether"), ("Ask the web team to", "Please"), ("ask the web team to", "please")):
         fix = fix.replace(a, b)
     return fix
 
 
+# 請對方做的事。沒有列在這裡的，用 RULES 的改法
+TITLES = ("我們會提供新的標題或描述，請改在每一頁的 SEO 設定裡，不要改網址。", "We will send new titles or descriptions. Please change them in each page's SEO settings and keep the addresses.")
+WORDS = ("我們會提供文字，收到後請放上去。頁面還沒準備好的話，請先不要放在選單裡。", "We will send the text. Please add it when it arrives. If a page isn't ready, please keep it out of the menu until then.")
+ASK = {"EMPTY": WORDS, "THIN": WORDS, "TITLE_NONE": TITLES, "TITLE_BARE": TITLES, "DUP_TITLE": TITLES, "DUP_DESC": TITLES, "DESC_NONE": TITLES,
+       "RISK": ("請先把這幾個字拿掉。我們確認過會再提供新的文字。", "Please take these words out now. We will send new wording once it is confirmed."),
+       "VERIFY": ("我們會補上證明，或提供新的文字，收到後請更換。", "We will send either the proof or new wording. Please replace it then."),
+       "CONFLICT": ("我們會確認哪一個數字正確，收到後請全站改成一樣。", "We will confirm the right figure. Please use it on every page."),
+       "MUST": ("我們會提供執照或登記上的資料，請用文字放在頁尾，讓每一頁都看得到。", "We will send the details from our license or registration. Please add them as text in the footer of every page."),
+       "CONTACT": ("請用文字放在頁尾或聯絡頁，不要只放在圖片裡。資料由我們提供。", "Please show them as text in the footer or on the contact page, not only in an image. We will send the details."),
+       "HTTP": ("請修好這幾頁，或從 sitemap 和站內連結拿掉。", "Please fix these pages, or take them out of the sitemap and internal links."),
+       "NOINDEX": ("這幾頁是故意不讓搜尋引擎收錄的嗎？不是的話，請把這個設定關掉。", "Are these hidden from search engines on purpose? If not, please turn that setting off."),
+       "JS": ("請把主要文字直接放在網頁原始碼裡，不要只靠程式載入。", "Please put the main text in the page's HTML instead of loading it only with scripts."),
+       "LEFTOVER": ("請換成正式內容，或先把頁面移除。需要文字的話請告訴我們。", "Please replace it with real content or remove the page. Tell us if you need text."),
+       "DESC_CODE": ("我們會提供描述，請填進 SEO 設定，並關掉自動擷取。", "We will send descriptions. Please enter them in the SEO settings and stop filling them automatically."),
+       "SITEMAP": ("請開啟 sitemap，並在 Search Console 提交。", "Please turn on a sitemap and submit it in Search Console."),
+       "CANONICAL": ("這是故意的嗎？不是的話，請讓每一頁的標準網址指向自己。", "Is this on purpose? If not, please point each page's canonical address to itself."),
+       "ALT": ("我們會提供每張圖片的說明，請填在替代文字的欄位。", "We will send a description of each image. Please add it as alt text.")}
+
+
+def edits_alone(cfg):
+    """自己能改網站的人，標題和文字這類問題不用請對方處理。"""
+    who = cfg["editor"].strip()
+    return bool(re.match(r"自己|我|本人|老闆|me\b|my ?self|self\b|us\b|we\b|in[- ]?house|(?:the )?owner", who, re.I)) and not re.search(r"[和跟與、]|一起|廠商|網站公司|\band\b|&|agency", who, re.I)
+
+
 def handoff(r, cfg, limit=6):
-    """交給 SEO／網站公司的清單：只列前幾類，附範例網址和驗收方式。"""
-    groups = [g for g in grouped(r["issues"]) if RULES[g[0]][0] < 3][:limit]
+    """交給 SEO／網站公司的清單：只列對方要做的前幾類，附範例網址和驗收方式。"""
+    every = grouped(r["issues"])
+    ours = [g for g in every if RULES[g[0]][4] == "self"] if edits_alone(cfg) else []
+    theirs = [g for g in every if g not in ours]
+    urgent = [g for g in theirs if RULES[g[0]][0] < 3]
+    groups = theirs[:min(limit, max(3, len(urgent)))]  # P3 的事，急的不到三類才放
     name = cfg["company"] or urlsplit(cfg["sites"][0]).netloc
     lines = [t(f"# {name}｜網站問題清單", f"# {name}: website issues"), "",
              t(f"檢查日期：{r['date']}。範圍：公開頁面，共 {len(r['pages'])} 頁。", f"Checked on {r['date']}. Covers {len(r['pages'])} public pages."), "",
@@ -855,14 +921,14 @@ def handoff(r, cfg, limit=6):
                "This list comes from an automated check. Figures may differ from other tools, so please go by the actual pages. Could you confirm the cause, who will handle each item and the expected date?"), ""]
     for n, (code, items) in enumerate(groups, 1):
         _, title, why, fix, _, _ = rule(code)
-        ours = RULES[code][4] != "dev"
         lines += [t(f"## {n}. {title}（{len(items)} 筆）", f"## {n}. {title} ({len(items)})"), "", t("- 影響：", "- Why it matters: ") + why,
-                  t("- 希望改成：", "- What we'd like: ") + for_them(fix),
-                  t("- 需要我們提供：", "- What you need from us: ") + (t("公司資料或文字確認", "company facts or wording") if ours else t("通常不用", "usually nothing")), t("- 範例：", "- Examples:")]
-        lines += [f"  - {i['url']}" + t(f"（{tr(i['detail'])}）", f" ({tr(i['detail'])})") for i in items[:3]]
+                  t("- 希望這樣處理：", "- What we'd like: ") + (tr(ASK[code]) if code in ASK else for_them(fix)), t("- 範例：", "- Examples:")]
+        lines += [f"  - {i['url']}" + t("：", ": ") + tr(i["detail"]) for i in items[:3]]
         lines += [t("- 驗收：打開範例頁確認已修改，重新檢查後這一類沒有新增", "- Done when: the example pages show the change and a new check finds no more of these"), t("- 負責方與預計完成日：", "- Owner and expected date:"), ""]
     if not groups:
-        lines.append(t("這次沒有需要優先處理的項目。", "Nothing needs priority this time."))
+        lines += [t("這次沒有需要您處理的項目。", "Nothing needs your help this time."), ""]
+    if ours:
+        lines += [t("我們會自己改：", "We will handle these ourselves: ") + listed(rule(code)[1] for code, _ in ours[:6]) + t("。改哪一頁會先告訴您。", ". We will tell you which page before we change it."), ""]
     return "\n".join(lines)
 
 

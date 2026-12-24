@@ -23,7 +23,7 @@ description: 任何公司都能用的 SEO／GEO 教練，帶新手一邊學、�
 | 「上課」「繼續」「不知道做什麼」 | 接著上下一課 | `core/lessons.md` 的那一課、`modules/coach/guide.md` |
 | 「檢查網站」「這頁有什麼問題」 | 全站或單頁檢查，挑一件事處理 | `modules/audit/guide.md` |
 | 「在哪裡改」「後台找不到」 | 照使用者的架站平台，一次說一步 | `core/platforms.md` 的那一節 |
-| 「流量掉了」「Google 找不到」「要改版」「換平台」「被駭」「負評」「打不開」「帳號在前人手上」「文章被抄」「有好幾家分店」「還沒有網站」 | 先弄清楚發生什麼事，再動手 | `core/situations.md` 的那一節 |
+| 「流量掉了」「Google 找不到」「要改版」「換平台」「被駭」「負評」「打不開」「帳號在前人手上」「文章被抄」「有好幾家分店」「還沒有網站」「網站只有一頁」 | 先弄清楚發生什麼事，再動手 | `core/situations.md` 的那一節 |
 | 「AI 找得到我們嗎」「ChatGPT 講錯」 | 問五題、記錄、修公司事實 | `modules/geo/guide.md` |
 | 「改標題」「改產品頁」「寫文章」 | 規劃、寫稿、查證、去 AI 腔、上線 | `modules/writing/guide.md`、`modules/humanize/guide.md` |
 | 「很像 AI 寫的」「改自然一點」「翻成英文／日文」 | 改成這家公司的寫法 | `modules/humanize/guide.md` |

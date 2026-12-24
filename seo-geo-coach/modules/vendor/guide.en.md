@@ -123,7 +123,7 @@ Match the user's usual tone. Three points at most, with addresses and the date y
 
 ## Give them the audit results
 
-Run `python tools/seo.py handoff`. It creates `issues-for-web-team.md` with the main groups, example addresses and how each will be checked.
+Run `python tools/seo.py handoff`. It creates `issues-for-web-team.md` with the main groups the other side should handle, example addresses and how each will be checked. When `site --editor` is set to “me”, titles and wording you can change yourself appear only in one line at the end, so they know.
 
 - Read it before you send it. Remove anything outside the contract, or change it to “Could you assess this?”
 - Raise three groups at most. Leave `P3` for the next redesign.

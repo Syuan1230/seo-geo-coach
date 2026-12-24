@@ -23,6 +23,7 @@
 | CE 認證 | CE 是廠商自己聲明符合歐盟規定，不是品質認證 | 符合歐盟〇〇指令，附符合性聲明 |
 | ISO 9001 認證的產品 | ISO 9001 驗的是公司的管理制度，不是產品 | 工廠通過 ISO 9001 驗證，有效到 2027 年 3 月 |
 | BIFMA 認證 | BIFMA 不認證產品 | 看過報告後寫 Meets ANSI/BIFMA X5.1-[年份] |
+| 無毒、零化學 | 沒有固定的標準。洗碗精這類食品用清潔劑還規定不能寫「無毒」「食品級」 | 2026 年 5 月送驗，鉛和鎘都未檢出，報告編號〇〇 |
 | BSMI 標章 | 只能寫自己這個型號的號碼。借用別人的號碼是犯罪 | 商品檢驗標識 R〇〇〇〇〇 |
 
 ## 依行業加上的檢查
@@ -31,7 +32,7 @@
 
 | 代號 | 行業 | 重點 |
 |---|---|---|
-| `food` | 食品、保健食品、餐飲 | 不能說療效。網購要寫食品業者登錄字號 |
+| `food` | 食品、保健食品、餐飲 | 不能說療效，也不能說改變身體。網購要寫食品業者登錄字號 |
 | `cosmetic` | 化粧品、保養品 | 不能說療效 |
 | `medical` | 醫療院所、牙醫、中醫、醫美 | 優惠、術前術後照和「最」都有限制，上線前由負責人確認 |
 | `device` | 藥品、醫療器材、健康用品 | 一般商品不能說療效。有許可證的，廣告要先申請 |
@@ -72,5 +73,5 @@ python tools/seo.py rule "自製率(?:超過|達)?\s*(\d+)" --number 自製率
 
 ## 參考
 
-公平交易法 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0150002 ｜付費文章和試用要標示 https://www.ftc.gov.tw/internet/main/doc/docDetail.aspx?uid=165&docid=13021 ｜檢驗報告怎麼看 https://mohw.gov.tw/cp-16-20529-1.html ｜FDA 核准什麼 https://www.fda.gov/consumers/consumer-updates/it-really-fda-approved ｜CE 標示 https://europa.eu/youreurope/business/product-requirements/labels-markings/ce-marking/index_en.htm ｜商品檢驗標識 https://www.bsmi.gov.tw/wSite/public/Data/f1762243886610.pdf ｜歐盟的環保說法 https://enterprise.gov.ie/en/what-we-do/the-business-environment/empowering-consumers-for-the-green-transition/empowering-consumers-for-the-green-transition.html ｜Google 商家檔案評論規定 https://support.google.com/business/answer/3474122
+公平交易法 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0150002 ｜付費文章和試用要標示 https://www.ftc.gov.tw/internet/main/doc/docDetail.aspx?uid=165&docid=13021 ｜檢驗報告怎麼看 https://mohw.gov.tw/cp-16-20529-1.html ｜FDA 核准什麼 https://www.fda.gov/consumers/consumer-updates/it-really-fda-approved ｜CE 標示 https://europa.eu/youreurope/business/product-requirements/labels-markings/ce-marking/index_en.htm ｜商品檢驗標識 https://www.bsmi.gov.tw/wSite/public/Data/f1762243886610.pdf ｜清潔劑不能標「無毒」 https://www.fda.gov.tw/TC/siteListContent.aspx?id=51210 ｜歐盟的環保說法 https://enterprise.gov.ie/en/what-we-do/the-business-environment/empowering-consumers-for-the-green-transition/empowering-consumers-for-the-green-transition.html ｜Google 商家檔案評論規定 https://support.google.com/business/answer/3474122
 法規會改。用到罰則或條文細節時，先打開主管機關網站確認現在的版本。

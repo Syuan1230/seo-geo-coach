@@ -101,6 +101,25 @@ Run `setup --no-site --company NAME` first. It creates the folder and a blank co
 5. **Buy the domain in the company's name,** keep the account yourself and turn on auto-renewal. Don't let a supplier buy it in theirs.
 6. When the site is live, run `setup ADDRESS --folder ORIGINAL-FOLDER` and your progress carries on.
 
+## A one-page website
+
+Ask the user to click the menu items and watch the address bar:
+
+- **The address changes:** There is more than one page, but the home page code doesn't link to the others, so the tool can't find them and Google may not either. Check those pages with `page ADDRESS`, then ask the web team to make the menu ordinary links (`<a href>`) and add a sitemap.
+- **The address stays the same, or only gains something like `#services`:** This really is a one-page website. Google Search generally doesn't treat the part after `#` as another page.
+
+**One page is enough** when most customers come through a recommendation, your sign or the map, and only want to check what you do, where you are and how to reach you. Use lessons 1, 2, 3 and 5 on the parts of that page.
+
+**Split it** when customers use different searches to find you, such as “AC installation”, “AC cleaning” and “AC not cooling”. One page has one title, so it can hardly answer all three. To split it:
+
+1. List the services people search for separately. For each one you should be able to say who it suits, what is included, how you price it, how long it takes, one real job and the questions people ask. If you can't yet, leave it on the home page.
+2. Start with the one that earns the most or gets the most questions. One page at a time.
+3. Keep the home page address. Leave two or three sentences about each service there and link to the new page. Point the menu at it too, instead of only scrolling. Don't keep the details in both places.
+4. Don't add pages that only swap the place name, such as “AC cleaning Beaverton” and “AC cleaning Gresham”.
+5. When a page goes live, run `change`, submit the address in Search Console and look again after 30 days.
+
+**If you sell from a single page, help people trust it first.** Scam shops often work this way, and shoppers are told to be careful when a price is far below normal and to look the seller up before buying. Show the business name, address, a phone number someone answers and how returns work. Never use fake countdowns or reviews.
+
 ## The website suddenly won't open
 
 1. Try it on mobile data, to see whether it is down for everyone or just your network.
@@ -137,3 +156,4 @@ Run `setup --no-site --company NAME` first. It creates the folder and a blank co
 - Reporting reviews https://support.google.com/business/answer/4596773, extortion form https://support.google.com/business/contact/merchant_extortion, review rules https://support.google.com/contributionpolicy/answer/7400114
 - Business Profile rules https://support.google.com/business/answer/3038177, requesting ownership https://support.google.com/business/answer/4566671
 - Copyright removal https://support.google.com/legal/troubleshooter/1114905
+- `#` in addresses https://developers.google.com/search/docs/crawling-indexing/url-structure, FTC advice on ads with very low prices https://consumer.ftc.gov/consumer-alerts/2025/08/social-media-ad-super-low-prices-well-known-brands-could-be-scam

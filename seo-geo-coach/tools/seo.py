@@ -36,6 +36,9 @@
 import argparse
 import re
 import sys
+import zipfile
+from datetime import date, timedelta
+from html import unescape
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -181,9 +184,39 @@ def show_page(p, issues, old=None):
     print("\n" + t("## 要處理的", "## To fix"))
     for code, items in site_audit.grouped(issues):
         pr, name, _, fix, who, _ = site_audit.rule(code)
-        print(f"- P{pr} {name}{sep}{tr(items[0]['detail'])}" + t(f"。{fix}（{who}）", f". {fix} ({who})"))
+        said = [tr(i["detail"]).rstrip("。.") for i in items]
+        if len(said) == 1:
+            print(f"- P{pr} {name}{sep}{said[0]}" + t(f"。{fix}（{who}）", f". {fix} ({who})"))
+        else:
+            print(f"- P{pr} {name}{sep}{fix}" + t(f"（{who}）", f" ({who})") + "".join(f"\n  - {x}" + t("。", ".") for x in said))
     if not issues:
         print(t("- 自動檢查沒有找到問題。內容好不好仍要人工判斷。", "- The automatic check found nothing. A person still has to judge whether the content is good."))
+
+
+def words_in(path):
+    """讀稿子。Windows 記事本另存成 ANSI 的檔案也讀得到。"""
+    f = Path(path)
+    if not f.is_file():
+        sys.exit(t(f"找不到檔案：{path}", f"File not found: {path}"))
+    if f.suffix.lower() == ".docx":
+        with zipfile.ZipFile(f) as z:
+            body = z.read("word/document.xml").decode("utf-8")
+        return unescape(re.sub(r"<[^>]+>", "", re.sub(r"</w:p>|<w:br/>|<w:tab/>", "\n", body)))
+    raw = f.read_bytes()
+    for code in ("utf-8-sig", "cp950", "cp932"):
+        try:
+            return raw.decode(code)
+        except UnicodeDecodeError:
+            pass
+    sys.exit(t(f"讀不懂這個檔案。請另存成 UTF-8 的文字檔：{path}", f"This file can't be read. Save it as a UTF-8 text file: {path}"))
+
+
+def old_words(where):
+    """改稿前的內容：給檔案，或給網址，用 brief 存的那一份。"""
+    f = where if Path(where).is_file() else changes.kept(where) if changes.is_page(where) else None
+    if not f:
+        sys.exit(t(f"找不到「{where}」的舊內容。改寫之前先執行 brief <網址>，會自動存一份。", f"No old text for “{where}”. Run brief <address> before rewriting and a copy is saved for you."))
+    return re.sub(r"\Ahttps?://\S+\n(?:標題：|Title: )(.*)\n(?:描述：|Description: )(.*)\nH1: (.*)\n", r"\1\n\2\n\3\n", words_in(f))  # brief 存的舊稿，拿掉網址和欄位名稱
 
 
 def change(x):
@@ -245,13 +278,17 @@ def audit(cfg, files=None, limit=0, seconds=SECONDS):
             return None
         print(t(f"網站防護擋住工具，改用 {get.when} 收集的檔案。", f"The website blocked the tool. Using the file collected on {get.when} instead."))
         r = site_audit.run(cfg, get, limit=limit, delay=0)
-    if r["platform"] and not cfg["platform"]:
-        cfg["platform"] = r["platform"]
+    if r["platform"] and not cfg["platform"] or r["name"] and not cfg["company"]:
+        cfg["platform"] = cfg["platform"] or r["platform"]
+        if r["name"] and not cfg["company"]:
+            cfg.update(company=r["name"], brand=list(dict.fromkeys([r["name"], *cfg["brand"]])))
         store.write("site.json", cfg)
     out = summary(r, cfg)
     print("\n" + (t(f"架站平台：{r['platform']}（去哪裡改，見 core/platforms.md）", f"Built with: {r['platform']} (where to change things: core/platforms.en.md)") + "\n" if r["platform"] else "") + t("報告：", "Report: ") + str(out))
     if r["left"]:
         print(t(f"這次先檢查 {len(r['pages'])} 頁，還有約 {r['left']} 頁。再執行一次 audit 會接著做完。", f"Checked {len(r['pages'])} pages so far, with about {r['left']} to go. Run audit again to continue."))
+    elif len(r["pages"]) == len(cfg["sites"]) and not limit:
+        print(t("只找到首頁。照 `core/situations.md` 的「網站只有一頁」，先確認是不是真的只有一頁。", "Only the home page was found. Follow “A one-page website” in `core/situations.en.md` to see whether it really is the only one."))
     return r
 
 
@@ -272,6 +309,14 @@ def setup(x):
     where = urlsplit(base)
     name = x.folder or (site_audit.bare(where.netloc) + where.path if base else x.company or t("我的公司", "my-company"))
     folder = store.home() / (re.sub(r"[^\w.-]+", "-", name).strip("-.") or "site")
+    if base and not x.folder and not folder.exists() and (offline := [d for d in store.site_folders() if not store.load(d)["sites"]]):
+        # 之前沒有網站的公司，現在有了：人就在那個資料夾裡就接著用，否則先問清楚是不是同一家
+        here = next((d for d in offline if Path.cwd().resolve() in (d.resolve(), (d / store.DATA).resolve())), None)
+        if not here:
+            sys.exit(t("這些公司之前還沒有網站：", "These companies had no website before: ") + listed(d.name for d in offline) + "\n"
+                     + t(f"如果是同一家，執行 setup {x.url[0]} --folder {offline[0].name}，進度會接在一起。\n如果是另一家，執行 setup {x.url[0]} --folder {folder.name}",
+                         f"If it is the same company, run setup {x.url[0]} --folder {offline[0].name} and your progress carries on.\nIf it is a different one, run setup {x.url[0]} --folder {folder.name}"))
+        folder = here
     if base and not (folder / store.DATA / "site.json").exists() and status not in (200, *site_audit.REFUSED):
         sys.exit(site_audit.explain(first, status) + "\n" + t("沒有建立資料夾。", "No folder was created."))
     (folder / store.DATA).mkdir(parents=True, exist_ok=True)
@@ -290,13 +335,16 @@ def setup(x):
     if not cfg["brand"]:
         cfg["brand"] = [b for b in dict.fromkeys([cfg["company"], site_audit.bare(where.netloc).split(".")[0]]) if b]
     store.write("site.json", cfg)
-    unknown = t("還不知道，要問使用者", "not known yet, ask the user")
-    print(t("網站資料夾：", "Website folder: ") + f"{folder}\n" + t("公司名稱：", "Company: ") + (cfg["company"] or unknown) + t("｜主要語言：", ". Main language: ") + (cfg["main_lang"] or unknown) + "\n")
+    given = cfg["company"]
+    print(t("網站資料夾：", "Website folder: ") + f"{folder}\n")
     if home:
         others = sorted({site_audit.base_of(v) for v in home["hreflang"].values() if not site_audit.same_site(v, base)} - set(cfg["sites"]))
         if others:
             print(t("看到其他語言的網站：", "Found other language versions: ") + listed(others) + "\n" + t("要一起檢查就執行 site --add-site <網址>，再執行 audit。", "To include them, run site --add-site <address>, then audit.") + "\n")
-    if base and not audit(cfg, None, x.limit):
+    done = audit(cfg, None, x.limit) if base else None
+    unknown = t("還不知道，要問使用者", "not known yet, ask the user")
+    print("\n" * bool(base) + t("公司名稱：", "Company: ") + (cfg["company"] or unknown) + ("" if given or not cfg["company"] else t("（從網頁標題看到的，請使用者確認）", " (seen in the page titles, ask the user to confirm)")) + t("｜主要語言：", ". Main language: ") + (cfg["main_lang"] or unknown))
+    if base and not done:
         print("\n" + t("資料夾已建立。收集好頁面後再執行一次 setup，會補上公司資料草稿。", "The folder is ready. Collect the pages, then run setup again to add the draft company facts."))
         print(t("面板：", "Dashboard: ") + str(panel.build()))
         return 3
@@ -317,21 +365,32 @@ def show_missing(cfg):
     print(t("還沒設定：", "Still to set: ") + listed(missing) if missing else t("設定都齊了。", "Everything is set."))
 
 
+def lesson_line(n, st):
+    name = store.lessons()[int(n) - 1]["name"]
+    return t(f"- 第 {n} 課 {name}：{tr(panel.STATES[st['state']])}（{st['date'][:10]}）{st['evidence']}", f"- Lesson {n}, {name}: {tr(panel.STATES[st['state']])} ({st['date'][:10]}) {st['evidence']}")
+
+
+def next_step(done):
+    """下一件要做的事：先補還不會的課，再複習滿七天的課。"""
+    lessons = store.lessons()
+    n = next((i for i in range(1, len(lessons) + 1) if done.get(str(i), {}).get("state", 0) < 3), None)
+    how = {1: t("，這次帶使用者一起做一頁", ". This time, do one page together"), 2: t("，換一頁或換一題，讓使用者自己做", ". Pick another page or exercise and let the user do it alone")}.get(done.get(str(n), {}).get("state"), "")
+    L = [t(f"- 接下來：第 {n} 課 {lessons[n - 1]['name']}{how}", f"- Next: lesson {n}, {lessons[n - 1]['name']}{how}") if n else t("- 十課都會了，做每月檢查", "- All ten lessons are done. Run the monthly check")]
+    old = [t(f"第 {i} 課", f"lesson {i}") for i in range(1, len(lessons) + 1) if (s := done.get(str(i), {})).get("state") == 3 and s["date"][:10] <= str(date.today() - timedelta(7))]
+    return "\n".join(L + ([t("- 滿七天，可以複習：", "- A week has passed, time to review: ") + listed(old) + t("。答得出來就記成 4", ". Record 4 if the user still can")] if old else []))
+
+
 def show_status(cfg, prog):
     """接續用：一次看完做到哪裡，不用逐一打開檔案。"""
-    a, lessons = store.read("latest-audit.json", None), store.lessons()
+    a, packs = store.read("latest-audit.json", None), store.core("claims.json")
     done = prog.get("lessons", {})
     print(f"# {cfg['company'] or store.data_dir().parent.name}\n")
     print(t("- 網站：", "- Website: ") + (listed(cfg["sites"]) or t("還沒有", "none yet")) + (t("｜平台：", ". Built with ") + cfg["platform"] if cfg["platform"] else ""))
-    print(t("- 生意：", "- Business: ") + listed(x for x in (cfg["type"], cfg["goal"], *cfg["industries"]) if x) + (t("｜誰能改網站：", ". Who edits the site: ") + cfg["editor"] if cfg["editor"] else ""))
+    print(t("- 生意：", "- Business: ") + listed(x for x in (tr(store.TYPES.get(cfg["type"], "")), cfg["goal"], *(t(packs[i]["name"], packs[i]["name_en"]) for i in cfg["industries"])) if x) + (t("｜誰能改網站：", ". Who edits the site: ") + cfg["editor"] if cfg["editor"] else ""))
     if a:
         top = [f"{site_audit.rule(c)[1]} {len(i)}" for c, i in site_audit.grouped(a["issues"]) if site_audit.RULES[c][0] == 1]
         print(t(f"- 上次檢查：{a['date']}，{len(a['pages'])} 頁。優先處理：", f"- Last check: {a['date']}, {len(a['pages'])} pages. Handle first: ") + (listed(top) or t("沒有", "nothing")) + (t(f"。還有約 {a['left']} 頁沒檢查，再執行 audit 會接著做", f". About {a['left']} pages left, run audit again to continue") if a.get("left") else ""))
-    n = next((i for i in range(1, len(lessons) + 1) if done.get(str(i), {}).get("state", 0) < 3), None)
-    for i, l in enumerate(lessons, 1):
-        if (st := done.get(str(i))) and st["state"]:
-            print(t(f"- 第 {i} 課 {l['name']}：{tr(panel.STATES[st['state']])}（{st['date'][:10]}）{st['evidence']}", f"- Lesson {i}, {l['name']}: {tr(panel.STATES[st['state']])} ({st['date'][:10]}) {st['evidence']}"))
-    print(t(f"- 接下來：第 {n} 課 {lessons[n - 1]['name']}", f"- Next: lesson {n}, {lessons[n - 1]['name']}") if n else t("- 十課都會了，做每月檢查", "- All ten lessons are done. Run the monthly check"))
+    print("\n".join([lesson_line(n, st) for n, st in sorted(done.items(), key=lambda x: int(x[0])) if st["state"]] + [next_step(done)]))
     if waiting := [w["ask"] for w in cfg["ask_terms"] if w["name"] not in prog.get("terms", {})]:
         print(t("- 等使用者回答的用語：", "- Terms waiting for an answer: ") + listed(waiting[:5]))
     if changed := changes.overview():
@@ -455,11 +514,10 @@ def main():
             i18n.use(x.ui)
         return setup(x)
     if x.cmd == "check":
-        text = Path(x.file).read_text(encoding="utf-8-sig")
+        text = words_in(x.file)
         r = copy_check.check(text)
         if x.before:
-            old = re.sub(r"\Ahttps?://\S+\n", "", Path(x.before).read_text(encoding="utf-8-sig"))  # brief 存的舊稿，第一行是網址
-            r["compare"] = copy_check.compare(old, text)
+            r["compare"] = copy_check.compare(old_words(x.before), text)
         print(copy_check.markdown(r))
         return 1 if r["block"] or r["ask"] else 0
 
@@ -498,10 +556,14 @@ def main():
     elif x.cmd == "change":
         return change(x)
     elif x.cmd == "pick":
+        if not cfg["sites"]:
+            return print(t("還沒有網站，拿「第一頁要寫什麼」當作業，照 `core/situations.md` 的「還沒有網站」。想多練，用 `modules/coach/practice.md` 裡這一課的題目。",
+                           "No website yet, so use “what goes on the first page” as the exercise. See “No website yet” in `core/situations.en.md`. For more practice, use this lesson's exercises in `modules/coach/practice.en.md`."))
         return print(site_profile.pick(x.number))
     elif x.cmd == "voice":
         return print(t("常見空話：", "Stock phrases: ") + str(site_profile.voice()))
     elif x.cmd == "handoff":
+        need_site(cfg)
         r = store.read("latest-audit.json", None)
         if not r:
             sys.exit(t("還沒檢查過網站。先執行 audit。", "The website has not been checked yet. Run audit first."))
@@ -547,27 +609,34 @@ def main():
                 panel.build()
                 if more:
                     print(t(f"用上次檢查的 {len(r['pages'])} 頁重新比對，多找到 {len(more)} 筆：", f"Checked the {len(r['pages'])} saved pages again and found {len(more)} more:"))
-                    print("\n".join(f"- {site_audit.rule(i['rule'])[1]}{t('：', ': ')}{i['url']}" + t(" — ", ": ") + tr(i["detail"])[:120] for i in more[:6]))
+                    print("\n".join(f"- {site_audit.rule(i['rule'])[1]}{t('：', ': ')}{i['url']}" + t(" — ", ": ") + tr(i["detail"])[:120] for i in sorted(more, key=lambda i: site_audit.RULES[i["rule"]][0])[:6]))
         return
     elif x.cmd == "ai":
         log = store.read("ai-visibility.json", [])
         log.append({"date": store.now()[:10], "tool": x.tool, "question": x.question, "mentioned": x.mentioned == "yes", "cited": x.cited, "wrong": x.wrong})
         store.write("ai-visibility.json", log)
+        same = [r for r in log if r["question"] == x.question]
+        print(t(f"已記下：{x.tool} 第 {x.question} 題，{'有' if x.mentioned == 'yes' else '沒有'}提到公司。這一題共記了 {len(same)} 次，提到 {sum(r['mentioned'] for r in same)} 次。",
+                f"Recorded: {x.tool}, question {x.question}, {'mentions' if x.mentioned == 'yes' else 'does not mention'} the company. This question has {len(same)} record{'s' * (len(same) != 1)}, and {sum(r['mentioned'] for r in same)} mention it."))
     elif x.cmd == "term":
         if x.ask:
             cfg["ask_terms"] = [w for w in cfg["ask_terms"] if w["name"] != x.name] + [{"name": x.name, "seen": split(x.seen) or [x.name], "ask": x.ask}]
             store.write("site.json", cfg)
+            print(t(f"已記下，等使用者回答：{x.ask}", f"Recorded. Waiting for an answer: {x.ask}"))
         else:
             if not (x.zh or x.en or x.ja) or not x.source:
                 sys.exit(t("要寫確認過的說法（--zh、--en 或 --ja），以及 --source 誰確認的。還沒確認就用 --ask。", "Give the confirmed wording (--zh, --en or --ja) and --source for who confirmed it. Use --ask if nobody has confirmed it yet."))
             prog.setdefault("terms", {})[x.name] = {"zh": x.zh, "en": x.en, "ja": x.ja, "avoid": split(x.avoid), "source": x.source, "date": store.now()[:10]}
             store.write("progress.json", prog)
+            print(t(f"已記下「{x.name}」的寫法：", f"Recorded the wording for “{x.name}”: ") + " / ".join(w for w in (x.zh, x.en, x.ja) if w) + t(f"（{x.source}）", f" ({x.source})"))
     elif x.cmd == "lesson":
         prog.setdefault("lessons", {})[str(x.number)] = {"state": x.state, "evidence": x.evidence, "date": store.now()}
         store.write("progress.json", prog)
+        print(lesson_line(x.number, prog["lessons"][str(x.number)]) + "\n" + next_step(prog["lessons"]))
     elif x.cmd == "fact":
         prog.setdefault("facts", {})[x.name] = {"value": x.value, "source": x.source, "date": store.now()[:10]}
         store.write("progress.json", prog)
+        print(t(f"已記下：{x.name}：{x.value}（{x.source}）", f"Recorded: {x.name}: {x.value} ({x.source})"))
     print(t("面板：", "Dashboard: ") + str(panel.build()))
 
 

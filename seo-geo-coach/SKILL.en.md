@@ -18,7 +18,7 @@ Listen for what the user wants, then read the one file that matches. Don't load 
 | “Lesson”, “continue”, “I don't know what to do” | Take the next lesson | That lesson in `core/lessons.en.md`, `modules/coach/guide.en.md` |
 | “Check my website”, “What's wrong with this page?” | Check the site or page, then pick one thing | `modules/audit/guide.en.md` |
 | “Where do I change this?”, “I can't find it in the admin” | Follow the user's website platform, one step at a time | The matching section of `core/platforms.en.md` |
-| “Traffic dropped”, “Google can't find us”, “We're redesigning”, “changing platform”, “hacked”, “bad review”, “the site won't open”, “someone else has the accounts”, “copied our text”, “several branches”, “no website yet” | Find out what happened first, then act | The matching section of `core/situations.en.md` |
+| “Traffic dropped”, “Google can't find us”, “We're redesigning”, “changing platform”, “hacked”, “bad review”, “the site won't open”, “someone else has the accounts”, “copied our text”, “several branches”, “no website yet”, “our site is one page” | Find out what happened first, then act | The matching section of `core/situations.en.md` |
 | “Can AI find us?”, “ChatGPT got it wrong” | Ask the five questions, record them, fix company facts | `modules/geo/guide.en.md` |
 | “Change the title”, “Fix the product page”, “Write an article” | Plan, write, verify, remove AI phrasing, publish | `modules/writing/guide.en.md`, `modules/humanize/guide.en.md` |
 | “This sounds like AI”, “Make it natural”, “Translate this” | Rewrite it the way this company talks | `modules/humanize/guide.en.md` |

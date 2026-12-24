@@ -8,8 +8,11 @@ Read only the section for the user's industry. Do it after setting the industry,
 
 ## Food, supplements, restaurants (`food`)
 
-- **Don't write:** that it treats or eases a condition, such as insomnia, high blood pressure, detox or liver care. Also avoid boosts immunity, weight loss, anti-aging, results in three days, first and only. A customer's testimonial on your site counts as your claim.
-- **You can write:** ingredients, origin, method, taste, storage and the figures on the nutrition label. Use a nutrient claim only in the form the authority allows, as a full sentence that names the nutrient.
+- **Don't write, because it counts as a medical claim:** that it treats or eases a condition, such as insomnia, high blood pressure or colds. In Taiwan this includes terms from Chinese medicine, such as 護肝 (liver care), 養胃 (stomach care) and 活血 (blood flow).
+- **Don't write, because it counts as exaggeration:** that it changes how the body works or looks, such as boosts immunity, detox, hangover cure, weight loss, anti-aging or results in three days. A customer's testimonial on your site counts as your claim.
+- **You can write:** ingredients, origin, method, taste, storage and the figures on the nutrition label.
+- **Phrases Taiwan allows as they are:** 幫助消化 (helps digestion), 使排便順暢 (keeps you regular), 調整體質 (tones the body), 增強體力 (builds strength), 養顏美容 (for a good complexion), 幫助入睡 (helps you fall asleep), 促進新陳代謝 (supports metabolism), 開胃 (whets the appetite) and about 20 more. One character can break the rule: 調整體質 is allowed and 改善體質 isn't.
+- **Nutrient claims:** use only the form the authority allows, as a full sentence that names the nutrient.
 - **Names:** in Taiwan, 健康食品 and the word 健康 in a food name need a health food license. “Organic” needs certification almost everywhere. Show the certifier and the certificate number.
 - **Must be on the site in Taiwan:** for food sold online, the food business registration number (食品業者登錄字號), company name, representative, contact details and net weight.
 - **Fines in Taiwan:** NT$600,000 to 5 million for medical claims, NT$40,000 to 4 million for exaggeration.
@@ -18,7 +21,7 @@ Read only the section for the user's industry. Do it after setting the industry,
 ## Cosmetics and skincare (`cosmetic`)
 
 - **Don't write:** anything that sounds like medicine, such as removes scars, regrows hair, treats acne, kills bacteria, erases wrinkles or medical grade. Also avoid boosts collagen, slims the face and never causes allergies.
-- **You can write:** cleanses, moisturizes, softens, firms, brightens, soothes dryness, exfoliates. Oil control, anti-dandruff, blemish care and dark circles need test data. In the US, treating dandruff or acne makes the product a drug.
+- **You can write:** cleanses, moisturizes, softens, firms, brightens, soothes dryness, exfoliates, softens the look of fine lines. Antibacterial, anti-dandruff and blemish care need test data. In the US, treating dandruff or acne makes the product a drug.
 - **Fines in Taiwan:** NT$600,000 to 5 million for medical claims, NT$40,000 to 200,000 for exaggeration.
 - **Rewrite:** “Resurfacing serum that erases fine lines” becomes “A light, non-sticky moisturizing serum. Use two drops after washing your face at night.”
 
@@ -148,7 +151,7 @@ Childcare, recruitment, funerals, used cars and moving companies have regulators
 
 Fines and laws change. Before you quote one, open it here and check the current version.
 
-- Food in Taiwan: https://www.fda.gov.tw/TC/siteContent.aspx?sid=12345, advertising criteria https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0040140, health food https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0040012, organic https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=M0030093, food sold online https://mohw.gov.tw/cp-16-20548-1.html
+- Food in Taiwan: https://www.fda.gov.tw/TC/siteContent.aspx?sid=12345, advertising criteria https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0040140, the 27 allowed phrases https://laws.gov.taipei/Law/File/0000250006, examples of banned wording https://health.tainan.gov.tw/warehouse/3746526A-9B90-4F22-882F-86FADBB737E0/F_1655103576713e.pdf, health food https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0040012, organic https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=M0030093, food sold online https://mohw.gov.tw/cp-16-20548-1.html
 - Cosmetics in Taiwan: https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0030013, advertising criteria https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0030099
 - Clinics and massage in Taiwan: Medical Care Act, articles 84 to 87, 103 and 104 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0020021, massage and bodywork https://www.mohw.gov.tw/cp-3797-43404-1.html
 - Devices and medicines in Taiwan: https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0030106 and https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0030001

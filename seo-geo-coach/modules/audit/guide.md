@@ -26,7 +26,7 @@
 | P1 | 看不到法規要求寫的資料 | 是不是只在圖片裡。沒有執照就先停下來問主管機關，不要先補字 | `core/industries.md` |
 | P1 | 看不到電話、地址或營業時間 | 是不是只放在圖片裡 | `modules/audit/local.md` |
 | P2 | 站內連結打不開 | 用 `links <網址>` 看從哪幾頁連過去 | `modules/audit/links.md` |
-| P2 | 要有證明才能寫的說法 | 有沒有證據、期間和範圍。有就補上，沒有就改寫 | `core/claims.md`、`core/industries.md` |
+| P2 | 要證明或改寫的說法 | 有沒有證據、期間和範圍。有就補上，沒有就改寫 | `core/claims.md`、`core/industries.md` |
 | P2 | 沒有標題、標題相同、看不出在講什麼 | 哪一頁最重要，先改那一頁 | `modules/writing/titles.md` |
 | P2 | 產品或服務說明太少 | 資料夠不夠做決定，不是字數 | `modules/writing/articles.md`、`modules/audit/shop.md` |
 | P2 | 設定放錯位置、沒有手機版面、結構化資料格式錯 | 交給網站公司，附上範例網址 | `modules/audit/technical.md`、`modules/audit/structured-data.md` |

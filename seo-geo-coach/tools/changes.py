@@ -51,6 +51,14 @@ def keep_old(p):
     return f
 
 
+def kept(where):
+    """brief 替這一頁存的舊內容；已經用 change 記下來的，找最近一次。"""
+    data = progress()
+    names = [b["file"] for url, b in data.get("before", {}).items() if same({"page": True, "where": "https://" + url}, where)]
+    names += [x["before"]["file"] for x in reversed(data.get("changes", [])) if x["page"] and same(x, where) and (x["before"] or {}).get("file")]
+    return next((drafts() / n for n in names if (drafts() / n).is_file()), None)
+
+
 def diff(old, new):
     """標題、描述和字數變成什麼。"""
     none = t("沒有", "None")

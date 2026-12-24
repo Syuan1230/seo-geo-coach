@@ -23,6 +23,7 @@ A wrong claim can lead to complaints, returns, fines or lost trust, so it is bet
 | CE certified | CE is the maker's own statement that the product meets EU rules, not a quality certificate | Meets EU directive [number], declaration of conformity available |
 | ISO 9001 certified product | ISO 9001 covers how the company is managed, not the product | Our factory is certified to ISO 9001, valid until March 2027 |
 | BIFMA certified | BIFMA doesn't certify products | After checking the report: Meets ANSI/BIFMA X5.1-[year] |
+| Non-toxic, chemical-free | There is no fixed standard. US rules expect scientific evidence that it is safe for people and the environment, and Taiwan bans “無毒” on dish soap | Tested in May 2026, no lead or cadmium found, report no. [number] |
 | BSMI mark in Taiwan | You may use only the number issued for your own model. Borrowing one is a crime | Commodity inspection mark R[number] |
 
 ## Checks by industry
@@ -31,7 +32,7 @@ Choose the industry during setup, and `audit` and `check` apply its rules. You c
 
 | Code | Industry | Main point |
 |---|---|---|
-| `food` | Food, supplements, restaurants | No medical claims. Food sold online in Taiwan needs a registration number |
+| `food` | Food, supplements, restaurants | No medical claims, and nothing about changing the body. Food sold online in Taiwan needs a registration number |
 | `cosmetic` | Cosmetics and skincare | No medical claims |
 | `medical` | Clinics, dentists, aesthetic medicine | Offers, before-and-after photos and superlatives are restricted. The person responsible approves before publishing |
 | `device` | Medicines, medical devices, wellness products | Ordinary goods can't claim medical effects. Licensed ones need approval for each ad |
@@ -72,5 +73,5 @@ python tools/seo.py rule "(\d+) (?:shops|stores)" --number "number of shops"
 
 ## References
 
-Taiwan's Fair Trade Act https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0150002, US rules on reviews and testimonials https://www.ftc.gov/business-guidance/resources/consumer-reviews-testimonials-rule-questions-answers, what the FDA approves https://www.fda.gov/consumers/consumer-updates/it-really-fda-approved, CE marking https://europa.eu/youreurope/business/product-requirements/labels-markings/ce-marking/index_en.htm, green claims in the EU https://enterprise.gov.ie/en/what-we-do/the-business-environment/empowering-consumers-for-the-green-transition/empowering-consumers-for-the-green-transition.html, Google Business Profile's review policy https://support.google.com/business/answer/3474122
+Taiwan's Fair Trade Act https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0150002, US rules on reviews and testimonials https://www.ftc.gov/business-guidance/resources/consumer-reviews-testimonials-rule-questions-answers, what the FDA approves https://www.fda.gov/consumers/consumer-updates/it-really-fda-approved, CE marking https://europa.eu/youreurope/business/product-requirements/labels-markings/ce-marking/index_en.htm, non-toxic and other green claims in the US https://www.ftc.gov/business-guidance/resources/environmental-claims-summary-green-guides, green claims in the EU https://enterprise.gov.ie/en/what-we-do/the-business-environment/empowering-consumers-for-the-green-transition/empowering-consumers-for-the-green-transition.html, Google Business Profile's review policy https://support.google.com/business/answer/3474122
 Rules change. Before you quote a penalty or the text of a law, open the regulator's website and check the current version.

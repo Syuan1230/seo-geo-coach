@@ -91,7 +91,7 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.lang = self.title = self.description = self.canonical = self.robots = self.generator = ""
         self.hreflang, self.h1, self.jsonld, self.links, self.images, self.og, self.outline = {}, [], [], [], [], {}, []
-        self.viewport, self.root, self.scripts, self.noscript, self.late, self.fields = False, False, 0, "", set(), 0
+        self.viewport, self.root, self.scripts, self.noscript, self.late, self.fields, self.owner = False, False, 0, "", set(), 0, ""
         self._stack, self._open, self._head = [], {}, True
         self._title = self._ld = self._heading = None
         self._main, self._body, self._side, self._frame = [], [], [], []
@@ -269,8 +269,10 @@ class Page(HTMLParser):
 
         def walk(node):
             if isinstance(node, dict):
-                kind = node.get("@type")
-                found.update(x for x in (kind if isinstance(kind, list) else [kind]) if isinstance(x, str))
+                kind = [x for x in (node["@type"] if isinstance(node.get("@type"), list) else [node.get("@type")]) if isinstance(x, str)]
+                found.update(kind)
+                if isinstance(node.get("name"), str) and not self.owner and any(re.search(r"Organization$|Corporation$|Business$|^WebSite$", x) for x in kind):
+                    self.owner = squash(node["name"])
                 node = list(node.values())
             if isinstance(node, list):
                 for v in node:

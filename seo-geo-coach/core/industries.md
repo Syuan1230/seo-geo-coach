@@ -6,8 +6,11 @@
 
 ## 食品、保健食品、餐飲（`food`）
 
-- **不能寫：** 治病或改善症狀，例如治失眠、降三高、排毒、護肝，用諧音也算。也不能寫增強免疫力、減肥、美白、抗老、三天見效、第一、唯一。放上客人的見證，一樣算你說的。
-- **可以寫：** 原料、產地、做法、口感、保存方式，以及營養標示上的數字。營養素的功能要寫完整的一句，例如「含有豐富維生素 C，具抗氧化作用」，不能拆開當標題或品名。
+- **不能寫，算宣稱療效：** 治病或改善症狀，例如治失眠、降三高、預防感冒，以及中藥的說法，例如護肝、養胃、潤肺、補腎、活血。
+- **不能寫，算誇張：** 改變身體的功能或外觀，例如增強免疫力、改善體質、排毒、解酒、促進血液循環、減肥、美白、抗老、三天見效。用諧音、放上客人的見證，都一樣算你說的。
+- **可以寫：** 原料、產地、做法、口感、保存方式，以及營養標示上的數字。
+- **公告可以直接用的詞：** 幫助消化、使排便順暢、調整體質、調節生理機能、增強體力、精神旺盛、滋補強身、養顏美容、幫助入睡、促進新陳代謝、營養補給、健康維持、促進食慾、開胃、退火、降火氣、清涼解渴、生津止渴、潤喉。差一個字就可能違規：「調整體質」可以，「改善體質」不行。
+- **營養素的功能：** 照公告寫完整的一句，例如「含有豐富維生素 C，具抗氧化作用」，不能拆開當標題或品名。
 - **名稱：** 「健康食品」和品名裡的「健康」，都要有健康食品許可證。「有機」要通過驗證，並寫上驗證機構和證書字號。
 - **網站一定要有：** 網購食品要寫食品業者登錄字號、公司名稱、負責人、聯絡方式和淨重。
 - **罰多少：** 宣稱療效 60 萬到 500 萬元，誇張或讓人誤解 4 萬到 400 萬元。
@@ -16,7 +19,7 @@
 ## 化粧品、保養品（`cosmetic`）
 
 - **不能寫：** 像醫療的效果，例如換膚、除疤、生髮、消炎、殺菌、抗過敏、消除皺紋、藥用、醫藥級。也不能寫促進膠原蛋白增生、活化毛囊、瘦臉、消除浮腫、不會過敏。
-- **可以寫：** 清潔、保濕、滋潤、柔軟、緊緻、提亮、舒緩乾燥、去角質。控油、抗屑、抗痘、改善黑眼圈，要有客觀數據才能寫。
+- **可以寫：** 清潔、保濕、滋潤、柔軟、緊緻、提亮、舒緩乾燥、去角質、通暢毛孔、淡化細紋、延緩肌膚老化、促進肌膚新陳代謝。抗菌、抗屑、抗痘，要有客觀的試驗數據才能寫。差一個字就可能違規：「淡化細紋」可以，「消除細紋」不行。
 - **罰多少：** 宣稱療效 60 萬到 500 萬元，誇張 4 萬到 20 萬元。
 - **改寫：** 「消除細紋的換膚精華」改成「清爽不黏的保濕精華，晚上洗臉後用兩滴，按到吸收」。
 
@@ -145,8 +148,8 @@
 
 罰則和條文會改。要引用以前，打開這裡確認現在的版本。
 
-- 食品：食安法第 28、45 條 https://www.fda.gov.tw/TC/siteContent.aspx?sid=12345 ｜廣告認定準則 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0040140 ｜健康食品管理法 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0040012 ｜有機農業促進法 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=M0030093 ｜網購食品要寫的資料 https://mohw.gov.tw/cp-16-20548-1.html
-- 化粧品：https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0030013 ｜廣告認定準則 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0030099
+- 食品：食安法第 28、45 條 https://www.fda.gov.tw/TC/siteContent.aspx?sid=12345 ｜廣告認定準則 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0040140 ｜可以直接用的 27 句（附件一） https://laws.gov.taipei/Law/File/0000250006 ｜不能寫的例句（準則 Q&A） https://health.tainan.gov.tw/warehouse/3746526A-9B90-4F22-882F-86FADBB737E0/F_1655103576713e.pdf ｜健康食品管理法 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0040012 ｜有機農業促進法 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=M0030093 ｜網購食品要寫的資料 https://mohw.gov.tw/cp-16-20548-1.html
+- 化粧品：https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0030013 ｜廣告認定準則，附件二是可以用的詞 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0030099
 - 醫療、按摩和整復：醫療法第 84 到 87、103、104 條 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0020021 ｜民俗調理的規定 https://www.mohw.gov.tw/cp-3797-43404-1.html
 - 醫療器材和藥品：醫療器材管理法 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0030106 ｜藥事法 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0030001
 - 酒和菸：菸酒管理法第 30、37 條 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0330011 ｜菸害防制法 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0070021

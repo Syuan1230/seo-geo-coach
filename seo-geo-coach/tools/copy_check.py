@@ -50,13 +50,15 @@ STYLE = {
 }
 CLAIMS = [
     (("標準或認證", "Standard or certificate"), r"\b(?:ISO ?\d+|HACCP|SGS|CE|FDA|JIS|CNS|EN ?\d{3,}|certifi\w+|patent\w*)\b|認證|認証|專利|特許|獲獎|受賞|檢驗(?:合格|通過)"),
-    (("數量或比例", "Quantity or percentage"), r"(?<![\w.-])\d[\d,.]*\s?(?:%|％|kg|mm|cm|ml|g|pcs|pieces|units|years?|days|weeks|hours|countries|inch(?:es)?|lbs?)(?![A-Za-z])|\d[\d,.]*\s?(?:萬|億|元|年|天|日|小時|人|家|件|個|次|倍|台|組|坪|公斤|公分|公克|毫升|円|時間|名|社)"),
-    (("年份", "Year"), r"\b(?:since|in|established) (?:19|20)\d\d\b"),
+    (("材質、成分或產地", "Material, ingredients or origin"), r"\b(?:material|ingredients?|made (?:in|from|of|by|with)|(?:made|thrown|baked|roasted|brewed|grown|built|sewn|assembled) (?:by hand|locally)|hand[- ]?(?:made|thrown|crafted|sewn)|locally (?:made|grown|sourced)|organic|all[- ]natural|(?:BPA|lead|sugar|gluten|dairy|additive)[- ]free|stoneware|stainless steel|solid wood)\b|\bSUS ?\d{3}|材質|成分|原料|產自|產地|原產|(?:台灣|日本|德國|美國|法國|義大利|韓國)(?:製|進口|生產)|進口|手工|手作|無添加|天然|有機(?!會)|素材|原材料|国産|手作り"),
+    (("數量或比例", "Quantity or percentage"), r"[$€£¥]\s?\d|(?<![\w.-])\d[\d,.]*\s?(?:%|％|kg|mm|cm|ml|g|L|liters?|oz|ounces?|cups?|pcs|pieces|units|minutes?|months?|years?|days?|weeks?|hours?|countries|customers|people|employees|inch(?:es)?|ft|feet|lbs?|pounds)(?![A-Za-z])|\d[\d,.]*\s?(?:萬|億|元|天|日|小時|分鐘|個月|人|位|家|件|個|次|倍|台|組|坪|公斤|公分|公克|公升|毫升|円|時間|名|社)|(?<!\d)\d{1,3}\s?(?:多|餘|幾)?\s?年"),
+    (("年份", "Year"), r"\b(?:since|in|established) (?:19|20)\d\d\b|(?<!\d)(?:19|20)\d\d\s?年|民國\s?\d{2,3}\s?年"),
     (("保證或承諾", "Promise"), r"\b(?:warranty|guarantee\w*|lead time|MOQ|in stock|refund)\b|保固|保證|退費|退款|交期|到貨|現貨|保証|返金"),
     (("名人或客戶", "Client or endorsement"), r"\b(?:trusted by|supplied to|clients include|featured in)\b|指定(?:使用|品牌)|合作(?:客戶|品牌)|推薦|媒體報導|導入実績"),
-    (("比較", "Comparison"), r"\b(?:more|less|better|faster|stronger|cheaper|lighter) than\b|\b(?:first|only|largest|most)\b|第一|唯一|最[大高多快好]|優於|勝過"),
+    (("比較", "Comparison"), r"\b(?:more|less|better|faster|stronger|cheaper|lighter|longer) than\b|\b(?:the|our|your|america's|taiwan's) (?:\w+ ){0,2}(?:first|only|best|largest|biggest|oldest|fastest|most|leading)\b|第一(?![次步頁天個章課部件位週年季代時手眼印])|唯一|最[大高多快好]|優於|勝過"),
 ]
 COMPARISON = CLAIMS[-1][0]
+PROMISES = [k for k, _ in CLAIMS if k[1] in ("Standard or certificate", "Promise")]
 CONDITIONS = {"en": ("not", "except", "only", "optional", "indoor", "outdoor", "custom", "minimum", "up to"), "zh": ("不", "僅", "限", "除外", "最低", "以上", "以下", "以內", "約", "需", "可能", "另計"), "ja": ("ない", "ません", "のみ", "以外", "以上", "以下", "約", "要", "別途")}
 
 

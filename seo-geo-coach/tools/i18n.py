@@ -1,8 +1,12 @@
 """介面語言：繁體中文（zh-TW）和英文（en-US）。兩種文字寫在同一個地方：t("中文", "English")。"""
+import re
 from contextlib import contextmanager
 
 LANGS = {"zh-TW": "繁體中文", "en-US": "English"}
 _ui = "zh-TW"
+# 只有一個的時候，英文不加 s
+SINGLE = {x + "s": x for x in ("page", "issue", "group", "word", "term", "impression", "click", "image", "thing")} | {"queries": "query"}
+ONE = re.compile(r"(?<![\w.,-])1 (saved )?(" + "|".join(SINGLE) + r")\b")
 
 
 def normal(lang):
@@ -21,13 +25,17 @@ def ui():
     return _ui
 
 
+def single(en):
+    return ONE.sub(lambda m: f"1 {m[1] or ''}{SINGLE[m[2]]}", en) if isinstance(en, str) else en
+
+
 def t(zh, en):
-    return en if _ui == "en-US" else zh
+    return single(en) if _ui == "en-US" else zh
 
 
 def both(zh, en):
     """存進檔案、之後兩種介面都要顯示的文字。"""
-    return {"zh-TW": zh, "en-US": en}
+    return {"zh-TW": zh, "en-US": single(en)}
 
 
 def tr(x):

@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = "seo-data"
 EMPTY = {"company": "", "brand": [], "sites": [], "type": "", "goal": "", "editor": "", "vendor": "", "market": "", "platform": "", "main_lang": "", "ui": "",
          "industries": [], "page_types": {}, "rules": [], "conflicts": [], "keywords": [], "questions": [], "ask_terms": []}
-TYPES = ("b2b", "shop", "local", "service", "content")
+TYPES = {"b2b": ("製造或批發", "manufacturer or wholesaler"), "shop": ("網路商店", "online shop"), "local": ("在地店家", "local business"), "service": ("專業服務", "professional service"), "content": ("內容網站", "content site")}
 # 給人看的檔案，檔名跟著介面語言；程式用左邊的代號找
 DOCS = {"company": ("公司資料.md", "company-facts.md"), "audit": ("檢查報告.md", "audit-report.md"), "phrases": ("常見空話.md", "stock-phrases.md"),
         "panel": ("面板.html", "dashboard.html"), "issues": ("給網站公司的問題清單.md", "issues-for-web-team.md"), "search": ("成效報告.md", "search-report.md"), "ai": ("AI搜尋報告.md", "ai-search-report.md"),
@@ -28,9 +28,12 @@ class NoSite(SystemExit):
 
 
 def home():
-    """放所有網站的資料夾。安裝時記在 work-folder.txt；沒有安裝時用目前的資料夾。"""
+    """放所有網站的資料夾。安裝時記在 work-folder.txt；沒有安裝時用目前的資料夾，人在某個網站的資料夾裡就用上一層。"""
     note = ROOT / "work-folder.txt"
-    return Path(note.read_text(encoding="utf-8").strip()) if note.exists() else Path.cwd()
+    if note.exists():
+        return Path(note.read_text(encoding="utf-8").strip())
+    here = Path.cwd()
+    return next((d.parent for d in (here, *list(here.parents)[:3]) if (d / DATA / "site.json").is_file()), here)
 
 
 def site_folders():
@@ -123,6 +126,11 @@ def place_home(work):
     rename(work, [FILES["guide"]])
     for f in (ROOT / "work-folder" / t("zh", "en")).iterdir():
         shutil.copy2(f, work / (tr(FILES["guide"]) if f.name == "how-to-use.md" else f.name))
+
+
+def load(folder):
+    """某個資料夾裡的網站設定。"""
+    return {**EMPTY, **json.loads((folder / DATA / "site.json").read_text(encoding="utf-8"))}
 
 
 def site(required=True):

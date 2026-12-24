@@ -238,6 +238,18 @@ class Audit(unittest.TestCase):
         got = {(i["rule"], s.path_of(i["url"])) for i in s.check(pages, {}, cfg, {})}
         self.assertFalse({x for x in got if x[0] in ("MUST", "RISK")}, got)
 
+    def test_list_for_the_web_team(self):
+        """自己能改網站的人，清單只放對方要做的事，自己的在最後寫一行。"""
+        def made(editor):
+            cfg = fresh(company="小麥日常", editor=editor, type="local")
+            return s.handoff(s.run(cfg, getter({"/": page("首頁", LONG), "/robots.txt": "", "/about": page("關於我們", LONG)}), log=lambda *_: None, delay=0), cfg)
+        alone, together = made("自己"), made("網站公司")
+        self.assertIn("我們會自己改：標題看不出這頁在講什麼", alone)
+        self.assertNotIn(". 標題看不出這頁在講什麼", alone)
+        self.assertTrue(". 標題看不出這頁在講什麼" in together and "我們會提供新的標題" in together and "我們會自己改" not in together)
+        self.assertFalse(re.search("請請|請網站公司|照寫作流程", alone + together))
+        self.assertEqual([s.edits_alone({"editor": x}) for x in ("自己", "me", "owner", "一起", "網站公司", "us and the agency", "")], [True, True, True, False, False, False, False])
+
     def test_contacts(self):
         cfg = fresh(type="local")
         text = "電話：(04) 2234-5678，地址：台中市北區學士路 91 號，營業時間 10:00–19:00。" + LONG
@@ -298,6 +310,30 @@ class Audit(unittest.TestCase):
         self.assertEqual({s.path_of(p["url"]) for p in r["pages"]}, {"/", "/products/valve", "/products/x-200", "/oem", "/app"})
         self.assertEqual(r["date"], "2026-01-01 10:00")
 
+    def test_titles_that_say_nothing(self):
+        brand = ["大安金屬", "Acme"]
+        for title, kind in [("大安金屬工業股份有限公司", "brand"), ("Home | Acme Co., Ltd.", "brand"), ("服務項目", "section"), ("關於我們", "section"), ("Our Services", "section"), ("晨光 01", "series"), ("經典款 A", "series"), ("WB-300 | 大安金屬", "model"),
+                            ("服務項目｜大安金屬", ""), ("不鏽鋼網籃 WB-300", ""), ("Acme brass valves", ""), ("植牙", ""), ("日安牙醫診所", "")]:
+            self.assertEqual(s.is_bare(title, brand), kind, title)
+
+    def test_company_name_from_titles(self):
+        def name(**site):
+            return s.own_name([s.extract("http://x.test", "http://x.test/" + k.strip("_"), 200, v) for k, v in site.items()])
+        self.assertEqual(name(_=page("大安金屬工業股份有限公司", LONG), a=page("關於我們 | 大安金屬", LONG), b=page("WB-300 | 大安金屬", LONG)), "大安金屬")
+        self.assertEqual(name(_=page("Home – Little Island Pottery", LONG), a=page("Mugs – Little Island Pottery", LONG)), "Little Island Pottery")
+        self.assertEqual(name(_=page("巷口牛肉麵", LONG).replace("版權所有", "巷口牛肉麵 版權所有"), a=page("菜單", LONG)), "巷口牛肉麵")
+        self.assertEqual(name(_=page("首頁", LONG, head='<script type="application/ld+json">{"@type":"Organization","name":"日安麵包"}</script>'), a=page("菜單", LONG)), "日安麵包")
+        self.assertEqual(name(_=page("首頁", LONG), a=page("菜單", LONG), b=page("交通", LONG)), "")
+
+    def test_one_page_website(self):
+        home = page("清涼冷氣行", "<h2>服務項目</h2><p>安裝、清洗、維修。</p><h2>服務地區</h2><p>" + LONG + "</p>")
+        cfg = fresh(company="清涼冷氣行", type="local")
+        s.run(cfg, getter({"/": home, "/robots.txt": "", "/sitemap.xml": "<urlset><url><loc>http://x.test/</loc></url></urlset>"}), log=lambda *_: None, delay=0)
+        for n in (1, 3, 7):
+            got = site_profile.pick(n)
+            self.assertIn("服務項目、服務地區", got)
+            self.assertIn("http://x.test/", got)
+
     def test_denied_promise_is_not_a_promise(self):
         for text in ("我們不保證排名。", "能保證排名嗎？", "It does not guarantee rankings.", "Can it guarantee rankings?"):
             self.assertFalse([m for m, _ in c.check(text)["block"]], text)
@@ -347,15 +383,15 @@ class Copy(unittest.TestCase):
     def test_industry_wording(self):
         """每個行業常見的句子：b 要先處理、f 建議修改、o 沒問題。"""
         cases = """
-food b 本產品可改善便祕、降血壓。|薑黃能護肝、養肝。|我們的健康食品沒有添加物。|Our tea helps treat insomnia.
-food f 全台第一的手工蛋捲。|幫助瘦身、促進代謝的代餐。|通過 SGS 認證，安心食用。|選用有機小麥，每天現做。|FDA approved ingredients|標題：健康綜合堅果
-food o 含有維生素 C，具抗氧化作用。|本產品非藥品，不具治療疾病之效能。|本食品不能取代藥物治療。|衛部健食字第A00123號，有助於降低血脂。|用有機肥種植的小番茄。|有機會試試新口味。|2026 年 5 月送 SGS 檢驗，未檢出農藥。|Not intended to diagnose, treat, cure, or prevent any disease.
+food b 本產品可改善便祕、降血壓。|薑黃能護肝、養肝。|我們的健康食品沒有添加物。|幫助瘦身、促進代謝的代餐。|養生湯頭，改善手腳冰冷。|改善體質、解酒。|Our tea helps treat insomnia.
+food f 全台第一的手工蛋捲。|通過 SGS 認證，安心食用。|選用有機小麥，每天現做。|FDA approved ingredients|標題：健康綜合堅果
+food o 含有維生素 C，具抗氧化作用。|幫助消化、使排便順暢，調整體質、增強體力。|養顏美容、幫助入睡、促進新陳代謝、滋補強身。|退火、開胃、生津止渴。|看心情和胃口點餐。|把湯清血水兩次再熬。|本產品非藥品，不具治療疾病之效能。|本食品不能取代藥物治療。|衛部健食字第A00123號，有助於降低血脂。|用有機肥種植的小番茄。|有機會試試新口味。|2026 年 5 月送 SGS 檢驗，未檢出農藥。|Not intended to diagnose, treat, cure, or prevent any disease.
 common b 五星評論送飲料一杯。|Get 10% off for a five-star review.
-common f 留下 Google 評論即贈飲料。|CE 認證產品|Eco-friendly packaging
-common o 客人的評價很好，送貨也快。|產品有 CE 標示。|市場第一線的觀察。
-cosmetic b 換膚級精華，淡化疤痕。|This cream heals eczema.
-cosmetic f 促進膠原蛋白增生。|Dermatologist tested.
-cosmetic o 溫和清潔、保濕，適合乾燥肌膚。
+common f 留下 Google 評論即贈飲料。|The leading AC company in Texas.|The largest bakery in the country.|CE 認證產品|Eco-friendly packaging
+common o 客人的評價很好，送貨也快。|The best way to store bread at home.|Our first shop opened in Tainan.|產品有 CE 標示。|市場第一線的觀察。
+cosmetic b 換膚級精華，淡化疤痕。|促進膠原蛋白增生。|This cream heals eczema.
+cosmetic f Dermatologist tested.
+cosmetic o 溫和清潔、保濕，適合乾燥肌膚。|促進肌膚新陳代謝、淡化細紋、延緩肌膚老化。
 medical b 全台唯一的療程。|完全根治。
 medical f 無痛植牙，限時優惠。
 medical o 最新消息：中秋節休診。|第一次看診請帶健保卡。|沒有任何治療能保證成功。|無痛分娩相關問題
@@ -363,13 +399,14 @@ device b 遠紅外線護膝，改善關節疼痛。
 device o 醫療用口罩，衛部醫器製字第 001234 號。|衛部醫器廣字第 11012345 號，可舒緩痠痛。
 beauty b 專治五十肩。|由資深治療師服務。
 beauty o 放鬆筋骨，一次 60 分鐘。|本店為民俗調理，非醫療行為。
-alcohol b 自家釀的梅酒，加入購物車
+alcohol b 自家釀的梅酒，加入購物車|睡前一杯，養生助眠。
 alcohol o 蛋捲禮盒，加入購物車
 finance b 保證獲利，穩賺不賠。|Guaranteed returns with no risk.
 finance o 我們不保證獲利。|No investment can offer guaranteed returns.
-property f 使用坪數 45 坪。|No kids, singles only.
+property b No kids, singles only.
+property f 使用坪數 45 坪。
 property o 權狀 32.5 坪，主建物 18.2 坪。
-legal b 包過，保證勝訴。
+legal b 包過，保證勝訴。|保證拿到最高賠償！
 legal o 律師不能保證勝訴。|必勝客加盟糾紛案例
 education b 保證錄取。
 education f 錄取率高達 98%。
@@ -377,7 +414,8 @@ education o 2026 年 32 人報考，21 人錄取。
 pet b 改善皮膚病、預防腎病的主食罐。
 pet o 維持皮毛良好狀態，幫助消化。
 care f 全台最優質的長照機構。
-home f 終身保固不漏水。
+home f 終身保固不漏水。|Lifetime warranty on every unit.
+home o 保固兩年，不含結構裂縫。
 """
         for line in cases.strip().split("\n"):
             code, want, texts = line.split(" ", 2)
@@ -699,6 +737,34 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("# 日安麵包", run(tool, "--site", "日安麵包", "status", cwd=work).stdout)
         srv.shutdown()
 
+    def test_everyday_mistakes(self):
+        """稿子的格式、打錯的檔名、忘了先存舊稿：說清楚怎麼做，不要丟出程式錯誤。"""
+        home, work, run = installed()
+        self.assertEqual(run(PACK / "install.py", "--home", home, "--work", work, "--force").returncode, 0)
+        tool = home / ".agents/skills/seo-geo-coach/tools/seo.py"
+        site = dict(BAKERY, **{"/menu/bagel": page("貝果", "全台第一的貝果，可以改善失眠，還能降血壓。" + LONG)})
+        srv, url = serve(site)
+        r = run(tool, "setup", url, "--industry", "food", cwd=work)
+        self.assertIn("公司名稱：小麥日常（從網頁標題看到的", r.stdout)
+        folder = next(d for d in work.iterdir() if (d / "seo-data").is_dir())
+        looked = run(tool, "page", "/menu/bagel", cwd=folder).stdout
+        self.assertTrue(all(x in looked for x in ("改善失眠", "降血壓", "全台第一")) and "。。" not in looked, looked)
+        draft = folder / "新稿.txt"
+        draft.write_bytes("貝果每天早上六點出爐，一個 45 元。".encode("cp950"))
+        r = run(tool, "check", draft, "--before", "/menu/bagel", cwd=folder)
+        self.assertTrue(r.returncode == 1 and "先執行 brief" in r.stderr and "Traceback" not in r.stderr, r.stderr)
+        run(tool, "brief", "/menu/bagel", cwd=folder)
+        r = run(tool, "check", draft, "--before", "/menu/bagel", cwd=folder)
+        self.assertTrue(r.returncode == 0 and "45" in r.stdout, r.stdout + r.stderr)
+        with zipfile.ZipFile(folder / "新稿.docx", "w") as z:
+            z.writestr("word/document.xml", "<w:document><w:p><w:t>貝果 &amp; 吐司</w:t></w:p><w:p><w:t>可以改善失眠</w:t></w:p></w:document>")
+        self.assertIn("改善失眠", run(tool, "check", folder / "新稿.docx", cwd=folder).stdout)
+        self.assertIn("找不到檔案", run(tool, "check", folder / "沒有這個.txt", cwd=folder).stderr)
+        for args, said in [(("fact", "電話", "02-1234-5678", "--source", "老闆"), "已記下：電話：02-1234-5678（老闆）"), (("lesson", "1", "--state", "2", "--evidence", "改了一頁"), "讓使用者自己做"),
+                           (("question", "1", "台南哪裡買貝果"), "已更新"), (("ai", "--tool", "ChatGPT", "--question", "1", "--mentioned", "no"), "沒有提到公司。這一題共記了 1 次"), (("term", "貝果", "--zh", "貝果", "--source", "老闆"), "已記下「貝果」的寫法：貝果（老闆）")]:
+            self.assertIn(said, run(tool, *args, cwd=folder).stdout)
+        srv.shutdown()
+
     def test_start_without_a_website(self):
         """還沒有網站也能開始，網站上線後接著用同一個資料夾。"""
         home, work, run = installed()
@@ -713,8 +779,12 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(run(tool, "lesson", "1", "--state", "3", "--evidence", "說得出三件事", cwd=site).returncode, 0)
         r = run(tool, "audit", cwd=site)
         self.assertEqual((r.returncode, "Traceback" in r.stderr), (1, False))
+        self.assertIn("第一頁要寫什麼", run(tool, "pick", "1", cwd=site).stdout)
+        self.assertIn("還沒有網站", run(tool, "handoff", cwd=site).stderr)
         srv, url = serve(BAKERY)
-        r = run(tool, "setup", url, "--folder", "日安麵包", cwd=work)
+        r = run(tool, "setup", url, cwd=work)
+        self.assertTrue(r.returncode == 1 and "--folder 日安麵包" in r.stderr, r.stdout + r.stderr)
+        r = run(tool, "setup", url, cwd=site)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual([d.name for d in work.iterdir() if (d / "seo-data").is_dir()], ["日安麵包"])
         self.assertTrue((site / "收集頁面.html").is_file())
