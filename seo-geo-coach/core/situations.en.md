@@ -1,6 +1,6 @@
 # When something like this happens
 
-Read only the section that matches what the user describes. Each one finds out what happened first and changes things second, one step at a time. The official pages were checked on December 24, 2026. Links for rules and timing are at the end.
+Read only the section that matches what the user describes. Each one finds out what happened first and changes things second, one step at a time. It covers only what affects being found on Google or by AI. The official pages were checked on December 24, 2026, and the links are at the end.
 
 ## Traffic or rankings suddenly dropped
 
@@ -16,7 +16,10 @@ Read only the section that matches what the user describes. Each one finds out w
 | A slow decline over months | Out-of-date content or less demand | Check the main terms in Google Trends, then choose which pages to update |
 | It drops at the same time every year | Low season | Nothing to fix |
 
-4. **When the date matches a Google update:** Check the dates at https://status.search.google.com/summary. Wait at least a week after it finishes, then compare the week after with the week before it began.
+4. **If the site itself is broken, have the web team fix that before you look at search:**
+   - It won't open: a short outage usually has no lasting effect. If errors go on, Google slowly drops the pages, so ask for the date it will be fixed.
+   - Search Console shows a security issue, or `site:yourdomain` lists pages you didn't make: the site may have been hacked. Once the **whole site** is clean and the fake pages return 404 or 410, choose Request review. It takes several days to weeks. Don't send it again while you wait.
+5. **When the date matches a Google update:** Check the dates at https://status.search.google.com/summary. Wait at least a week after it finishes, then compare the week after with the week before it began.
    - A small move, such as position 2 to 4, needs no big change. Review the whole site only when many terms fall from around 4 to the twenties or thirties.
    - An update isn't a penalty. Google compared everyone again. Don't rush to change titles or addresses, or delete lots of pages. Deleting content is the last resort.
    - Improvements can show in days or take months, and nobody can promise the old position back.
@@ -56,31 +59,6 @@ Core updates in 2026: March 27 to April 8, May 21 to June 2, November 10 to 24, 
    - “Duplicate”, “Alternate page” and “Page with redirect” are usually normal.
 4. A site with fewer than 500 pages doesn't need to watch that report. The home page and main pages being indexed is enough. Don't buy “instant indexing” services.
 
-## The website was hacked, or strange pages appeared
-
-**Signs:** `site:yourdomain` shows pages in Japanese, or about drugs or gambling. Clicking from Google jumps to another site. The browser shows a red warning. Search Console reports a security issue.
-
-1. Don't open the pages one by one. Take screenshots with the addresses and the time.
-2. Send this to the web company or host straight away:
-
-> Our website may have been hacked. Example addresses: [addresses]. Please:
-> 1. Restore a clean backup from before the attack and find out how they got in
-> 2. Update the system, plugins and theme, and remove accounts and files nobody recognizes
-> 3. Change the passwords for the admin area, hosting, database and FTP
-> 4. Make the deleted fake pages return 404 or 410
-> When it's done, please tell me the cause and when each step was finished.
-
-3. Do your part: change the passwords of your domain registrar and Google account, and remove people you don't recognize under Users and permissions in Search Console.
-4. Once the **whole site** is clean, choose Request review under Security issues and describe what you did. It takes several days to weeks. Don't send it again while you wait.
-
-## Bad reviews, fake reviews, or someone demanding money
-
-- **A real customer:** Reply soon. Mention what happened to them, what you will do and who to contact. Don't reveal order or medical details, don't argue, and don't paste a stock reply. You are writing for the people who read it later.
-- **A review that breaks the rules:** Choose Report beside it. Google usually assesses it within days, and you can appeal once if it stays. **Being unfair or low isn't against the rules.**
-- **Someone wants money or favors to remove it:** Don't pay and don't negotiate. Save their account, messages and times, and fill in Google's merchant extortion form.
-- **You want more reviews:** Your Business Profile has a link and QR code. Send it to **every** customer after they pay or the next day.
-- **These get reviews removed and can hurt your profile:** discounts or gifts for a review, asking only happy customers, reviews by staff or family, review targets for staff, asking for certain wording, or standing over customers while they write one in the shop.
-
 ## Several branches
 
 - **Google Business Profile:** One for each location, with the same name and main category. Don't add the area or words like “best”. The name must match the sign.
@@ -97,19 +75,12 @@ Run `setup --no-site --company NAME` first. It creates the folder and a blank co
 1. **Customers come to you, or you go to them:** Begin with a free Google Business Profile. Filling in the name, category, phone, hours, photos and services helps sooner than rushing a website.
 2. **You only sell online:** You can't have a Business Profile. Write good product descriptions on the marketplace or social account you already use. You can move the text to a website later.
 3. **Take lessons 1, 2 and 3 as normal,** with “what goes on the first page” as the exercise. One page is enough to begin: what you sell, to whom, where, the price or how you price, photos, and how to get in touch.
-4. **Ask four things before you choose a platform:** Can I edit the title and description of each page? Can I use my own domain? Can I set redirects? Can I take my content with me if I leave?
-5. **Buy the domain in the company's name,** keep the account yourself and turn on auto-renewal. Don't let a supplier buy it in theirs.
-6. When the site is live, run `setup ADDRESS --folder ORIGINAL-FOLDER` and your progress carries on.
+4. **Ask four things before you choose a platform:** Can I edit the title and description of each page? Can I use my own domain? Can I set redirects? Can I take my content with me if I leave? Buy the domain in the company's name.
+5. When the site is live, run `setup ADDRESS --folder ORIGINAL-FOLDER` and your progress carries on.
 
-**If you only have a Facebook Page or Instagram,** treat it as your first web page:
+**If you only have a Facebook Page or Instagram,** treat it as your first web page. Make the account public, put what you do in the name next to the business name, and use the bio for where you are, what you sell and how to buy. Write prices, times and how to book as text in a pinned post. Google and AI can't see messages or stories.
 
-- Make the account public. On Instagram, also switch to a professional account, or Google won't index your photos and videos.
-- Put what you do in the name, next to the business name. Use the first line of the bio for where you are, what you sell and how to buy.
-- Fill in the phone, address and opening hours fields, exactly as in your Google Business Profile.
-- Write prices, times and how to book as text in a pinned post, not only in a picture.
-- Turn the three questions you answer most often in private messages into public posts. Google and AI can't see messages or stories.
-
-If you only have a marketplace store, see “Selling on a marketplace without your own site” in `modules/audit/shop.en.md`.
+**If you only have a marketplace store,** see “Selling on a marketplace without your own site” in `modules/audit/shop.en.md`.
 
 ## A one-page website
 
@@ -128,34 +99,20 @@ Ask the user to click the menu items and watch the address bar:
 4. Don't add pages that only swap the place name, such as “AC cleaning Beaverton” and “AC cleaning Gresham”.
 5. When a page goes live, run `change`, submit the address in Search Console and look again after 30 days.
 
-**If you sell from a single page, help people trust it first.** Scam shops often work this way, and shoppers are told to be careful when a price is far below normal and to look the seller up before buying. Show the business name, address, a phone number someone answers and how returns work. Never use fake countdowns or reviews.
+**If you sell from a single page,** show the business name, address, a phone number someone answers and how returns work. Don't use fake countdowns or reviews.
 
-## The website suddenly won't open
+## You took over a website and can't see Search Console or the Business Profile
 
-1. Try it on mobile data, to see whether it is down for everyone or just your network.
-2. Check in order: has the domain expired (look for emails from the registrar), is there a notice from the host or platform, and does the browser say the certificate has expired?
-3. A short outage usually has no lasting effect. If errors go on, Google slowly drops the pages, so set a deadline.
-4. Beginners often mix up four things. Use this table to find the right person:
-
-| Thing | It is like | Ask |
-|---|---|---|
-| Domain | The street address | Where you bought the address |
-| Hosting | The house | The host or website platform |
-| DNS | The phone book that points the address to the house | Usually the registrar, sometimes Cloudflare |
-| Certificate (https) | The lock | The host or platform |
-
-## You took over someone else's website, or can't find the accounts
-
-1. List what to get back: domain, hosting or platform admin, Search Console, Google Business Profile, analytics and ads. **The owner must be a company account.** Suppliers are only users.
-2. **Search Console:** If you can edit the site or its DNS, you can verify yourself as an owner without waiting for the last person.
-3. **Google Business Profile:** Choose Request ownership on the profile. The current owner has 3 days to answer. If they don't, you can usually verify it yourself, and you can appeal a refusal.
+1. **Search Console:** If you can edit the site or its DNS, you can verify yourself as an owner without waiting for the last person.
+2. **Google Business Profile:** Choose Request ownership on the profile. The current owner has 3 days to answer. If they don't, you can usually verify it yourself, and you can appeal a refusal.
+3. Make a company account the owner of both. Suppliers are only users.
 4. Run `setup` to see where things stand, then use `modules/vendor/guide.en.md` for the handover from the previous company.
 
 ## Someone copied your content
 
 1. Search for an unusual sentence from your page in quotation marks to see who uses it.
 2. If they rank below you, it is usually not worth your time. Add newer facts only you have.
-3. If they rank above you, write first and ask them to remove it, with your address and date. If they ignore you, use Google's copyright removal form. Only the rights holder can file it, and false claims have legal consequences.
+3. If they rank above you, write first and ask them to remove it, with your address and date. If they ignore you, use Google's copyright removal form. Only the rights holder can file it.
 4. A dealer using your catalog text isn't copying. Ask them to rewrite part of it and link to your product page.
 
 ## Official pages
@@ -163,7 +120,6 @@ Ask the user to click the menu items and watch the address bar:
 - Traffic drops https://developers.google.com/search/docs/monitor-debug/debugging-search-traffic-drops, core updates https://developers.google.com/search/docs/appearance/core-updates
 - Site moves https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes, Change of Address https://support.google.com/webmasters/answer/9370220
 - Page indexing report https://support.google.com/webmasters/answer/7440203, security issues https://support.google.com/webmasters/answer/9044101
-- Reporting reviews https://support.google.com/business/answer/4596773, extortion form https://support.google.com/business/contact/merchant_extortion, review rules https://support.google.com/contributionpolicy/answer/7400114
 - Business Profile rules https://support.google.com/business/answer/3038177, requesting ownership https://support.google.com/business/answer/4566671
-- Copyright removal https://support.google.com/legal/troubleshooter/1114905 | Instagram and search engines https://help.instagram.com/147542625391305
-- `#` in addresses https://developers.google.com/search/docs/crawling-indexing/url-structure, FTC advice on ads with very low prices https://consumer.ftc.gov/consumer-alerts/2025/08/social-media-ad-super-low-prices-well-known-brands-could-be-scam
+- Copyright removal https://support.google.com/legal/troubleshooter/1114905
+- `#` in addresses https://developers.google.com/search/docs/crawling-indexing/url-structure

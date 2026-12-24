@@ -1,11 +1,11 @@
 # Things you must not get wrong
 
-A wrong claim can lead to complaints, returns, fines or lost trust, so it is better to write less. These are reminders, **not legal advice**. For a sentence you aren't sure about, have the user ask their lawyer, the regulator or their trade association.
+A wrong claim costs you customers' trust, so it is better to write less. These are reminders for writing copy, **not legal advice**. For a sentence you aren't sure about, have the user ask their lawyer, the regulator or their trade association.
 
 ## For every company
 
 1. **Never invent** prices, lead times, warranty periods, client names, reviews, awards, test results, patent numbers or locations. Write `[To confirm: item]` for what is missing and list it for the user to ask about.
-2. **“First”, “only”, “largest” and “cheapest”** need third-party data with a period and scope. Otherwise delete them. Most countries have rules against misleading advertising.
+2. **“First”, “only”, “largest” and “cheapest”** need third-party data with a period and scope. Otherwise delete them.
 3. **Custom isn't the same as stock.** If a special version was made for a celebrity, a large client or an event, say how it differs from the standard one. Also check that the company may use their name and photos in public.
 4. **Unless you are a clinic or sell medicine, don't claim medical effects.** Describe only features people can see.
 5. **Reviews and testimonials must be real.** Don't buy them, write them yourself or trade discounts or gifts for them. Google Business Profile forbids offering anything for reviews. Label any post you paid for or sent a free product for.
@@ -24,7 +24,7 @@ A wrong claim can lead to complaints, returns, fines or lost trust, so it is bet
 | ISO 9001 certified product | ISO 9001 covers how the company is managed, not the product | Our factory is certified to ISO 9001, valid until March 2027 |
 | BIFMA certified | BIFMA doesn't certify products | After checking the report: Meets ANSI/BIFMA X5.1-[year] |
 | Non-toxic, chemical-free | There is no fixed standard. US rules expect scientific evidence that it is safe for people and the environment, and Taiwan bans “無毒” on dish soap | Tested in May 2026, no lead or cadmium found, report no. [number] |
-| BSMI mark in Taiwan | You may use only the number issued for your own model. Borrowing one is a crime | Commodity inspection mark R[number] |
+| BSMI mark in Taiwan | You may use only the number issued for your own model | Commodity inspection mark R[number] |
 
 ## Checks by industry
 
@@ -35,9 +35,9 @@ Choose the industry during setup, and `audit` and `check` apply its rules. You c
 | `food` | Food, supplements, restaurants | No medical claims, and nothing about changing the body. Food sold online in Taiwan needs a registration number |
 | `cosmetic` | Cosmetics and skincare | No medical claims |
 | `medical` | Clinics, dentists, aesthetic medicine | Offers, before-and-after photos and superlatives are restricted. The person responsible approves before publishing |
-| `device` | Medicines, medical devices, wellness products | Ordinary goods can't claim medical effects. Licensed ones need approval for each ad |
+| `device` | Medicines, medical devices, wellness products | Ordinary goods can't claim medical effects. Licensed ones keep to the wording on the license |
 | `beauty` | Beauty, massage, body care, fitness | No treatment and no names of conditions |
-| `alcohol` | Alcohol and tobacco | No online sales in Taiwan, and every ad needs a warning |
+| `alcohol` | Alcohol and tobacco | In Taiwan, pages about alcohol need a warning and can't have a cart |
 | `finance` | Finance, investment, insurance, loans | No promised returns and no “risk-free” |
 | `property` | Real estate sales and rentals | Areas as registered, and the brokerage's name |
 | `legal` | Lawyers, accountants, notaries | No promised outcomes and no win rates |
@@ -45,12 +45,12 @@ Choose the industry during setup, and `audit` and `check` apply its rules. You c
 | `travel` | Travel agencies, hotels, guesthouses | Show the registration or license number and the full price |
 | `pet` | Pet food, products, boarding, grooming | No medical claims for products. Boarding shows its license |
 | `care` | Long-term care, nursing homes, postnatal care | Only the items the law lists |
-| `home` | Renovation, electrical, air conditioning | Show the license and what the warranty covers |
+| `home` | Renovation, electrical, air conditioning | Say what the warranty covers |
 | `furniture` | Office furniture | BIFMA doesn't certify products |
 
 `python tools/seo.py site --industry food,alcohol`
 
-The rules catch common wording in English and Chinese, and the Chinese ones follow Taiwanese law. **As soon as you have set it, read the section for that industry in `core/industries.en.md`.** It covers what not to write, what you can write, what the site must show, the fines and how to rewrite. For other countries, see “Selling abroad” in the same file. For an industry that isn't in the table, follow “Industries not listed here”.
+The rules catch common wording in English and Chinese, and the Chinese ones follow Taiwanese law. **As soon as you have set it, read the section for that industry in `core/industries.en.md`.** It covers what not to write, what you can write, what the site must show and how to rewrite. For other countries, see “Wording for customers abroad” in the same file. For an industry that isn't in the table, follow “Industries not listed here”.
 
 ## Add this company's own red lines
 
@@ -74,4 +74,4 @@ python tools/seo.py rule "(\d+) (?:shops|stores)" --number "number of shops"
 ## References
 
 Taiwan's Fair Trade Act https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0150002, US rules on reviews and testimonials https://www.ftc.gov/business-guidance/resources/consumer-reviews-testimonials-rule-questions-answers, what the FDA approves https://www.fda.gov/consumers/consumer-updates/it-really-fda-approved, CE marking https://europa.eu/youreurope/business/product-requirements/labels-markings/ce-marking/index_en.htm, non-toxic and other green claims in the US https://www.ftc.gov/business-guidance/resources/environmental-claims-summary-green-guides, green claims in the EU https://enterprise.gov.ie/en/what-we-do/the-business-environment/empowering-consumers-for-the-green-transition/empowering-consumers-for-the-green-transition.html, Google Business Profile's review policy https://support.google.com/business/answer/3474122
-Rules change. Before you quote a penalty or the text of a law, open the regulator's website and check the current version.
+Rules change. When you aren't sure whether you can write something, open the regulator's website and read the current version.

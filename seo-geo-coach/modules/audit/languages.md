@@ -65,7 +65,7 @@
 
 這是起點，不是規定。當地客人的來信最準，把他們的用語抄下來。
 
-**賣給歐盟的消費者：** 網購有 14 天退貨權，2026-06-19 起網站上還要有明顯的「撤銷契約」功能，賣家在歐盟以外也適用；另外要處理個人資料保護（GDPR）。先問法規，再開放下單。
+網路商店在各國要寫在頁面上的說明，看 `shop.md` 的「頁面上不能漏的說明」。
 
 ## 格式對照
 
@@ -140,6 +140,5 @@
 
 - 各語言版本的標記 https://developers.google.com/search/docs/specialty/international/localized-versions ｜多地區網站 https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites
 - 大量產生的內容 https://developers.google.com/search/docs/essentials/spam-policies#scaled-content
-- 歐盟撤銷契約的規定（Shopify 整理） https://help.shopify.com/en/manual/compliance/legal/eu-right-of-withdrawal
 
 教材改編自 claude-seo、claude-blog（MIT），原始概念來自 Chris Muller（Pro Hub Challenge），見 `CREDITS.md`。

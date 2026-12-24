@@ -105,7 +105,7 @@ The answers are for the coach. Let the user try first.
 
 1. **The simulated test scores 42, but all three real-user measures are green. Do you need to act?** No hurry. Go by real users.
 2. **The home page image is 6 MB. What's the first step?** Resize it to 1600–2000 pixels and convert it to WebP. That usually removes more than 90% of the size.
-3. **A photo shows the owner at the shop door holding a fresh loaf. What is the alt text?** For example, “The owner at the shop door holding a freshly baked loaf”. Don't squeeze in “best bakery in Austin”.
+3. **A photo shows the owner at the shop door holding a fresh loaf. What is the alt text?** For example, “The owner at the shop door holding a freshly baked loaf”. Don't squeeze in “best bakery in Portland”.
 4. **The menu is only a photo.** Keep the photo and list the items and prices as text on the same page.
 
 ## Official documentation

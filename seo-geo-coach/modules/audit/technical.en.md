@@ -111,13 +111,11 @@ Under about a thousand pages you rarely need to worry about Google not getting t
 - `lastmod` must be the real date of change. If every page says today, Google stops believing it. Google ignores `priority` and `changefreq`.
 - Submit it once in Search Console. You don't need to submit it again.
 
-## Security and basic upkeep
+## HTTPS and security
 
 - Use HTTPS on every page, with a certificate that renews itself. “Not secure” means the certificate has expired, the site is still on http, or the page loads images or code over http.
 - Keep the system, theme and plugins up to date and delete the ones you don't use. Outdated plugins are the most common way in for hackers.
 - Does the Back button work? Some ad scripts trap visitors, and Google has acted against that since June 2026.
-- Back up automatically every week, and try restoring a backup at least once.
-- Know when the domain and hosting expire, and make sure someone reads the billing email.
 
 ## Acceptance checklist for the web team
 

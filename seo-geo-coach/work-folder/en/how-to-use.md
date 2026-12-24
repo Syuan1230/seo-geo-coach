@@ -8,7 +8,7 @@
 - “This sounds like AI. Make it natural”
 - “Check my website”
 - “Here is a file from Search Console. Read it for me”
-- “Our traffic suddenly dropped”, “We're redesigning the site”, “We got a bad review”
+- “Our traffic suddenly dropped”, “We're redesigning the site”, “Google can't find this page”
 - “Did the page we changed last time get better?”
 - “Where in the admin do I change this?”
 - “I have another website”, plus the address

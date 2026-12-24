@@ -72,7 +72,7 @@ AI writes things that look real and don't exist. Open and confirm each of these:
 
 - Titles of books, papers and surveys, experts' names and quotations
 - URLs: does the link lead to that page?
-- Section numbers and penalties in laws
+- Names and section numbers of laws
 - Product features, prices and versions, which may be a year or two old
 - Company details you never supplied, such as “our experienced team” or “award-winning”
 
@@ -118,7 +118,7 @@ Content that can affect someone's health, finances, safety or rights has to meet
 
 - Reviews must come from people who really bought or used it. Don't trade discounts for them, write them yourself or ask only happy customers.
 - Get permission before quoting a customer, and keep the meaning. “I lost 10 kg in a month” doesn't become safe to publish because a customer said it.
-- If you send free products or pay for a post, the writer must say so. Most countries require this; the penalties can fall on the advertiser.
+- If you send free products or pay for a post, the writer must say so in the post, for example “[Shop] sent me this for free”.
 - If you show a media or client logo, be able to prove the coverage or the work.
 
 ## Exercises

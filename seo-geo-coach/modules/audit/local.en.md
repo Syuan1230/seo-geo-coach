@@ -1,6 +1,6 @@
 # Local businesses: help people nearby find you on the map and want to come
 
-Read this if you have a shop, clinic or studio, or if you travel to customers. Checked against Google's documentation on 2026-12-24. For review rules, several branches and lost accounts, see `core/situations.en.md`.
+Read this if you have a shop, clinic or studio, or if you travel to customers. Checked against Google's documentation on 2026-12-24. For several branches, or a profile that belongs to someone who left, see `core/situations.en.md`.
 
 ## Three things decide the order on the map
 
@@ -105,9 +105,7 @@ When you change categories, photos or services, record it with `change "Google B
 - Add keywords to the name, use a fake address or open several profiles for one location
 - Copy one page for every city and change only the place name
 - Buy or swap reviews, or ask staff and relatives to write them
-- Pay anyone who guarantees “first place on the map”
-
-**If someone calls claiming to be Google** and says your profile will expire or that you must pay to keep it, hang up. Google never asks for payment details over the phone or guarantees a position.
+- Pay anyone who guarantees “first place on the map”. The profile is free, and Google doesn't call to collect money
 
 ## If your profile is suspended
 
@@ -120,7 +118,7 @@ When you change categories, photos or services, record it with `change "Google B
 
 The answers are for the coach. Let the user try first.
 
-1. **“Good Day Bread” wants to change its profile name to “Good Day Bread | Best Bakery Austin”.** No. The name must match the sign. Use “Austin” and “bakery” in the category, description and website title.
+1. **“Good Day Bread” wants to change its profile name to “Good Day Bread | Best Bakery Portland”.** No. The name must match the sign. Use “Portland” and “bakery” in the category, description and website title.
 2. **A plumber works from home and doesn't want to show the address.** Hide the address and set a service area. Don't rent a virtual office for it.
 3. **Why am I first when I search in the shop, but my friend at home doesn't see me?** The distance is different. Calls and direction requests tell you more.
 4. **Fifty reviews, 4.6 on average, and one gives a single star for a long wait.** Reply and say what you're improving. Don't delete it, argue or have it washed away with new ones.
@@ -128,6 +126,6 @@ The answers are for the coach. Let the user try first.
 ## Official documentation
 
 - How local ranking works https://support.google.com/business/answer/7091 | Profile rules https://support.google.com/business/answer/3038177 | Video verification https://support.google.com/business/answer/14271705 | Manage with Gemini https://support.google.com/business/answer/17142585
-- Suspended profiles https://support.google.com/business/answer/4569145 | Review rules https://support.google.com/contributionpolicy/answer/7400114 | Scam calls https://support.google.com/business/answer/6212928
+- Suspended profiles https://support.google.com/business/answer/4569145 | Review rules https://support.google.com/contributionpolicy/answer/7400114
 
 Adapted from seo-coach (MIT). See `CREDITS.en.md`.

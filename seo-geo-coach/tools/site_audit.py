@@ -81,7 +81,7 @@ RULES = {
            ("先用瀏覽器確認頁面有內容，再請網站公司改成直接輸出文字。", "Check in a browser that the page has content, then ask the web team to put the text in the HTML."), "dev", 8),
     "RISK": (1, ("說法有風險", "Risky wording"), ("可能違反規定、造成客訴，或拿不出證明。", "It may break a rule, cause complaints, or be impossible to prove."),
              ("先找證據，再照公司資料裡的安全寫法修改。", "Find the evidence first, then use the safe wording in your company facts."), "self", 2),
-    "MUST": (1, ("看不到法規要求寫的資料", "Information the law requires is missing"), ("主管機關會抽查網站，缺了可能被罰；客人也用它確認你合法。", "Regulators check websites and can fine you. Customers also use it to see that you are licensed."),
+    "MUST": (1, ("看不到法規要求寫的資料", "Information the law requires is missing"), ("客人和主管機關都會看這些資料，確認你是合法的店家。", "Customers and regulators look for these details to see that you are a licensed business."),
              ("照執照上的字抄，寫在頁尾，讓每一頁都看得到。沒有執照就先問主管機關。", "Copy it exactly from your license into the footer so that every page shows it. If you have no license, ask the authority first."), "both", 2),
     "CONFLICT": (1, ("公司數字互相矛盾", "Company figures disagree"), ("客人會起疑，AI 也可能引用錯的版本。", "Customers lose trust, and AI may cite the wrong one."),
                  ("向公司確認後，全站統一。", "Confirm the right figure, then use it on every page."), "self", 2),

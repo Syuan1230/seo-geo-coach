@@ -65,7 +65,7 @@ To remove an AI tone, open `modules/humanize/guide.en.md` and use the file for t
 
 This is a starting point, not a rulebook. Messages from local customers are the best guide, so copy down the words they use.
 
-**Selling to consumers in the EU:** online buyers have 14 days to withdraw. Since 2026-06-19 the website also needs a clearly visible withdrawal function, and this applies to sellers outside the EU too. Personal data rules (GDPR) apply as well. Check the rules before you accept orders.
+For what an online shop must show in each country, see “Details the site must not leave out” in `shop.en.md`.
 
 ## Formats
 
@@ -140,6 +140,5 @@ The answers are for the coach. Let the user try first.
 
 - Marking up language versions https://developers.google.com/search/docs/specialty/international/localized-versions | Multi-regional sites https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites
 - Content produced in bulk https://developers.google.com/search/docs/essentials/spam-policies#scaled-content
-- EU withdrawal rules (summary by Shopify) https://help.shopify.com/en/manual/compliance/legal/eu-right-of-withdrawal
 
 Adapted from claude-seo and claude-blog (MIT). The original concept is by Chris Muller (Pro Hub Challenge). See `CREDITS.en.md`.

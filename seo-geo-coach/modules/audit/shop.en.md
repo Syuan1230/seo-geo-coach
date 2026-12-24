@@ -89,21 +89,21 @@ ChatGPT, Gemini and Google's AI Mode all recommend products, and this changes qu
 
 Three things a month are enough: orders from non-brand searches, category pages that are shown but not clicked, and products people view but don't buy. Profit per order matters more than visits. If many people leave after adding to the cart, check whether the shipping cost only appears at the last step.
 
-## Rules sellers often miss
+## Details the site must not leave out
 
-Follow the rules of the places you sell to.
+Put these on the website. Which ones you need depends on where your customers are:
 
-- **US:** ship within the time you promised, or within 30 days if you gave none, and offer a refund if you can't. Buying fake reviews or hiding that a review was paid for can lead to fines.
-- **UK and EU:** online buyers can generally cancel within 14 days without giving a reason. Exceptions must be stated before they buy. Since June 2026 the EU also requires a clear withdrawal function on the website.
-- **Taiwan:** 7 days to return without a reason, with a short list of exceptions that must be stated before purchase. Alcohol can't be sold online at all.
-- **Japan:** show the total price including tax, such as 1,200円（税込）. Consumption tax on food drops from 8% to 1% for two years from April 1, 2027, so remember to update those prices. Add a page called 特定商取引法に基づく表記 with your company name, representative, the address you really work from, phone, total price and shipping, payment, delivery time and return terms. This applies to sellers abroad too. If you state no return terms, buyers can return goods within 8 days and pay the postage themselves. The last page before payment must repeat the quantity, total, payment, delivery and how to cancel.
-- **Everywhere:** show your business name, address and a way to contact you. A “was” price must be a price you really charged. Food, cosmetics, medical products, alcohol and pet products have their own rules. See `core/industries.en.md`.
+- **Everywhere:** your business name, address and a way to contact you. A “was” price must be a price you really charged.
+- **US:** how many days until you ship.
+- **UK and EU:** online buyers can generally cancel within 14 days without giving a reason. State any exceptions before they buy.
+- **Taiwan:** 7 days to return without a reason. State the exceptions before purchase, such as fresh food, custom orders and opened hygiene items.
+- **Japan:** the total price including tax, such as 1,200円（税込）, and a page called 特定商取引法に基づく表記 with your company name, representative, the address you really work from, phone, total price and shipping, payment, delivery time and return terms.
+- Food, cosmetics, medical products, alcohol and pet products also have words you can't use. See `core/industries.en.md`.
 
 ## Selling on a marketplace without your own site
 
 - Titles still matter: put the type, specification and use first, brand and collection last. Don't add unrelated popular words, or the marketplace may push the listing down or remove it.
-- The marketplace controls the content and the rules. Keep a copy of your descriptions, photos and customer questions on your own computer.
-- It's time for your own site when you have repeat customers, when people search for your shop by name, or when commissions cost more than a monthly plan.
+- Keep a copy of your descriptions, photos and customer questions on your own computer, ready to move to a website later.
 - Once you have a site, don't use identical descriptions in both places. Give the site the more complete version.
 
 ## Exercises
@@ -118,6 +118,6 @@ The answers are for the coach. Let the user try first.
 ## Official documentation
 
 - E-commerce sites https://developers.google.com/search/docs/specialty/ecommerce | Free listings https://support.google.com/merchants/answer/13692890 | Review rules https://developers.google.com/search/docs/appearance/structured-data/review-snippet
-- ChatGPT for merchants https://chatgpt.com/merchants/ | US shipping rule https://www.ftc.gov/business-guidance/resources/business-guide-ftcs-mail-internet-or-telephone-order-merchandise-rule | UK distance selling https://www.gov.uk/online-and-distance-selling-for-businesses | Japan's mail-order rules https://www.no-trouble.caa.go.jp/what/mailorder/ and sellers abroad https://www.no-trouble.caa.go.jp/qa/foreign.html
+- ChatGPT for merchants https://chatgpt.com/merchants/ | What a UK online shop must show https://www.gov.uk/online-and-distance-selling-for-businesses | What Japan asks for https://www.no-trouble.caa.go.jp/what/mailorder/
 
 Adapted from seo-coach and claude-seo (MIT). See `CREDITS.en.md`.

@@ -71,6 +71,6 @@ Read one section at a time. Each file covers what to give the web team or do you
 | Several languages, translation, selling abroad | `modules/audit/languages.en.md` |
 | Structured data and ready templates | `modules/audit/structured-data.en.md` |
 | Speed, images, video | `modules/audit/speed-images.en.md` |
-| Product pages, categories, shopping platforms, rules by country | `modules/audit/shop.en.md` |
+| Product pages, categories, shopping platforms, what the page must show in each country | `modules/audit/shop.en.md` |
 | Google Business Profile, reviews, maps | `modules/audit/local.en.md` |
 | Links on your site, and getting other sites to mention you | `modules/audit/links.en.md` |

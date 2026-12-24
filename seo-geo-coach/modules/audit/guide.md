@@ -71,6 +71,6 @@
 | 多語言、翻譯、賣到國外 | `modules/audit/languages.md` |
 | 結構化資料和現成範本 | `modules/audit/structured-data.md` |
 | 速度、圖片、影片 | `modules/audit/speed-images.md` |
-| 商品頁、分類頁、購物平台、各國規定 | `modules/audit/shop.md` |
+| 商品頁、分類頁、購物平台、各國要寫在頁面上的說明 | `modules/audit/shop.md` |
 | Google 商家檔案、評論、地圖 | `modules/audit/local.md` |
 | 站內連結、讓別的網站提到你 | `modules/audit/links.md` |

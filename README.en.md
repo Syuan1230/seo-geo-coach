@@ -27,12 +27,12 @@ The shop is made up. The tools produced this screen.
 - **Website check:** finds broken pages, repeated titles, missing descriptions and more, in order, and compares with last time.
 - **Writing:** removes AI phrasing while checking that model numbers and figures stay the same, in English, Chinese and Japanese.
 - **GEO:** records whether AI mentions you or gets something wrong, using five questions your customers would ask.
-- **Industry rules:** for 15 industries, such as food, skincare, clinics, tutoring and real estate, it lists what you can't write, what to write instead, and the law and fines behind it. Most detail is on Taiwan, with notes for the US, EU, UK and Japan. This is not legal advice.
+- **Wording by industry:** for 15 industries, such as food, skincare, clinics, tutoring and real estate, it lists what you can't write, what to write instead, and what the page must show. Most detail is on Taiwan, with notes for the US, EU, UK and Japan. This is not legal advice.
 - **Tracking changes:** saves the old text before you edit, confirms the live page changed, and reminds you after 30 days to compare.
 - **SEO agencies:** puts jargon, reports and quotes into plain words and drafts a reply.
 - **Search Console:** reads your exported file, including the new Generative AI report, and says which page to work on.
 - **Where to change things:** menu paths for Shopify, WordPress, Wix, Squarespace, Webflow, SHOPLINE, CYBERBIZ, EasyStore and other platforms.
-- **When something goes wrong:** step-by-step help for falling traffic, a redesign or move, pages Google can't find, a hacked site, bad reviews, a one-page site or no website yet. After a redesign it checks where every old address goes now.
+- **When something changes:** step-by-step help for falling traffic, a redesign or move, pages Google can't find, a one-page site or no website yet. After a redesign it checks where every old address goes now.
 
 It does not guarantee rankings and never edits your website by itself. Progress and audit results stay in `Documents/SEO-GEO` on your computer.
 

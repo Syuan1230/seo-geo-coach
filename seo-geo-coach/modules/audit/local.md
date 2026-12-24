@@ -1,6 +1,6 @@
 # 在地生意：讓附近的人在地圖上找到你，也願意過來
 
-有店面、診所、教室，或會到客人家服務的人讀。依 Google 說明在 2026-12-24 核對過。評論規定、好幾家分店和帳號不見了，看 `core/situations.md`。
+有店面、診所、教室，或會到客人家服務的人讀。依 Google 說明在 2026-12-24 核對過。有好幾家分店，或檔案的帳號在前人手上，看 `core/situations.md`。
 
 ## 地圖排序看三件事
 
@@ -105,9 +105,7 @@ Google 正在把地圖上的「問與答」換成 AI 回答，依地區和類型
 - 店名加關鍵字、用假地址、同一個地點開好幾個檔案
 - 每個城市複製一頁，只換地名
 - 買評論、換評論、請員工和親友寫
-- 付錢給保證「地圖第一名」的人
-
-**接到自稱 Google 的電話，** 說檔案快過期或要付費才能保留，直接掛掉。Google 不會在電話裡要付款資料，也不會保證位置。
+- 付錢給保證「地圖第一名」的人。商家檔案免費，Google 不會打電話收費
 
 ## 檔案被停權了
 
@@ -128,6 +126,6 @@ Google 正在把地圖上的「問與答」換成 AI 回答，依地區和類型
 ## 官方說明
 
 - 排名怎麼來 https://support.google.com/business/answer/7091 ｜檔案規定 https://support.google.com/business/answer/3038177 ｜影片驗證 https://support.google.com/business/answer/14271705 ｜用 Gemini 管理 https://support.google.com/business/answer/17142585
-- 被停權 https://support.google.com/business/answer/4569145 ｜評論規定 https://support.google.com/contributionpolicy/answer/7400114 ｜詐騙電話 https://support.google.com/business/answer/6212928
+- 被停權 https://support.google.com/business/answer/4569145 ｜評論規定 https://support.google.com/contributionpolicy/answer/7400114
 
 教材改編自 seo-coach（MIT），見 `CREDITS.md`。

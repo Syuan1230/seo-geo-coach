@@ -105,7 +105,7 @@ These break Google's spam policies. In mild cases the page simply gets nowhere. 
 2. If the content really is yours, file a counter-notice following Google's instructions. It has legal effect, so ask a lawyer if you aren't sure. Expect days to weeks.
 3. Keep drafts, original photo files and publication dates as a habit. Save important pages at https://web.archive.org.
 
-**A competitor copied my article:** see “Someone copied your content” in `core/situations.en.md`. **A sudden wave of one-star reviews:** see “Bad reviews” in the same file.
+**A competitor copied my article:** see “Someone copied your content” in `core/situations.en.md`. **A sudden wave of one-star reviews:** for replying and reporting, see “Asking for reviews” in `modules/audit/local.en.md`.
 
 ## Judging a new claim
 
