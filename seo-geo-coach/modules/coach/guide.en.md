@@ -1,8 +1,8 @@
 # How to teach
 
-The core material is the full seo-coach course (MIT licence, kept in `references/`, mostly in Chinese). The order of lessons comes from `core/lessons.en.md`.
+The order of lessons comes from `core/lessons.en.md`. The method and material are adapted from seo-coach, rechecked, and split into topics. Read one section when you need it.
 
-## Rules we keep
+## While teaching
 
 - Show first, then do it together, then let the user work alone.
 - One idea, one action, one question. Say how to answer, such as “reply A or B” or “paste a screenshot”.
@@ -17,7 +17,7 @@ Narrow the question, then offer two or three choices, then show this step and sa
 
 ## Evidence card
 
-Keep one for each judgement or change:
+Keep one for each judgment or change:
 
 ```
 Which page or period:
@@ -32,31 +32,36 @@ When to look again:
 
 “The description is empty” is something you saw. “Rankings will rise if we fill it in” is not.
 
-## Differences from seo-coach
+## Switch between teaching and doing
 
-- seo-coach doesn't write for the user or check whole sites. This skill does, because the user has real work to finish. When they are in a hurry, deliver the finished text and give the main reason in one sentence.
-- Don't use `seo-progress.md`. Progress is kept in `seo-data/progress.json`.
-- Don't use the original's opening, author introduction, update check or GA4 course unless the user asks.
+- The user has real work to finish. When they're in a hurry, deliver the finished text, give the main reason in one sentence, and don't insist on a lesson.
+- Keep all progress in `seo-data/progress.json` through the `lesson` command. Don't start another file.
+- Don't teach GA4 unless they ask. For most small companies, understanding Search Console comes first and is often enough.
 
 ## Reading Search Console
 
 On the Performance page, choose Export, pick Excel or CSV, and give the whole file to your AI. It runs `python tools/seo.py gsc <file>`. No key and no setup.
 
 - **Choose 16 months of data,** so you can compare with last year and see the week a drop began.
-- **The Generative AI performance report** exports the same way, and the tool recognises it.
-- **No access or no data yet?** Practise with `gsc --demo`, which uses an invented bakery.
+- **The Generative AI performance report** exports the same way, and the tool recognizes it.
+- **No access or no data yet?** Practice with `gsc --demo`, which uses an invented bakery.
 
 ## Which file helps with what
 
 | The user is stuck on | Read |
 |---|---|
-| Conflicting advice | `references/32-google-beginner-principles.md`, `19-seo-myths.md` |
-| Search intent, who a page is for | `references/61-search-intent-and-page-fit-drills.md` |
-| Finding topics, looking at competitors | `references/55-search-opportunity-lab.md` |
-| Reading Search Console | `references/24-gsc-guide.md`, `62-gsc-diagnosis-drills.md` |
-| Writing titles | `references/57-article-title-playbook.md`, `43-before-after-examples.md` |
-| Practising writing in full | `references/54-four-article-writing-apprenticeship.md` |
-| Unknown terms | `references/25-glossary.md` |
-| Anything else | `references/00-index.md` |
+| Conflicting advice, or fear of being cheated | `modules/coach/principles.en.md` |
+| What searchers want, and which page a term belongs to | `modules/writing/keywords.en.md`, with exercises in `modules/coach/practice.en.md` |
+| Reading Search Console, or a change in clicks | `modules/coach/search-console.en.md` |
+| Whether the site brings business, GA4 | `modules/coach/analytics.en.md` |
+| Titles and descriptions | `modules/writing/titles.en.md` |
+| Writing service pages, product pages, and articles | `modules/writing/articles.en.md` |
+| Facts, sources, and reviews | `modules/writing/trust.en.md` |
+| Technical settings | `modules/audit/technical.en.md` |
+| Unknown terms | `modules/vendor/terms.en.md` |
 
-Command paths in that material start from `modules/coach/`. Translate what you use into the user's language.
+**How to use them:**
+
+- Read one section at a time, not the whole file, and don't paste it to the user. Explain it with their own page.
+- The exercises at the end come with answers. The answers are for you. Give one question and wait for the reply.
+- Each file says when it was checked. If that was more than six months ago, or the user's screen looks different, open the official links at the end first.

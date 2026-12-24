@@ -1,8 +1,8 @@
 # 教學方式
 
-核心教材是 seo-coach 的完整教材（MIT 授權，保留在 `references/`），課程順序改用 `core/lessons.md`。
+課程順序看 `core/lessons.md`。教法和教材改編自 seo-coach，重新查證後分成幾份主題，需要時讀其中一節就好。
 
-## 沿用的規則
+## 教的時候
 
 - 先示範，再一起做，最後讓使用者獨立做。
 - 一次一個觀念、一個動作、一個問題，並說明要怎麼回答，例如「回 A 或 B」「貼截圖」。
@@ -32,11 +32,11 @@
 
 例如「描述是空的」是看到的事實；「補了描述就會上升」不是。
 
-## 和 seo-coach 不同的地方
+## 上課和做事可以切換
 
-- seo-coach 不代寫、不做整站檢查。這個套件可以，因為使用者有真實工作要完成。趕時間時直接交成品，再用一句話講判斷重點。
-- 不用 `seo-progress.md`。進度統一記在 `seo-data/progress.json`。
-- 不用原版的開場、作者介紹、更新檢查和 GA4 課程，除非使用者問到。
+- 使用者有真實工作要完成。趕時間時直接交成品，再用一句話講判斷重點，不要堅持上課。
+- 進度統一記在 `seo-data/progress.json`，用 `lesson` 指令寫入，不要另外開檔案。
+- 沒有問到 GA4 就不用教。大多數小公司先看懂 Search Console 就夠了。
 
 ## 看 Search Console
 
@@ -50,13 +50,18 @@
 
 | 使用者卡在 | 讀 |
 |---|---|
-| 觀念混亂、聽過很多說法 | `references/32-google-beginner-principles.md`、`19-seo-myths.md` |
-| 搜尋意圖、頁面要給誰 | `references/61-search-intent-and-page-fit-drills.md` |
-| 找題目、看競爭者 | `references/55-search-opportunity-lab.md` |
-| 看不懂 Search Console | `references/24-gsc-guide.md`、`62-gsc-diagnosis-drills.md` |
-| 標題怎麼寫 | `references/57-article-title-playbook.md`、`43-before-after-examples.md` |
-| 想完整練寫作 | `references/54-four-article-writing-apprenticeship.md` |
-| 名詞看不懂 | `references/25-glossary.md` |
-| 其他 | `references/00-index.md` |
+| 觀念混亂、聽過很多說法、怕被騙 | `modules/coach/principles.md` |
+| 搜尋的人要什麼、字和頁面怎麼配 | `modules/writing/keywords.md`，練習用 `modules/coach/practice.md` |
+| 看不懂 Search Console、流量變化 | `modules/coach/search-console.md` |
+| 想知道網站有沒有帶來生意、GA4 | `modules/coach/analytics.md` |
+| 標題和描述 | `modules/writing/titles.md` |
+| 服務頁、商品頁、文章怎麼寫 | `modules/writing/articles.md` |
+| 事實、來源、評價怎麼處理 | `modules/writing/trust.md` |
+| 工程或網站設定 | `modules/audit/technical.md` |
+| 名詞看不懂 | `modules/vendor/terms.md` |
 
-教材裡提到的指令路徑，都以 `modules/coach/` 為起點。
+**怎麼用這些教材：**
+
+- 一次讀一節，不要整份讀進來，也不要整段貼給使用者。用使用者自己的頁面講。
+- 每份最後的練習題附答案，答案給你看。一次出一題，等使用者回答再講。
+- 教材寫明查證日期。超過半年，或使用者看到的畫面不一樣時，先打開文末的官方說明確認。

@@ -1,11 +1,11 @@
 # Writing: plan, draft, verify, publish
 
-Adapted from claude-blog's planning, writing, editing and fact-checking, and claude-seo's content planning. The original blocks anything below 90 points and asks for cover images, PDFs and several agents. We keep only the gate that affects quality: **no evidence, no publishing.**
+Adapted from claude-blog's planning, writing, editing, and fact-checking, and claude-seo's content planning. There are no scores here, only one gate you can't skip: **no evidence, no publishing.**
 
 ## 1. Decide whether to write
 
 1. Run `brief <address>` to see the terms for that page, then look at `keywords` in `site.json` to see whether a page already covers the topic.
-2. If one does, improve it. Consider a new page only if there is none. If two pages compete, read `sources/blog-cannibalization.md`.
+2. If one does, improve it. Consider a new page only if there is none. If two pages compete, read “Two pages after the same term” in `modules/writing/keywords.en.md`.
 3. Search for it once and see whether product pages, company pages, maps or articles come first. If the type doesn't match, change the topic or the page.
 
 ## 2. Gather material
@@ -15,7 +15,7 @@ Run `python tools/seo.py brief <address>` for the current state and topic.
 Then ask the user for first-hand material, one question at a time, for example:
 - What do customers most often get wrong or leave out before they contact you?
 - When would you advise someone not to buy it or do it?
-- Which part do people most often want changed or customised, and why?
+- Which part do people most often want changed or customized, and why?
 - What happened the last time something went wrong, and what did you change?
 - Are there site photos, reports, records or examples you can publish?
 
@@ -46,7 +46,7 @@ Show the user the plan before you write.
 - Don't pad the length, repeat keywords or invent an FAQ.
 - In a lesson, the user writes the key sentences first, then you give the one most important suggestion.
 
-Templates are in `templates/`: `pillar-page.md` for company or topic overviews, `how-to-guide.md` for how-tos, `comparison.md` for choosing between options, `case-study.md` for case studies and `faq-knowledge.md` for common questions.
+There is an outline for service pages, product pages, home pages, how-tos, comparisons, case studies, and common questions. Read the matching section of `modules/writing/articles.en.md`. For titles and descriptions, read `modules/writing/titles.en.md`.
 
 ## 5. Terms and AI phrasing
 
@@ -72,8 +72,16 @@ Templates are in `templates/`: `pillar-page.md` for company or topic overviews, 
 
 ## Other languages
 
-Confirm the facts in the main language first, then rewrite the way local customers talk instead of translating line by line. A native speaker reads it before it is published. Use the matching section of `modules/humanize/guide.en.md`, plus `sources/blog-localize.md` and `modules/audit/sources/hreflang-machine-translation-qa.md`.
+Confirm the facts in the main language first, then rewrite the way local customers talk instead of translating line by line. A native speaker reads it before it is published. Use the matching section of `modules/humanize/guide.en.md`. For the steps and each country's formats, read `modules/audit/languages.en.md`.
 
-## Further reading
+## Topics
 
-`sources/` has the original material on writing, editing, fact-checking, research quality and internal links. Read one at a time. For AI phrasing, `modules/humanize/` comes first.
+Read one section at a time.
+
+| To handle | Read |
+|---|---|
+| Finding terms, assigning them to pages, two pages competing | `modules/writing/keywords.en.md` |
+| Titles, descriptions, subheadings | `modules/writing/titles.en.md` |
+| Outlines for each kind of page, improving old pages, how often to update | `modules/writing/articles.en.md` |
+| Fact-checking, author details, reviews, health and money topics | `modules/writing/trust.en.md` |
+| AI phrasing and the company's voice | `modules/humanize/guide.en.md` |

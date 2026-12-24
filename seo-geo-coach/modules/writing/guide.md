@@ -1,11 +1,11 @@
 # 寫作：規劃、寫稿、查證、上線
 
-改自 claude-blog 的規劃、寫稿、改稿和查證流程，以及 claude-seo 的內容規劃。原版分數低於 90 會擋下交稿，也要求封面圖、PDF 和多個 agent；這裡只保留會影響品質的關卡：**事實沒有證據，就不能發布。**
+改自 claude-blog 的規劃、寫稿、改稿和查證流程，以及 claude-seo 的內容規劃。這裡不打分數，只有一道不能跳過的關卡：**事實沒有證據，就不能發布。**
 
 ## 1. 決定要不要寫
 
 1. 執行 `brief <網址>` 看那一頁負責的字，再看 `site.json` 的 `keywords`，確認這個主題是不是已經有頁面負責。
-2. 有的話改舊頁，沒有才考慮新頁。兩頁搶同一主題時看 `sources/blog-cannibalization.md`。
+2. 有的話改舊頁，沒有才考慮新頁。兩頁搶同一主題時看 `modules/writing/keywords.md` 的「兩頁搶同一個字」。
 3. 實際搜尋一次，看前面的結果是產品頁、公司頁、地圖還是文章。類型不合就換主題或換頁面。
 
 ## 2. 準備材料
@@ -46,7 +46,7 @@
 - 不湊字數、不重複塞關鍵字、不編 FAQ。
 - 教學模式下，由使用者先寫關鍵句，你再給一個最重要的修改建議。
 
-可參考 `templates/`：公司或主題總頁用 `pillar-page.md`，教學用 `how-to-guide.md`，選購比較用 `comparison.md`，案例用 `case-study.md`，常見問題用 `faq-knowledge.md`。
+服務頁、商品頁、首頁、教學文、比較文、案例和常見問題各有一份骨架，看 `modules/writing/articles.md` 的那一節。標題和描述看 `modules/writing/titles.md`。
 
 ## 5. 術語和 AI 腔
 
@@ -72,8 +72,16 @@
 
 ## 其他語言的版本
 
-先把主要語言的事實確認完，再依當地客人的說法重寫，不要逐句翻譯。發布前要由母語者看過。改寫照 `modules/humanize/guide.md` 對應的語言，另外參考 `sources/blog-localize.md` 和 `modules/audit/sources/hreflang-machine-translation-qa.md`。
+先把主要語言的事實確認完，再依當地客人的說法重寫，不要逐句翻譯。發布前要由母語者看過。改寫照 `modules/humanize/guide.md` 對應的語言，步驟和各國格式看 `modules/audit/languages.md`。
 
-## 深入參考
+## 主題教材
 
-`sources/` 有原版的寫稿、改稿、查證、研究品質和站內連結。需要時一次讀一份。去 AI 腔以 `modules/humanize/` 為準。
+一次讀一節。
+
+| 要處理 | 讀 |
+|---|---|
+| 找字、分配到頁面、兩頁搶同一個字 | `modules/writing/keywords.md` |
+| 標題、描述、小標題 | `modules/writing/titles.md` |
+| 各種頁面的骨架、改舊頁、更新頻率 | `modules/writing/articles.md` |
+| 查證、作者介紹、評價、健康和錢的主題 | `modules/writing/trust.md` |
+| 去 AI 腔、公司的聲音 | `modules/humanize/guide.md` |

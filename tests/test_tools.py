@@ -397,17 +397,25 @@ class Languages(unittest.TestCase):
     """兩種介面語言要一樣完整。"""
 
     def test_every_guide_has_both_languages(self):
-        guides = [PACK / "SKILL.md", PACK / "CREDITS.md", *(PACK / "core").glob("*.md"), *(PACK / "modules").glob("*/guide.md"), PACK / "modules/vendor/terms.md"]
+        one_language = {"AGENTS.md", *(f"modules/humanize/{n}.md" for n in ("chinese", "english", "english-patterns", "japanese", "japanese-patterns"))}
+        guides = [f for f in PACK.rglob("*.md") if not f.name.endswith(".en.md") and "work-folder" not in f.parts and f.relative_to(PACK).as_posix() not in one_language]
+        self.assertGreater(len(guides), 30)
         for f in guides:
-            if f.name.endswith(".en.md"):
-                continue
             en = f.with_name(f.stem + ".en.md")
             self.assertTrue(en.is_file(), en)
             a, b = (x.read_text(encoding="utf-8") for x in (f, en))
             self.assertEqual(len(re.findall(r"^## ", a, re.M)), len(re.findall(r"^## ", b, re.M)), f"{f.name} 的段落數不同")
-            for text, name in ((a, f.name), (b, en.name)):
-                for path in re.findall(r"`((?:core|modules|sources|references|templates|licenses)/[\w./-]+\.\w+|[A-Z][\w.-]+\.md)`", text):
-                    self.assertTrue((PACK / path).is_file() or (f.parent / path).is_file() or path.endswith("calques.md"), f"{name}: {path}")
+
+    def test_every_named_file_and_section_exists(self):
+        made = {n for group in (store.DOCS, store.FILES) for names in group.values() for n in names}  # 工作資料夾裡的檔案，用的時候才產生
+        for f in PACK.rglob("*.md"):
+            text = f.read_text(encoding="utf-8")
+            where = lambda path: next((q for q in (PACK / path, f.parent / path) if q.is_file()), None)
+            for path in re.findall(r"`((?:core|modules|sources|templates|licenses|tools|agents|work-folder)/[\w./-]+\.\w+|[\w-]+(?:\.en)?\.md)`", text):
+                self.assertTrue(where(path) or path in made or path == "guide.md" or path == "guide.en.md", f"{f.name}: {path}")
+            for path, name in re.findall(r"`([\w./-]+\.md)` ?(?:的|の)「([^」]+)」", text) + [(b, a) for a, b in re.findall(r"[“\"]([^”\"\n]{3,80})[”\"] in `([\w./-]+\.md)`", text)]:
+                if to := where(path):
+                    self.assertIn(name.strip(",."), re.sub(r"[`*]", "", to.read_text(encoding="utf-8")), f"{f.name} 提到 {path} 的「{name}」")
 
     def test_every_text_has_both_languages(self):
         for code, (_, *texts, who, _) in s.RULES.items():

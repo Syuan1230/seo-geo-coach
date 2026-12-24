@@ -1,6 +1,6 @@
 # What SEO agencies say, in plain words
 
-For the AI to look things up. Explain only the terms that came up, and use the user's own pages as examples where you can. Where it says “see the audit report”, check whether `audit-report.md` has that group first, then describe this website's real situation. More terms are in `modules/coach/references/25-glossary.md` (in Chinese).
+For the AI to look things up. Explain only the terms that came up, and use the user's own pages as examples where you can. Where it says “see the audit report”, check whether `audit-report.md` has that group first, then describe this website's real situation.
 
 ## In reports
 
@@ -37,12 +37,12 @@ For the AI to look things up. Explain only the terms that came up, and use the u
 |---|---|---|
 | TDK, meta tags | Title, description and keywords tag. Google doesn't use the keywords tag | Which pages? Show me before and after |
 | H1, H2 | The main heading and subheadings on a page | Several H1s usually matter little. This needn't come first |
-| On-page optimisation | Changing content and settings on your own site | Please list addresses with before and after |
+| On-page optimization | Changing content and settings on your own site | Please list addresses with before and after |
 | Off-page, backlinks | Getting other websites to link to you | **Please list every link's address and how you got it** |
 | Anchor text | The visible words of a link | Using the same keyword everywhere looks unnatural |
 | Content marketing | Writing articles regularly | Who is each one for? Does it use our own first-hand material? |
 | Long-tail keywords | Longer, more specific searches | Usually easier, and it is clearer who is searching |
-| Keyword cannibalisation | Two of your pages compete for one term | See pages with the same title in the audit report |
+| Keyword cannibalization | Two of your pages compete for one term | See pages with the same title in the audit report |
 | Canonical | Tells Google which copy is the original | It is a suggestion. Google may not follow it |
 | 301 redirect | The old address moves permanently to a new one | Ask about it whenever an address changes |
 | noindex | Asks Google to leave a page out | Make sure no important page has it |
@@ -56,3 +56,41 @@ For the AI to look things up. Explain only the terms that came up, and use the u
 | E-E-A-T | Experience, expertise, authority and trust. An idea, not a score | What exactly will be added? Site photos, documents, an author? |
 | GEO, AEO, AI SEO | Helping AI answers find you and get you right. Google says this is still SEO | What does it include that the current SEO doesn't? Can we look at the generative AI performance report together? |
 | llms.txt | A file that describes your site to AI | Google says you don't need it. It isn't worth paying extra for |
+
+## Other terms
+
+| Term | In plain words |
+|---|---|
+| Crawler, bot | A program a search engine or AI company sends to read web pages |
+| Crawl | The crawler came and read the page. That doesn't mean it was indexed |
+| Crawl budget | How often a crawler is willing to come. Ignore it below a few thousand pages |
+| Rendering | Running a page's code to see the finished page. Check sites whose text only appears after the code runs |
+| 302 redirect | A temporary move. Use a 301 for a permanent one |
+| nofollow | A note on a link that says “I don't vouch for this site” |
+| Alt text | Words that describe an image, for people who can't see it and for search engines |
+| Breadcrumb | “Home > Category > Product” at the top of a page |
+| Internal link | A link from one of your pages to another |
+| Orphan page | A page no other page links to |
+| Backlink | Another website's link to yours |
+| Link juice, link equity | A trade term for the help a link brings. Google publishes no such score |
+| SERP | The search results page |
+| Featured snippet | The box at the top of the results that answers directly |
+| Rich results | Results that also show stars, a price or a breadcrumb |
+| Knowledge panel | The information card beside results for a company or a known person |
+| Local pack | The block with a map and a few businesses |
+| People also ask (PAA) | Questions in the results that open when clicked |
+| Search intent | What the person really wants to do |
+| Search volume | Roughly how many searches a month. Every tool gives a different estimate |
+| Keyword difficulty (KD) | An outside tool's guess. It isn't Google's figure |
+| Pillar page | A page about a large topic that links to pages on its parts |
+| Topical authority | A trade term for having plenty of good content on one topic. It isn't a Google score |
+| Content pruning | Merging or deleting old pages nobody needs. Check their links and visits first |
+| YMYL | Topics that affect health, money or safety. The standard is higher |
+| CMS | The system you edit the site in, such as WordPress or Shopify |
+| CDN | Keeps images and pages close to visitors so they load faster |
+| GTM | Google Tag Manager, for adding tracking code |
+| SSR, SPA | Two ways to build a website. With an SPA, crawlers are more likely to find no text |
+| CRO | Getting more of the visitors you have to ask or buy. It doesn't bring more visitors |
+| AI Overviews, AI Mode | Answers written by AI inside Google Search |
+| Citation | A source link in an AI answer |
+| Mention | Your name in an answer or on a page, with or without a link |

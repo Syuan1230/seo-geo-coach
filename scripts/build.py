@@ -62,9 +62,8 @@ if __name__ == "__main__":
     bookmark()
     names = files()
     for name, folder, most in ZIPS:
-        use = names if most > 100 else [n for n in names if not re.search(r"/(?:references|sources|templates)/|original-coach", n)]
-        assert len(use) <= most, f"{name} 有 {len(use)} 個檔案，超過 {most}"
-        size = pack(DOWNLOAD / name, folder, use)
+        assert len(names) <= most, f"{name} 有 {len(names)} 個檔案，超過 {most}"
+        size = pack(DOWNLOAD / name, folder, names)
         for page in SITE_PAGES:
             write(page, re.sub(rf'(href="[^"]*{re.escape(name)}"[^>]*>[^<]*?ZIP[，,] ?)(?:@@SIZE@@|\d+ KB)', lambda m: m[1] + size, page.read_text(encoding="utf-8")))
-        print(f"{len(use)} 個檔案，{size}：docs/download/{name}")
+        print(f"{len(names)} 個檔案，{size}：docs/download/{name}")

@@ -4,9 +4,11 @@
 
 | 語言 | 先讀 | 需要時再查 |
 |---|---|---|
-| 繁體中文 | `sources/humanizer-zh-tw.md` | |
-| 英文 | `sources/humanizer.md` | `sources/avoid-ai-writing-patterns.md`（很長，用關鍵字搜尋） |
-| 日文 | `sources/yomiyasu/yomiyasu.md` | `references/calques.md`（翻譯腔）、`slop-catalog.md` |
+| 繁體中文 | `modules/humanize/chinese.md` | |
+| 英文 | `modules/humanize/english.md` | `modules/humanize/english-patterns.md`（詞表和少見的句型） |
+| 日文 | `modules/humanize/japanese.md` | `modules/humanize/japanese-patterns.md`（詞表） |
+
+這幾份是用該語言寫的。改哪一種語言，就讀那一份。
 
 目的是讓客人讀得順、信得過，不是為了騙過 AI 偵測器。其他語言沒有專用教材，用同樣的三條線和順序改，再請母語者看。
 
@@ -16,7 +18,7 @@
 2. **不能加料。** 不編客戶故事、使用心得、現場場景或「我們發現」。原文太空就問使用者，沒有答案就刪短。
 3. **術語不清楚就問，不要自己猜。** 見下一節。
 
-這三條比 `sources/` 裡任何規則都優先。不能寫錯的事照公司資料和 `core/claims.md`。
+這三條比各語言教材裡的任何規則都優先。不能寫錯的事照公司資料和 `core/claims.md`。
 
 ## 術語不清楚時，先問使用者
 
@@ -68,6 +70,8 @@
 
 ## 繁體中文
 
+**順序：** 確認事實和術語 → 讀 `modules/humanize/chinese.md`，趕時間先讀 G、H、I 組 → 改寫 → `check --before`。
+
 最常見的問題：
 
 | 常見寫法 | 改法 |
@@ -90,20 +94,21 @@
 
 ## 英文
 
-**順序：** 確認事實和術語 → 讀 `sources/humanizer.md` → 改寫 → `check --before`。
+**順序：** 確認事實和術語 → 讀 `modules/humanize/english.md` → 改寫 → `check --before`。
 
 - 優先處理：`solutions`、`high-quality`、`innovative`、`seamless`、`ensure`、`ideal for` 接一長串、`Whether you…`、`not only… but also…`、破折號。
 - 說是什麼、做了什麼。`solutions` 改成真正的產品或服務名稱。
 - 行業用語照留，例如 `load capacity`、`lead time`、`features` 當規格欄標題。
-- 中文直譯的英文先弄清楚意思再重寫，不要只換單字。
+- 中文直譯的英文先弄清楚意思再重寫，不要只換單字。常見的直譯和說法看 `english.md` 的 H 組。
 
 ## 日文
 
-**順序：** 先確定主要語言的事實 → 讀 `sources/yomiyasu/yomiyasu.md` → 改寫 → `check --before` → **日文母語者確認後才能發布**。
+**順序：** 先確定主要語言的事實 → 讀 `modules/humanize/japanese.md` → 改寫 → `check --before` → **日文母語者確認後才能發布**。
 
 - 台灣網站的日文，主要問題通常是直譯和音譯，不是華麗。規格名稱照日本同業的寫法。
 - 統一用「です・ます」。公司自稱用 `当社` 或店名，不用 `私たち`、`あなた`。
 - `〜を提供します`、`理想的な`、`〜しましょう！` 換成事實或刪掉。
+- 中文漢字直接搬過去常會變成別的意思，例如「階段」是樓梯、「便宜」不是便宜。對照表在 `japanese.md` 的第 8 章，敬語和自稱在第 9 章，日本的價格和通訊販售規定在第 10 章。
 
 ## 交稿時附上
 

@@ -4,9 +4,11 @@ This combines four existing skills and adjusts them to each company's products, 
 
 | Language | Read first | Look up when needed |
 |---|---|---|
-| English | `sources/humanizer.md` | `sources/avoid-ai-writing-patterns.md` (long, so search it by keyword) |
-| Traditional Chinese | `sources/humanizer-zh-tw.md` | |
-| Japanese | `sources/yomiyasu/yomiyasu.md` | `references/calques.md` (translated phrasing), `slop-catalog.md` |
+| English | `modules/humanize/english.md` | `modules/humanize/english-patterns.md` (word lists and rarer patterns) |
+| Traditional Chinese | `modules/humanize/chinese.md` | |
+| Japanese | `modules/humanize/japanese.md` | `modules/humanize/japanese-patterns.md` (word lists) |
+
+Each file is written in its own language. Read the one for the language you're editing.
 
 The aim is text customers can read easily and trust. It isn't to fool AI detectors. Other languages have no material of their own. Use the same three rules and order, then ask a native speaker.
 
@@ -16,7 +18,7 @@ The aim is text customers can read easily and trust. It isn't to fool AI detecto
 2. **Add nothing.** No invented customer stories, experiences, scenes or “we found that”. If the original is empty, ask the user. If there is no answer, make it shorter.
 3. **Ask about unclear terms. Don't guess.** See the next section.
 
-These outrank every rule in `sources/`. For claims you must not get wrong, follow the company facts and `core/claims.en.md`.
+These outrank every rule in the language files. For claims you must not get wrong, follow the company facts and `core/claims.en.md`.
 
 ## Ask about unclear terms
 
@@ -33,7 +35,7 @@ A customer who knows the field will doubt you as soon as they see the wrong name
 > What do you and your customers call it?
 > A. [option one]  B. [option two]  C. Something else (type it, or send a photo)
 
-- If the user isn't sure, suggest customer emails, orders, the catalogue or a colleague who works with it.
+- If the user isn't sure, suggest customer emails, orders, the catalog, or a colleague who works with it.
 - Until there is an answer, record it so you are reminded: `term "name" --seen "spelling 1,spelling 2" --ask "question"`
 - Meanwhile, write `[To confirm: note]` and carry on with the rest. Text with that mark can't be published.
 - Save the answer so nobody has to ask again: `term "name" --en "official wording" --avoid "wording to stop using" --source "who confirmed it"`
@@ -68,7 +70,7 @@ Don't force a chatty tone, jokes or rhetorical questions, and don't add “human
 
 ## English
 
-**Order:** confirm facts and terms, read `sources/humanizer.md`, rewrite, then run `check --before`.
+**Order:** confirm facts and terms, read `modules/humanize/english.md`, or at least groups G and H, rewrite, then run `check --before`.
 
 | Common wording | Change it to |
 |---|---|
@@ -79,7 +81,7 @@ Don't force a chatty tone, jokes or rhetorical questions, and don't add “human
 | “In today's fast-paced world” | Delete the sentence |
 | “ensures”, “enhances”, “elevates” | Say how it works, or use “is” or “has” |
 | “…, making it ideal for…” | A separate sentence on who it suits and why |
-| Dashes, three-part lists, sentences of equal length | Full stops, as many points as there are, and natural variety |
+| Dashes, three-part lists, sentences of equal length | Periods, as many points as there are, and natural variety |
 
 **One paragraph rewritten** (invented, only to show the method):
 
@@ -90,19 +92,20 @@ Don't force a chatty tone, jokes or rhetorical questions, and don't add “human
 The times and methods in the new version must come from the user. Without them you can only shorten the text, not fill it in.
 
 - Keep trade terms such as `load capacity` and `lead time`, and `features` as the heading of a specification column.
-- If the English was translated word for word, work out what it means and rewrite it instead of swapping words.
+- If the English was translated word for word, work out what it means and rewrite it instead of swapping words. Group H of `english.md` lists common cases.
 
 ## Traditional Chinese
 
-Read `sources/humanizer-zh-tw.md`. Common problems are 優質服務, 專業團隊, 致力於, 打造 and 全方位, sentences in the form 不僅…更…, openings such as 在這個…的時代, and Mainland Chinese words such as 視頻, 質量 and 信息 where Taiwan uses 影片, 品質 and 資訊. A native speaker reads it before it is published.
+Read `modules/humanize/chinese.md`, or at least groups G, H, and I. Common problems are 優質服務, 專業團隊, 致力於, 打造 and 全方位, sentences in the form 不僅…更…, openings such as 在這個…的時代, and Mainland Chinese words such as 視頻, 質量 and 信息 where Taiwan uses 影片, 品質 and 資訊. A native speaker reads it before it is published.
 
 ## Japanese
 
-**Order:** confirm the facts in the main language, read `sources/yomiyasu/yomiyasu.md`, rewrite, run `check --before`, then **publish only after a native speaker has confirmed it**.
+**Order:** confirm the facts in the main language, read `modules/humanize/japanese.md`, rewrite, run `check --before`, then **publish only after a native speaker has confirmed it**.
 
 - The usual problem is word-for-word translation. Name specifications the way Japanese companies in the trade do.
 - Use です・ます throughout. The company calls itself 当社 or uses its shop name, not 私たち, and doesn't address readers as あなた.
 - Replace 〜を提供します, 理想的な and 〜しましょう！ with facts, or delete them.
+- Many Chinese words mean something else in Japanese. 階段 is a staircase, for example. Chapter 8 of `japanese.md` has a table, chapter 9 covers polite forms, and chapter 10 covers price display and online sales rules in Japan.
 
 ## What to hand over
 
