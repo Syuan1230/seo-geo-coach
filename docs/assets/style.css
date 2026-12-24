@@ -48,9 +48,16 @@ p{margin:0;text-wrap:pretty}
 .top a:hover{text-decoration:underline}
 .brand{font:800 20px/1 "Coach Head Latin","Segoe UI",system-ui,sans-serif;margin-inline-end:auto}
 .top nav{display:flex;flex-wrap:wrap;gap:0 22px}
-.top .lang{gap:4px;border:2px solid var(--marker-ink);border-radius:99px;padding:2px}
-.lang :is(a,span){min-height:36px;padding:0 14px;border-radius:99px;font-size:15px;display:inline-flex;align-items:center}
-.lang span{background:var(--marker-ink);color:var(--marker)}
+.lang{position:relative}
+.lang summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px solid var(--marker-ink);border-radius:10px;cursor:pointer;list-style:none;font-size:15px}
+.lang summary::-webkit-details-marker{display:none}
+.lang summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 2px 0 4px}
+.lang[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.lang svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.lang ul{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:3;min-width:100%;margin:0;padding:6px;list-style:none;background:#fff;color:#15130a;border:2px solid #15130a;border-radius:10px}
+.lang li a{display:flex;padding:0 12px;border-radius:6px;white-space:nowrap}
+.lang li a:hover{background:#fff3ae}
+.lang [aria-current]{font-weight:700}
 
 /* 首屏 */
 .hero{background:var(--marker);color:var(--marker-ink);padding-top:clamp(20px,3vw,48px)}
@@ -143,7 +150,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
 }
 @media (max-width:700px){
   .course{columns:1}.asks{grid-template-columns:minmax(0,1fr)}
-  .top nav:not(.lang){order:3;width:100%}
+  .top nav{order:3;width:100%}
   .apps dl{grid-template-columns:minmax(0,1fr)}
   .apps dd{border:0;padding-top:0}.apps dt{padding-bottom:0}
   .serp{transform:none;box-shadow:8px 10px 0 #15130a}

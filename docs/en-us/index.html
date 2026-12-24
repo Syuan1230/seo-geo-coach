@@ -50,7 +50,7 @@
 <header class="top"><div class="in">
   <a class="brand" href="./">SEO GEO Coach</a>
   <nav aria-label="Main"><a href="#start">Get started</a><a href="#course">Ten lessons</a><a href="#faq">Questions</a><a href="https://github.com/Syuan1230/seo-geo-coach">GitHub</a></nav>
-  <nav class="lang" aria-label="Language"><a href="../" hreflang="zh-TW" lang="zh-TW">繁體中文</a><span aria-current="page">English</span></nav>
+  <details class="lang"><summary aria-label="Language: English"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>English</summary><ul><li><a href="../" hreflang="zh-TW" lang="zh-TW">繁體中文</a></li><li><a href="./" hreflang="en-US" aria-current="page">English</a></li></ul></details>
 </div></header>
 
 <main id="main">
@@ -165,5 +165,10 @@
   <p>The teaching material is adapted from eight MIT-licensed open source projects, including <a href="https://github.com/akseolabs-seo/seo-coach">seo-coach</a>, <a href="https://github.com/AgriciDaniel/claude-seo">claude-seo</a>, <a href="https://github.com/zubair-trabzada/geo-seo-claude">geo-seo-claude</a> and <a href="https://github.com/AgriciDaniel/claude-blog">claude-blog</a>. See the <a href="https://github.com/Syuan1230/seo-geo-coach/blob/main/seo-geo-coach/CREDITS.md">full credits</a>. Their authors did not take part in or endorse this project.</p>
   <p>Made by <a href="https://github.com/Syuan1230">Syuan1230</a>. MIT license. Updated <time datetime="2026-12-24">December 24, 2026</time></p>
 </div></footer>
+<script>
+const menu = document.querySelector(".lang");
+document.addEventListener("click", e => { if (!menu.contains(e.target)) menu.open = false; });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && menu.open) { menu.open = false; menu.firstElementChild.focus(); } });
+</script>
 </body>
 </html>
