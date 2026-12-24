@@ -4,13 +4,13 @@ Checked against each company's official pages on December 24, 2026. Names change
 
 ## Three uses are enough
 
-| Use | When | ChatGPT desktop (Codex) | Claude | Gemini app |
+| Use | When | ChatGPT desktop (Codex) | Claude | Gemini app, Antigravity |
 |---|---|---|---|---|
-| **Everyday** | Lessons, questions, drafts, understanding a message | GPT-6.2 Sol, Medium | Sonnet 5.6, Medium | Flash, Medium |
-| **Finishing** | Text others will read, fact checks, data, decisions | GPT-6.3 Astra, Light or Medium | Opus 5.6, High | Pro, High |
-| **Tidying** | Recording progress, turning notes into tables | GPT-6 Luna, High | Haiku 5.5, Medium | Flash-Lite, Low |
+| **Everyday** | Lessons, questions, drafts, understanding a message | GPT-6.2 Sol, Medium | Sonnet 5.6, Medium | Helium, Medium |
+| **Finishing** | Text others will read, fact checks, data, decisions | GPT-6.3 Astra, Light or Medium | Opus 5.6, High | Neon, High |
+| **Tidying** | Recording progress, turning notes into tables | GPT-6 Luna, High | Haiku 5.5, Medium | Helium, Low |
 
-What you see depends on your plan. If the Finishing model isn't there, use the Everyday one with the effort one step higher, and read the result once more.
+What you see depends on your plan. If the Finishing model isn't there, use the Everyday one with the effort one step higher, and read the result once more. Gemini's Neon needs Google AI Pro or higher.
 
 ## Settings for each job
 
@@ -31,7 +31,8 @@ What you see depends on your plan. If the Finishing model isn't there, use the E
 
 - **ChatGPT desktop:** Use the model and effort menu under the text box. If you see a Power slider, open Advanced to choose a specific model.
 - **Claude:** Click the model name beside the send button. Effort is in the same menu.
-- **Gemini app:** Click the model name under the text box, then choose Low, Medium or High. Choosing a model needs a paid plan.
+- **Gemini app:** Click the model name under the text box, then choose Low, Medium or High. Without a Google AI plan there is only Auto, so there is nothing to switch and no need to mention it.
+- **Google Antigravity:** Use the model menu under the text box. Helium is available for free.
 
 Higher effort is slower and uses up your allowance faster. Begin with the table and go one step higher only if the result isn't good enough.
 
@@ -42,4 +43,4 @@ Higher effort is slower and uses up your allowance faster. Begin with the table 
 - Don't repeat it for the same kind of work. If the user doesn't want to switch, carry on with the current settings.
 - If you aren't sure which model you are, don't guess. Just give the suggestion.
 
-Sources: OpenAI https://learn.chatgpt.com/docs/models, Claude https://platform.claude.com/docs/en/about-claude/models/choosing-a-model and https://support.claude.com/en/articles/8664678, Gemini https://support.google.com/gemini/answer/18648722
+Sources: OpenAI https://learn.chatgpt.com/docs/models, Claude https://platform.claude.com/docs/en/about-claude/models/choosing-a-model and https://support.claude.com/en/articles/8664678, Gemini https://support.google.com/gemini/answer/18648722, Antigravity https://antigravity.google/docs/models

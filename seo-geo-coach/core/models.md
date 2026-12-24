@@ -4,13 +4,13 @@
 
 ## 記這三種用途就夠
 
-| 用途 | 什麼時候用 | ChatGPT 桌面版（Codex） | Claude | Gemini App |
+| 用途 | 什麼時候用 | ChatGPT 桌面版（Codex） | Claude | Gemini App、Antigravity |
 |---|---|---|---|---|
-| **日常** | 上課、問問題、寫草稿、看懂對方的話 | GPT-6.2 Sol，Medium | Sonnet 5.6，Medium | Flash，Medium |
-| **定稿** | 要給人看的成品、查證、看數據、做決定 | GPT-6.3 Astra，Light 或 Medium | Opus 5.6，High | Pro，High |
-| **整理** | 記進度、把資料整理成表 | GPT-6 Luna，High | Haiku 5.5，Medium | Flash-Lite，Low |
+| **日常** | 上課、問問題、寫草稿、看懂對方的話 | GPT-6.2 Sol，Medium | Sonnet 5.6，Medium | Helium，Medium |
+| **定稿** | 要給人看的成品、查證、看數據、做決定 | GPT-6.3 Astra，Light 或 Medium | Opus 5.6，High | Neon，High |
+| **整理** | 記進度、把資料整理成表 | GPT-6 Luna，High | Haiku 5.5，Medium | Helium，Low |
 
-方案不同，看得到的模型也不同。看不到定稿那一欄時，用日常的模型，把投入程度調高一級，成品多看一次。
+方案不同，看得到的模型也不同。看不到定稿那一欄時，用日常的模型，把投入程度調高一級，成品多看一次。Gemini 的 Neon 要 Google AI Pro 以上的方案才有。
 
 ## 每件事的設定
 
@@ -31,7 +31,8 @@
 
 - **ChatGPT 桌面版：** 輸入框下方的模型和投入程度選單。看到 Power 滑桿時，打開 Advanced 就能選特定的模型。
 - **Claude：** 點送出鍵旁邊的模型名稱，選模型；同一個選單的 Effort 是投入程度。
-- **Gemini App：** 點輸入框下方的模型名稱，再選 Low、Medium 或 High。手動選模型需要付費方案。
+- **Gemini App：** 點輸入框下方的模型名稱，再選 Low、Medium 或 High。沒有訂閱 Google AI 方案時只有「自動」，不用切換，也不用提醒。
+- **Google Antigravity：** 輸入框下方的模型選單。免費也能選 Helium。
 
 投入程度越高，越慢，也越快用完額度。先用表上的設定，結果不夠好再往上加一級。
 
@@ -42,4 +43,4 @@
 - 同一種工作不重複提醒。使用者不想換就照目前的設定繼續，不要停下來等。
 - 不確定自己是哪個模型時不要猜，直接說建議的設定。
 
-來源：OpenAI https://learn.chatgpt.com/docs/models ｜Claude https://platform.claude.com/docs/en/about-claude/models/choosing-a-model 、https://support.claude.com/en/articles/8664678 ｜Gemini https://support.google.com/gemini/answer/18648722
+來源：OpenAI https://learn.chatgpt.com/docs/models ｜Claude https://platform.claude.com/docs/en/about-claude/models/choosing-a-model 、https://support.claude.com/en/articles/8664678 ｜Gemini https://support.google.com/gemini/answer/18648722 、Antigravity https://antigravity.google/docs/models
