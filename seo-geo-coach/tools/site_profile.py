@@ -115,7 +115,8 @@ def pick(number):
     inbound = Counter(u.rstrip("/") for p in ok for u in p["links"] if u.rstrip("/") != p["url"].rstrip("/"))
     plan = {
         1: [(t("空白或太薄、但標題對應重要主題的頁", "Empty or thin pages whose title covers an important topic"), hit("EMPTY", "THIN")), (t("主要產品或服務頁", "Main product or service pages"), kind("product", "page"))],
-        2: [(t("說法有風險或互相矛盾", "Risky or contradictory claims"), hit("RISK", "CONFLICT")), (t("寫了最多數字和宣稱的頁", "Pages with the most figures and claims"), ((p["url"], t(f"約 {n} 處要證明", f"about {n} things to prove")) for n, p in dense if n))],
+        2: [(t("說法有風險、互相矛盾，或少了法規要求的資料", "Risky or contradictory claims, or missing legal information"), hit("RISK", "MUST", "CONFLICT")), (t("要有證明才能寫的說法", "Wording that needs proof"), hit("VERIFY")),
+            (t("寫了最多數字和宣稱的頁", "Pages with the most figures and claims"), ((p["url"], t(f"約 {n} 處要證明", f"about {n} things to prove")) for n, p in dense if n))],
         3: [(t("有標題但沒內容", "Title but no content"), hit("EMPTY")), (t("內容最少的一般頁面，可能要重寫", "General pages with the least text, which may need rewriting"), kind("page", rich=False))],
         4: [(t("標題太空、重複，或描述有問題", "Vague or repeated titles, or problem descriptions"), hit("TITLE_NONE", "TITLE_BARE", "DESC_CODE", "DUP_DESC", "DUP_TITLE")), (t("重要但沒有描述", "Important pages with no description"), hit("DESC_NONE", kinds=("home", "product", "page")))],
         5: [(t("看不到聯絡資料或營業時間", "Contact details or hours are missing"), hit("CONTACT")), (t("說明太少的產品頁", "Product pages that say too little"), hit("THIN")), (t("產品頁", "Product pages"), kind("product")), (t("服務或一般頁面", "Service or general pages"), kind("page"))],

@@ -39,6 +39,37 @@ def width(text):
     return sum(2 if CJK.match(c) or "\uff00" <= c <= "\uffef" else 1 for c in text)
 
 
+# 「不能治療疾病」「not intended to treat or cure」是在說明限制，不是在宣稱
+NOT_ZH = re.compile(r"(?:不(?:是|得|能|可|會|具|宜|敢|代表|等於|宣稱|提供)?|無法|沒有(?:人能)?|沒人能|並非|並無|非|無|未|勿|禁止|避免)(?:任何|用於|用來|作為|宣稱|具有|醫療|診斷|取代|代替|替代|藥物|治療|療程|手術|說是|[以有供說人、或的能])*$")
+NOT_EN = {"not", "never", "cannot", "can't", "won't", "doesn't", "don't", "isn't", "aren't", "no", "nor", "nobody", "without"}
+LINKS_EN = set("intended meant to a an any be used for claim claims offer offers make makes give promise provide that we it one can diagnose treat cure prevent mitigate or and medical".split())
+
+
+def denied(text, m):
+    """這個字前面有否定，或是在問「能保證嗎？」。"""
+    before = re.split(r"[。！？!?.；;\n]", text[max(0, m.start() - 120):m.start()])[-1]
+    if NOT_ZH.search(before):
+        return True
+    if re.search(r"\bno \w+ (?:can|could|will|would)\b[a-z ]*$", before, re.I):
+        return True
+    words = re.findall(r"[a-z']+", before.lower().replace("’", "'"))
+    while words and words[-1] in LINKS_EN:
+        words.pop()
+    if words and words[-1] in NOT_EN and not CJK.search(before[-8:]):
+        return True
+    return bool(re.match(r"保證|guarantee", m.group(0), re.I)) and re.match(r"[^。！？!?.\n]*(.?)", text[m.end():])[1] in ("？", "?")
+
+
+def risky(text, red, frame=""):
+    """踩到紅線的地方：（比對結果、規則）。frame 是每頁都有的頁首頁尾，警語和字號常放在那裡。"""
+    for r in red:
+        if r.get("when") and not re.search(r["when"], text, re.I) or r.get("unless") and re.search(r["unless"], text + "\n" + frame, re.I):
+            continue
+        for m in re.finditer(r["match"], text, re.I):
+            if not denied(text, m):
+                yield m, r
+
+
 def language(declared, text):
     """用內文判斷語言；模板常把中文網站標成 en。"""
     sample = text[:4000]

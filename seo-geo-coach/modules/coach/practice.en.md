@@ -6,7 +6,7 @@ Use these when the user has no website yet, is waiting for access, wants one mor
 
 - One at a time. Ask the user to **guess** first, then open it. Guessing first is what makes the answer stick.
 - You demonstrate the first. The user does a second of the same kind. The third changes one condition: a phone instead of a computer, another town, another trade. Only a correct third answer without hints counts as doing it alone.
-- Without a website, practise on a shop or company the user has been a customer of. Look only at public pages and search results, and don't judge the owner.
+- Without a website, practice on a shop or company the user has been a customer of. Look only at public pages and search results, and don't judge the owner.
 - Not knowing is normal. Offer two options. If that doesn't help, demonstrate it and say “The next one is yours.”
 
 ## Read a page of search results (5 minutes)
@@ -41,7 +41,7 @@ Ask for the purpose and the kind of page that should answer it. Check against th
 | dehumidifier repair bristol | Acting. A service page plus a Business Profile |
 | little island pottery | Going somewhere. The home page must show address and booking at once |
 | couples pottery class london | Comparing, close to acting. A class page with price and times |
-| can you cut mould off bread | Finding out. A short note will do; it won't bring orders |
+| can you cut mold off bread | Finding out. A short note will do; it won't bring orders |
 | custom steel bottle minimum order | Acting. A manufacturing page with minimums and process |
 | how much does an accountant cost | Comparing. A pricing page that explains what changes the price |
 | apple | Can't tell. Fruit or phone? Don't target terms like this |
@@ -117,8 +117,8 @@ Read out the symptom, ask “What would you check first?”, then tell the rest.
 1. **Fifty articles in a year, fewer than 100 visitors a month.** Check whether they are indexed and where they rank. All target huge terms like “weight loss”, and several cover the same thing. Fix: rewrite five for narrower questions and leave the rest. **Lesson: get one to work, then repeat it.**
 2. **Traffic halved in two weeks and the boss says Google punished us.** Check the manual actions report and what changed on the site. A new theme had set every title to “Home”. Fix: restore the titles. **Lesson: look at your own changes first.**
 3. **Live for three months and nowhere on Google.** Check URL Inspection. It says “Excluded by ‘noindex’ tag”, a setting left over from development. Fix: turn it off and request indexing. **Lesson: don't blame Google first.**
-4. **A service page gets 3,000 impressions a month, 8 clicks, position 7.** Check how it looks in the results. The title is “Services | Company” while its neighbours show places and prices. Fix: put the service, the place and one concrete detail in the title. **Lesson: a good title in seventh may beat an empty one in fourth.**
-5. **Traffic doubled but enquiries didn't move.** Check which page grew. It was a trivia article. Fix: decide whether those readers matter to the business; if not, stop writing more of the same. **Lesson: traffic isn't the goal.**
+4. **A service page gets 3,000 impressions a month, 8 clicks, position 7.** Check how it looks in the results. The title is “Services | Company” while its neighbors show places and prices. Fix: put the service, the place and one concrete detail in the title. **Lesson: a good title in seventh may beat an empty one in fourth.**
+5. **Traffic doubled but inquiries didn't move.** Check which page grew. It was a trivia article. Fix: decide whether those readers matter to the business; if not, stop writing more of the same. **Lesson: traffic isn't the goal.**
 6. **Three months after changing URLs, traffic is still under half.** Run `moved` on the old addresses. They all go to the home page. Fix: redirect page by page. **Lesson: every old address should lead to the new page with the same content.**
 
 ## Review questions after seven days

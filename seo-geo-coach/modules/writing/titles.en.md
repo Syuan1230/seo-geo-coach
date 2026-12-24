@@ -1,6 +1,6 @@
 # Titles, descriptions and headings
 
-Read this for lesson 4, when changing a title, or when the user asks “How do I write a title?” or “Why did Google change my title?”. Checked against Google's documentation on 24 December 2026. The companies in the examples are made up.
+Read this for lesson 4, when changing a title, or when the user asks “How do I write a title?” or “Why did Google change my title?”. Checked against Google's documentation on December 24, 2026. The companies in the examples are made up.
 
 ## A good title answers three questions
 
@@ -18,13 +18,13 @@ When teaching, let the user write it and give one suggestion at a time. Only whe
 |---|---|---|---|
 | Home | Home | Little Island Pottery: Wheel Classes in Bristol | Nobody searches “home”. Give the name, place and what you do |
 | Local service | Services - CoolAir | Air Conditioner Cleaning in Leeds from £60, This Week | Place, service and price are what people search |
-| Category | HOT!! BEST DEALS bottles!! | Stainless Steel Bottles: 350 ml to 1 Litre, How to Choose | Shouting puts people off and says nothing |
+| Category | HOT!! BEST DEALS bottles!! | Stainless Steel Bottles: 350 ml to 1 Liter, How to Choose | Shouting puts people off and says nothing |
 | Product | A-203 | Glass Lunch Box 800 ml, Microwave Safe, Divided \| A-203 | Say what it is first. The model number at the end helps returning customers |
 | Manufacturing | OEM/ODM Service | Custom Steel Bottles: 500 Piece Minimum, Food Contact Test Reports | Buyers look for the minimum and the proof first |
 | Service | Professional bookkeeping you can trust | Bookkeeping for Small Companies in Manchester: Monthly Fees Explained | Anyone can write “professional” and “trust” |
 | Article | The Ultimate Guide to Storing Bread | How to Store Sourdough: 2 Days Out, 3 Months Frozen | Part of the answer is in the title |
 | Comparison | A vs B | Clear Aligners vs Braces: Time, Cost and Visits | Says what is being compared |
-| About | About us | About Good Day Bread, a Neighbourhood Bakery in York | People searching the name want to know they've found the right one |
+| About | About us | About Good Day Bread, a Neighborhood Bakery in Portland | People searching the name want to know they've found the right one |
 
 Replace the figures with the user's own, and make sure the page shows them. A title that says £60 above a page that says £80 is worse than no price.
 
@@ -122,7 +122,7 @@ The answers are for the coach. Let the user go first.
 
 1. **“Professional, dedicated, honest builders | Oak Tree Homes”. What needs changing?** No place, no type of work, no idea of price. For example, “Victorian House Renovation in Hackney: Costs and Timescales”.
 2. **“The Latest 2024 Tax Guide”. What now?** Change the year only after updating the content. If there's no time, remove “Latest 2024” and state at the top which tax year it covers.
-3. **One mug, six colours, six pages with the same title. What do you do?** If people search for the colours, put each colour in its title. If not, combine them into one page with a colour choice.
+3. **One mug, six colors, six pages with the same title. What do you do?** If people search for the colors, put each color in its title. If not, combine them into one page with a color choice.
 4. **Two weeks after the change, CTR went from 2.1% to 2.4%. Success?** Can't say yet. Check the number of impressions and whether the position moved, and wait for the full 28 days.
 
 ## Official pages

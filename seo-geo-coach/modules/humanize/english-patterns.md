@@ -133,7 +133,7 @@ significant, innovative, effective, dynamic, scalable, compelling, unprecedented
 
 ### Claims with something missing
 
-**Template praise.** "A major step towards better workflows." If any noun fits the blank, it's too general. Say what changed. *Keep* "a first step towards the full catalog".
+**Template praise.** "A major step toward better workflows." If any noun fits the blank, it's too general. Say what changed. *Keep* "a first step toward the full catalog".
 
 **Benefits with no cost.** "Ship faster without sacrificing quality." Say what the cost would have been and how you avoid it, or cut the clause. *Keep* a concrete object: "Restart it without losing data. The orders are saved first."
 

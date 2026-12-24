@@ -1,6 +1,6 @@
 # Checking facts, and earning trust
 
-Read this for lesson 2, when checking facts before publishing, when writing an author bio, or when the user asks “What do we do about E-E-A-T?”. The tool can only point out **which sentences need checking**. To know whether they are true, open the source. Claims each industry can't make are in `core/claims.en.md`. Checked on 24 December 2026.
+Read this for lesson 2, when checking facts before publishing, when writing an author bio, or when the user asks “What do we do about E-E-A-T?”. The tool can only point out **which sentences need checking**. To know whether they are true, open the source. What each industry can and can't say is in `core/industries.en.md`. Checked on December 24, 2026.
 
 ## Sentences you must check
 
@@ -38,7 +38,7 @@ What a supplier says is only what a supplier says. To claim something passed a t
 2. **Confirm the number is really there.** A search snippet or an AI answer doesn't count.
 3. **Check five things:** the unit, the year of the data, the country, who was asked, and how it was worked out.
 4. **See whether it is all one source.** Five articles quoting the same report are one source.
-5. **Write down** the URL, organisation, publication date, date checked and the sentence it supports.
+5. **Write down** the URL, organization, publication date, date checked and the sentence it supports.
 
 | Source | Use it? |
 |---|---|
@@ -60,7 +60,7 @@ What a supplier says is only what a supplier says. To claim something passed a t
 ## Putting it in the text
 
 > Before: Studies show that most consumers care about food safety.
-> After: In a [year] survey by [organisation] of [number] adults in [country], [share] said they read the ingredients before buying bread. (with a link to that page)
+> After: In a [year] survey by [organization] of [number] adults in [country], [share] said they read the ingredients before buying bread. (with a link to that page)
 
 - Put the source next to the sentence, not in a pile at the end.
 - Two or three numbers an article really needs are enough. A figure in every paragraph stops people reading.
@@ -97,7 +97,7 @@ The first one you can't answer is the thing to do first. It beats adding any tag
 
 Two or three sentences: `[Name] is [what they do now], [how long, or something checkable they have done]. [What they look after on this site].`
 
-> Amy Mills is the head baker at Good Day Bread. She has baked in York since 2016 and looks after the shop's starter and sourdough recipes. She tests the storage and reheating advice on this site.
+> Amy Mills is the head baker at Good Day Bread. She has baked in Portland since 2016 and looks after the shop's starter and sourdough recipes. She tests the storage and reheating advice on this site.
 
 - No title needed. Having done it matters more.
 - If there is no individual author, credit the company or editorial team and say who checked it.

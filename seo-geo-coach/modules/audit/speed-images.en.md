@@ -6,12 +6,12 @@ Read this when the site opens slowly, when images have no alt text, when you're 
 
 - It decides whether people wait, and Google takes it into account. Speed won't save a page with the wrong content, but between two similar pages the faster one has an edge.
 - The goal is that nobody leaves while waiting, not a score of 100. Once it's green, stop and spend the time on content.
-- If someone tries to sell you something with "your site only scores 38", look at **real-user** data first, as shown below, before paying.
+- If someone tries to sell you something with “your site only scores 38”, look at **real-user** data first, as shown below, before paying.
 
 ## Measure it in three minutes
 
 1. Open https://pagespeed.web.dev/ and paste your home page. Then test one important product page and one article.
-2. Look at "Mobile" first, then desktop.
+2. Look at “Mobile” first, then desktop.
 3. **The top half is data from real users** over the past 28 days. Go by this. The bottom half is a simulated test for finding causes, and its score changes every time.
 4. Sites with few visitors don't get the top half. That's normal. Turn off Wi-Fi and open the page on your own phone. If you can see the main content within three seconds, it's fine.
 
@@ -88,7 +88,7 @@ Stand near a window, wipe the lens and clear the background. If customers, child
 
 - Yes, for illustrations, diagrams and backgrounds.
 - **Not** to stand in for the real product, dish, finished work, venue or staff. When customers get something different, you get returns and bad reviews, and it may count as misleading advertising.
-- For products listed with Google Merchant Center, AI-generated images must keep the "made with AI" tag stored in the file.
+- For products listed with Google Merchant Center, AI-generated images must keep the “made with AI” tag stored in the file.
 - People soon notice when a whole site uses the same style of AI image. Use real photos on the main pages at least.
 
 ## Video
@@ -105,7 +105,7 @@ The answers are for the coach. Let the user try first.
 
 1. **The simulated test scores 42, but all three real-user measures are green. Do you need to act?** No hurry. Go by real users.
 2. **The home page image is 6 MB. What's the first step?** Resize it to 1600–2000 pixels and convert it to WebP. That usually removes more than 90% of the size.
-3. **A photo shows the owner at the shop door holding a fresh loaf. What is the alt text?** For example, "The owner at the shop door holding a freshly baked loaf". Don't squeeze in "best bakery in Austin".
+3. **A photo shows the owner at the shop door holding a fresh loaf. What is the alt text?** For example, “The owner at the shop door holding a freshly baked loaf”. Don't squeeze in “best bakery in Austin”.
 4. **The menu is only a photo.** Keep the photo and list the items and prices as text on the same page.
 
 ## Official documentation

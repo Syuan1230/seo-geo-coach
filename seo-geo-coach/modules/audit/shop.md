@@ -89,12 +89,25 @@ ChatGPT、Gemini 和 Google 的 AI 模式都會推薦商品，而且變化很快
 
 每個月看三個數字就好：非品牌搜尋帶來的訂單、有曝光沒點擊的分類頁、有人看卻沒有人買的商品。平均每張訂單的毛利比流量重要。加入購物車後離開的人很多，先查運費是不是到最後一步才出現。
 
-## 台灣賣家不能漏的事
+## 賣家不能漏的事
+
+賣到哪裡，就照哪裡的規定。
+
+**台灣**
 
 - 網購收到商品 7 天內可以退貨，不用說理由。例外只有少數幾類，例如很快會壞的食品、照客人要求訂做的商品、拆封的個人衛生用品，而且**要在買之前就告訴客人**。
 - 網站上要找得到公司名稱、負責人、地址，以及電話或電子郵件。
 - 「原價」要真的賣過，不能為了打折先調高。
-- 食品、化粧品、醫療器材有自己的廣告規定，看 `core/claims.md`。
+- 食品、化粧品、醫療器材、酒、寵物用品有自己的規定，看 `core/industries.md`。酒完全不能在網路上成交。
+
+**日本**
+- 價格要寫含稅的總價，例如「1,200円（税込）」。食品從 2027 年 4 月起降稅兩年，要記得改。
+- 做一頁「特定商取引法に基づく表記」，寫公司名稱、代表人、實際營業的地址、電話、總價和運費、付款和出貨時間、退貨條件。賣家在國外也一樣要寫。
+- 沒有寫退貨條件，客人收到後 8 天內都可以退，運費由客人付。結帳前的最後一頁要再列一次數量、總價、付款、出貨和取消方式。
+
+**美國、歐盟、英國**
+- 美國：沒寫出貨時間就要在 30 天內寄出，做不到要主動退款。買假評論會被罰。
+- 歐盟和英國：收到後 14 天內可以不說理由退貨，例外要在買之前說清楚。歐盟從 2026 年 6 月起，網站上還要有明顯的取消按鈕。
 
 ## 只有賣場，沒有自己的網站
 
@@ -115,6 +128,6 @@ ChatGPT、Gemini 和 Google 的 AI 模式都會推薦商品，而且變化很快
 ## 官方說明
 
 - 電商網站 https://developers.google.com/search/docs/specialty/ecommerce ｜免費刊登 https://support.google.com/merchants/answer/13692890 ｜評論規定 https://developers.google.com/search/docs/appearance/structured-data/review-snippet
-- ChatGPT 商家 https://chatgpt.com/merchants/ ｜消費者保護法 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170001 ｜7 天退貨的例外 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170012
+- ChatGPT 商家 https://chatgpt.com/merchants/ ｜消費者保護法 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170001 ｜7 天退貨的例外 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170012 ｜日本郵購規定 https://www.no-trouble.caa.go.jp/what/mailorder/ ｜國外賣家也適用 https://www.no-trouble.caa.go.jp/qa/foreign.html
 
 教材改編自 seo-coach、claude-seo（MIT），見 `CREDITS.md`。

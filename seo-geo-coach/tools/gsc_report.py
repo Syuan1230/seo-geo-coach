@@ -221,7 +221,7 @@ def ai_markdown(r):
     L = [t(f"# Google 的 AI 回答帶來多少人｜{r['date']}", f"# Visitors from Google's AI answers, {r['date']}"), "",
          when + t(f"{r['impressions']:.0f} 次曝光、{r['clicks']:.0f} 次點擊。", f"{r['impressions']:.0f} impressions and {r['clicks']:.0f} clicks."), "",
          t("這是「生成式 AI 成效報表」：只算 Google 的 AI 摘要和 AI 模式，不含 Gemini App 和 ChatGPT。點擊從 2026-12-01 才開始記錄，更早的 0 不代表沒有人點。",
-           "This is the Generative AI performance report. It covers AI Overviews and AI Mode in Google Search, not the Gemini app or ChatGPT. Clicks are only recorded from 1 December 2026, so earlier zeros don't mean nobody clicked."), ""]
+           "This is the Generative AI performance report. It covers AI Overviews and AI Mode in Google Search, not the Gemini app or ChatGPT. Clicks are only recorded from December 1, 2026, so earlier zeros don't mean nobody clicked."), ""]
     L += part_line(r)
     # 點擊從 2026-12-01 才有，兩段都有紀錄才比
     L += trend_lines(r["trend"], bool(r["to"]) and date.fromisoformat(r["to"]) - timedelta(55) >= date(2026, 12, 1))

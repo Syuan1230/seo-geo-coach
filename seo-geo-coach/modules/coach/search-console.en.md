@@ -1,6 +1,6 @@
 # Reading Search Console
 
-Read this for lesson 6, the monthly check, or when the user asks what a number means. Use `gsc` to analyse an export. If traffic has suddenly dropped, start with `core/situations.en.md`. Checked against Google's help pages on 24 December 2026.
+Read this for lesson 6, the monthly check, or when the user asks what a number means. Use `gsc` to analyze an export. If traffic has suddenly dropped, start with `core/situations.en.md`. Checked against Google's help pages on December 24, 2026.
 
 ## First setup
 
@@ -15,7 +15,7 @@ Read this for lesson 6, the monthly check, or when the user asks what a number m
 | Name | Meaning | Easy to misread |
 |---|---|---|
 | Impressions | Your link was on the results page the person loaded | A normal result counts even if they never scrolled to it. In a carousel, they must swipe to it |
-| Clicks | They clicked the link and left Google for your site | Not the same as visitors, and not enquiries |
+| Clicks | They clicked the link and left Google for your site | Not the same as visitors, and not inquiries |
 | CTR | Clicks ÷ impressions | There is no universal pass mark. Ads, maps and AI answers push it down |
 | Average position | Your highest place for each query, averaged over all queries | Nobody actually sees this rank. A few new queries at position 60 make the average worse |
 
@@ -28,7 +28,7 @@ An AI overview takes up one position and every link inside it shares that positi
 - **The table adds up to less than the total. That is normal.** Rare queries are hidden for privacy, and the table exports at most 1,000 rows.
 - It goes back 16 months. Save an export every six months if you want to compare further.
 - Dates follow US Pacific Time. Only the 24-hour view uses your computer's time. A dotted line means the data isn't complete, so don't compare it with full days.
-- The Pages table counts clicks on duplicates towards the canonical page.
+- The Pages table counts clicks on duplicates toward the canonical page.
 - You can filter branded and non-branded queries, but AI does the sorting and makes mistakes, and sites with few impressions don't get the filter. `gsc` uses the brand spellings you saved, so the two will differ.
 - It can't show who someone was or whether they bought. For that you need GA4 and your own orders. See `analytics.en.md`.
 
@@ -57,7 +57,7 @@ Find the matching row, do the check, then decide. Don't skip the check and start
 | One query shows two of your pages | Two pages cover the same thing | Do readers of both want the same thing? | Merge or split the work only if they do. See lesson 7 |
 | Almost everything is brand queries | Only people who know you can find you | Do your main products or services have their own pages? | Create those pages, not more news posts |
 | Mobile is far worse than desktop | Hard to read, small buttons or slow | Click through from the results on your own phone | Ask the web team to fix the template |
-| Traffic from countries you don't sell to | The content happens to fit searches there | Has it brought any enquiries? | If not, ignore it. Don't block it |
+| Traffic from countries you don't sell to | The content happens to fit searches there | Has it brought any inquiries? | If not, ignore it. Don't block it |
 
 ## Before you compare
 
@@ -92,7 +92,7 @@ The more of these you have, the harder it is to see which pages matter. Handle a
 
 - **Customers still ask about it:** Add a case, a price range, a limit, or a question a customer really asked.
 - **Another page covers the same thing:** Merge into the better one and redirect the old address with a 301.
-- **No use to the business, and nobody links to it:** Remove it. Check for outside links and past enquiries first.
+- **No use to the business, and nobody links to it:** Remove it. Check for outside links and past inquiries first.
 - **It was never meant for search,** such as warranty registration or a thank-you page: Keep it.
 
 Don't delete hundreds of pages at once. Google calls removing content a last resort.
@@ -113,7 +113,7 @@ https://search.google.com/search-console/performance/search-analytics/ai
 
 - It covers AI Overviews and AI Mode, not the Gemini app. You get impressions, clicks and CTR by page, country, date and device, but no queries or positions.
 - These numbers are already included under “Web” in the main report. Don't add them again.
-- Export it and run `gsc`. The tool recognises it.
+- Export it and run `gsc`. The tool recognizes it.
 - Look first at the pages that appear most and check that their figures and conditions are right. AI repeats them.
 - If you can't see the report, there are usually too few impressions. The site may also be set to exclude generative AI features in Settings. That removes it from AI Overviews and AI Mode, so leave it alone unless the company has really decided to do that.
 
@@ -145,7 +145,7 @@ The user's own data is best. Without any, use `gsc --demo` or these. The answers
 2. **CTR fell from 4% to 2%, impressions tripled, and clicks went from 40 to 60. Is that worse?** No. You gained impressions and clicks.
 3. **80 brand clicks, 21 non-brand. The agency says “traffic grew 30%”. What do you ask?** Which kind grew? Are those 21 more or fewer than before?
 4. **Clicks halved last Wednesday and impressions didn't change. Name three checks.** What changed on the site that day, whether the title in the results changed, and whether something new sits above you.
-5. **40 pages are “Discovered - currently not indexed”. All are colour filters. Do they need fixing?** No. They never needed to be indexed on their own.
+5. **40 pages are “Discovered - currently not indexed”. All are color filters. Do they need fixing?** No. They never needed to be indexed on their own.
 
 ## Official pages
 

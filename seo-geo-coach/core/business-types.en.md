@@ -4,7 +4,7 @@ Choose the closest type during setup. If two fit, take the one that matches what
 
 | Code | Type | Who comes | What the website wants them to do | How to measure |
 |---|---|---|---|---|
-| `b2b` | Manufacturer, wholesaler, contract maker | Buyers, importers, brands | Ask for a quote | Qualified enquiries |
+| `b2b` | Manufacturer, wholesaler, contract maker | Buyers, importers, brands | Ask for a quote | Qualified inquiries |
 | `shop` | Online shop | People buying for themselves or as a gift | Place an order | Orders from non-brand searches |
 | `local` | Restaurant, clinic, salon, repair, store | People nearby who need it now | Call, book or get directions | Calls, bookings, direction requests |
 | `service` | Consultant, designer, accountant, lawyer, software, course | People with a problem who are comparing | Book a call, fill in a form, start a trial | Consultations and how many become clients |
@@ -32,7 +32,7 @@ Start with an important page that lesson 1 found empty or thin. If there is none
 
 ## The most useful first step for each type
 
-- **b2b:** Add specifications, options, what can be customised and what to send for a quote. Trade shows, certificates and process photos are the best evidence.
+- **b2b:** Add specifications, options, what can be customized and what to send for a quote. Trade shows, certificates and process photos are the best evidence.
 - **shop:** Don't just paste the supplier's text. Price and stock in the Product structured data must match the page, and reviews must come from real buyers.
 - **local:** **Sort out the Google Business Profile before the website.** It is free. Add or claim it at https://business.google.com/add. Name, address, phone and opening hours must match the website and social media. You may ask customers for reviews, but don't offer anything in return. Give each branch its own page with information that really differs.
 - **service:** Say who does the work, how, and what you don't take on. A real example you are allowed to publish is worth more than adjectives.

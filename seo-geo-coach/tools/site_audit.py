@@ -20,7 +20,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 import platforms
 import store
 from i18n import both, t, tr
-from textkit import count_words, language, parse, parse_robots, robots_allows
+from textkit import count_words, language, parse, parse_robots, risky, robots_allows
 
 UA = "seo-geo-coach/1.0 (site owner audit)"
 MAX_PAGES = 300
@@ -76,10 +76,14 @@ RULES = {
            ("先用瀏覽器確認頁面有內容，再請網站公司改成直接輸出文字。", "Check in a browser that the page has content, then ask the web team to put the text in the HTML."), "dev", 8),
     "RISK": (1, ("說法有風險", "Risky wording"), ("可能違反規定、造成客訴，或拿不出證明。", "It may break a rule, cause complaints, or be impossible to prove."),
              ("先找證據，再照公司資料裡的安全寫法修改。", "Find the evidence first, then use the safe wording in your company facts."), "self", 2),
+    "MUST": (1, ("看不到法規要求寫的資料", "Information the law requires is missing"), ("主管機關會抽查網站，缺了可能被罰；客人也用它確認你合法。", "Regulators check websites and can fine you. Customers also use it to see that you are licensed."),
+             ("照執照上的字抄，寫在頁尾，讓每一頁都看得到。沒有執照就先問主管機關。", "Copy it exactly from your license into the footer so that every page shows it. If you have no license, ask the authority first."), "both", 2),
     "CONFLICT": (1, ("公司數字互相矛盾", "Company figures disagree"), ("客人會起疑，AI 也可能引用錯的版本。", "Customers lose trust, and AI may cite the wrong one."),
                  ("向公司確認後，全站統一。", "Confirm the right figure, then use it on every page."), "self", 2),
     "CONTACT": (1, ("看不到電話、地址或營業時間", "Phone, address or hours are missing"), ("附近的客人最想知道這些；只放在圖片裡，手機不能點、Google 和 AI 也讀不到。", "Nearby customers look for these first. Inside an image, phones can't tap them and Google and AI can't read them."),
                 ("用文字寫在頁尾或聯絡頁，和 Google 商家檔案一模一樣。", "Write them as text in the footer or contact page, exactly as in your Google Business Profile."), "both", 5),
+    "VERIFY": (2, ("要有證明才能寫的說法", "Wording that needs proof"), ("沒有證據或條件不清楚時，可能被檢舉，客人也會追問。", "Without evidence or clear conditions, it can lead to a complaint or awkward questions."),
+               ("找得到證據就補上期間、範圍和來源，找不到就改寫或刪掉。", "If you have evidence, add the period, scope and source. If not, rewrite or delete it."), "self", 2),
     "LINK": (2, ("站內連結點了打不開", "Links on your site that don't open"), ("訪客會卡住，搜尋引擎也找不到那一頁。", "Visitors get stuck and search engines reach a dead end."),
              ("改成正確的網址，或拿掉連結。", "Point the link to the right address, or remove it."), "both", 7),
     "HEAD": (2, ("重要設定放錯位置", "Important settings are in the wrong place"), ("<head> 裡混進了不該有的標籤，Google 可能不讀後面的描述、標準網址或不收錄設定。", "The <head> contains a tag that doesn't belong there, so Google may ignore the description, canonical or robots settings after it."),
@@ -475,17 +479,21 @@ def is_bare(title, brands):
     return "model" if all(re.fullmatch(code, x) for x in rest) else ""
 
 
-def risky(text, red):
-    """踩到紅線的字：（字、規則）。"""
-    for r in red:
-        m = re.search(r["match"], text, re.I)
-        if m and not (r.get("unless") and re.search(r["unless"], text, re.I)):
-            yield m.group(0)[:60], r
+# 台灣網站才檢查台灣法規要求的資料
+TAIWAN = re.compile(r"\+?886|NT\$|新[台臺]幣|統一編號|統編|[台臺](?:灣|北|中|南|東)|新北|桃園|高雄|新竹|苗栗|彰化|南投|雲林|嘉義|屏東|宜蘭|花蓮|澎湖|金門|基隆")
+
+
+def missing(ok, cfg):
+    """台灣的法規要求這個行業寫在網站上，但全站都找不到的資料。"""
+    text = "\n".join("\n".join((p["title"], p["text"], p.get("frame", ""))) for p in ok)
+    if not any(p["lang"] == "zh" for p in ok) or not TAIWAN.search(text):
+        return []
+    return [n for n in store.needs(cfg) if re.search(n.get("when", ""), text, re.I) and not re.search(n["match"], text, re.I)]
 
 
 def check(pages, robots, cfg, facts=None):
     """facts 是整個網站的資料：{"https": …, "sitemap": …, "dead": …}。只看一頁時沒有。"""
-    found, facts = [], facts or {}
+    found, whole, facts = [], facts is not None, facts or {}
 
     def add(code, page, zh, en=None):
         found.append({"rule": code, "site": page["site"], "url": page["url"], "detail": both(zh, zh if en is None else en)})
@@ -493,6 +501,8 @@ def check(pages, robots, cfg, facts=None):
     ok = [p for p in pages if p["status"] == 200]
     known = {mark(p["url"]) for p in ok}
     titles, descs, red = {}, {}, store.rules(cfg)
+    names, red = [r for r in red if r.get("only") == "name"], [r for r in red if r.get("only") != "name"]
+    frames = {p["site"]: p.get("frame", "") for p in ok if p["kind"] == "home"}
     parsed = {s: parse_robots(x) for s, x in robots.items() if x}
     for p in pages:
         if p["status"] != 200:
@@ -523,8 +533,11 @@ def check(pages, robots, cfg, facts=None):
         elif kind == "product" and p["words"] < short:
             add("THIN", p, f"內容約 {p['words']} 字", f"About {p['words']} words")
         hay = f"{title}\n{desc}\n{text}" + ("\n" + p.get("frame", "") if kind == "home" else "")
-        for said, r in risky(hay, red):
-            add("RISK", p, f"出現「{said}」。{r['why']}", f"Says “{said}”. {r.get('why_en') or r['why']}")
+        said = {}  # 同一條規則一頁只列一次
+        for m, r in [*risky(hay, red, frames.get(p["site"], "")), *(risky("\n".join((title, *p["h1"])), names) if kind == "product" else ())]:
+            said.setdefault(r["match"], (m.group(0)[:60], r))
+        for said, r in said.values():
+            add("VERIFY" if r["level"] == "fix" else "RISK", p, f"出現「{said}」。{r['why']}", f"Says “{said}”. {r.get('why_en') or r['why']}")
         m = LEFTOVER.search(hay)
         if m and kind != "article":
             add("LEFTOVER", p, f"出現「{m.group(0)}」", f"Contains “{m.group(0)}”")
@@ -570,6 +583,8 @@ def check(pages, robots, cfg, facts=None):
         lost = [n for n, k in ((("電話", "phone"), "phone"), (("地址", "address"), "address"), (("營業時間", "opening hours"), "hours")) if not got[k]]
         if lost:
             add("CONTACT", front, "全站的文字裡找不到" + "、".join(x[0] for x in lost), "No text on the site shows the " + ", ".join(x[1] for x in lost))
+    for n in missing(ok, cfg) if whole and ok else ():
+        add("MUST", next((p for p in ok if p["kind"] == "home"), ok[0]), f"全站找不到{n['what']}（{n['law']}）", f"No page shows the {n['what_en']} ({n['law_en']})")
     conflicts(ok, cfg, add)
     for site, text in robots.items():
         for bot, use in BOTS[:5] if text is not None else ():
@@ -810,7 +825,7 @@ def key(i):
     text = i["detail"]["zh-TW"] if isinstance(i["detail"], dict) else i["detail"]
     if i["rule"] == "LINK":
         return "|".join(("LINK", i["site"], text.split("（")[0]))
-    return "|".join((i["rule"], i["url"], text[:12] if i["rule"] in ("CONFLICT", "RISK", "BOT") else ""))
+    return "|".join((i["rule"], i["url"], text[:12] if i["rule"] in ("CONFLICT", "RISK", "VERIFY", "MUST", "BOT") else ""))
 
 
 # ---------- 報告 ----------

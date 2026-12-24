@@ -120,7 +120,7 @@ def apply_site(cfg, x):
     if getattr(x, "brand", None):
         cfg["brand"] = split(x.brand)
     if getattr(x, "industry", None) is not None:
-        known, want = store.core("claims.json"), split(x.industry)
+        known, want = {k: v for k, v in store.core("claims.json").items() if k != "common"}, split(x.industry)
         if bad := [i for i in want if i not in known]:
             sys.exit(t("沒有這個行業代號：", "Unknown industry code: ") + listed(bad) + t("。可用：", ". Choose from: ") + listed(f"{k} ({t(v['name'], v['name_en'])})" for k, v in known.items()))
         cfg["industries"] = want
@@ -537,6 +537,9 @@ def main():
             cfg["questions"][x.number - 1] = x.text
         store.write("site.json", cfg)
         print(t("已更新。", "Updated."))
+        if x.cmd == "site" and x.industry and cfg["industries"]:
+            packs = store.core("claims.json")
+            print(t("接著讀 `core/industries.md` 的這幾節：", "Now read these sections of `core/industries.en.md`: ") + listed(t(packs[i]["name"], packs[i]["name_en"]) for i in cfg["industries"]))
         if x.cmd in ("site", "rule"):  # 紅線和類型改了，用上次讀到的內容重新比對
             r, more = site_audit.recheck(cfg)
             if r:

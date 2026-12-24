@@ -26,7 +26,7 @@ After each lesson, update the handoff and use the rules in `SKILL.en.md` to deci
 **Idea:** Search intent means what the person searching really wants to get done. For the same product, one person wants one, another wants three hundred, and another is only looking things up. Decide first which of them you want.
 
 - **Look:** Open a page from `pick 1`, ideally one with an important title and little or no content. Ask a small question they can answer by opening it, such as “What is under the title?”
-- **Show:** Analyse the page by asking who is looking, what they want to get done and what still worries them.
+- **Show:** Analyze the page by asking who is looking, what they want to get done and what still worries them.
 - **Together:** Give four search terms and ask the user to sort them into “could become a customer” and “won't”. Two are clearly customers, one clearly isn't and one could be either. The last one is good to talk about.
 - **Search it yourself:** Ask the user to search two of the terms in a private window and see what kind of page ranks first: company sites, product pages, directories, maps, articles or videos. The kind at the top is what Google thinks searchers want to see. If an AI overview appears, check whether it mentions the company. Paste the text and address back and record it with `ai` for lesson 8.
 - **Alone:** Take another page. Write down who it is for and the three things they need to know first.
@@ -55,7 +55,7 @@ After each lesson, update the handoff and use the rules in `SKILL.en.md` to deci
 - **Wrap up:** Record confirmed facts with `fact`. Add figures that must match across the site with `rule --number`. List the rest for the user to ask about.
 - **Pass:** The user can pick out a risky sentence, make it safe and say which evidence it needs.
 
-**Where people get stuck:** “Everyone writes it like that.” Customers do ask, and having nothing to show costs trust. If the industry has advertising rules, see `core/claims.en.md`.
+**Where people get stuck:** “Everyone writes it like that.” Customers do ask, and having nothing to show costs trust. For what this industry can and can't say, see `core/industries.en.md`.
 
 **More practice:** “Sentences you must check” and “Exercises” in `modules/writing/trust.en.md`. For reviews and paid posts, see “Reviews, testimonials and paid posts” in the same file.
 
@@ -122,7 +122,7 @@ After each lesson, update the handoff and use the rules in `SKILL.en.md` to deci
 - **Compare the monthly report:** Use the five questions in `modules/vendor/guide.en.md` on the latest report, and find the one question most worth asking.
 - **Pass:** The user can separate what they saw from what they think caused it, and picks one thing to do.
 
-**No access yet, or very little data:** Say plainly that it is too early to conclude anything and go to lesson 7, or run `gsc --demo` and practise with data from an invented bakery.
+**No access yet, or very little data:** Say plainly that it is too early to conclude anything and go to lesson 7, or run `gsc --demo` and practice with data from an invented bakery.
 
 **More practice:** “Read Search Console with practice data (6 questions)” in `modules/coach/practice.en.md` and “What you see, and what to do” in `modules/coach/search-console.en.md`. To find out whether visits turn into business, see “Decide what to measure” in `modules/coach/analytics.en.md`.
 
@@ -179,7 +179,7 @@ After each lesson, update the handoff and use the rules in `SKILL.en.md` to deci
 **Idea:** Choose one thing each month, finish it, then look at the result. If you change many things at once, you won't know which one worked.
 
 - **Look:** Open “Pages you changed” on the dashboard and start with the page marked “Time to look again”. Compare the two periods it lists, then record what you saw with `change <address> --result "what you saw, and whether you keep it"`.
-- **Show:** Go through it once: check the website, export Search Console, ask AI the five questions, count enquiries, orders or bookings, see whether the agency did what it promised, then choose one thing.
+- **Show:** Go through it once: check the website, export Search Console, ask AI the five questions, count inquiries, orders or bookings, see whether the agency did what it promised, then choose one thing.
 - **Together:** Say what you saw, the possible cause and the one thing to do this month. When it is done, record it with `change <address> --what "what you changed" --why "what you saw"`. The date to look again is set for you.
 - **Alone:** Next month the user runs it alone. Answer only when asked.
 - **Pass:** One check is finished without help. After that, review lessons 2, 4 and 5 with new pages to see whether they still know it after seven days.

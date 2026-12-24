@@ -50,6 +50,6 @@ If you aren't sure, check whether the home folder is the user's real one, such a
 
 ## Don't
 
-- Don't just summarise the ZIP and ask what the user wants.
+- Don't just summarize the ZIP and ask what the user wants.
 - Don't paste all ten lessons or the file list.
 - Don't stop because the install failed. Say which step failed and switch to route B. The lessons can still begin.

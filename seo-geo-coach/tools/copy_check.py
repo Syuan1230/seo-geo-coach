@@ -3,7 +3,7 @@ import re
 
 import store
 from i18n import listed, t, tr
-from textkit import CJK, count_words, width
+from textkit import CJK, count_words, risky, width
 
 HEALTH = ("涉及醫療效果。不是醫療院所或藥品就不要寫，改說看得到的功能。", "This is a medical claim. Unless you are a clinic or sell medicine, describe a feature people can see.")
 RISKS = [
@@ -12,7 +12,7 @@ RISKS = [
     ("block", r"\b(?:cures?|heals?|eliminates?|relieves?|prevents?|treats?)\b[^.\n]{0,30}\b(?:pain(?! points?)|disease|cancer|diabetes|sciatica|scoliosis|insomnia|inflammation)", HEALTH),
     ("block", r"(?:治療|治癒|療效|根治|消炎|排毒|預防)[^。\n]{0,8}(?:疾病|癌|糖尿病|高血壓|失眠|疼痛|過敏|發炎)|(?:改善|緩解|消除)[^。\n]{0,6}(?:腰痛|背痛|痠痛|失眠|過敏|疾病)", HEALTH),
     ("block", r"(?:腰痛|肩こり|痛み|不眠|アレルギー)[^。\n]{0,15}(?:軽減|解消|改善|治)", HEALTH),
-    ("fix", r"(?:全台|全國|全球|業界|市場|銷售)(?:第一|唯一|首創|最[^\s，。]{1,3})|(?<!之)第一品牌|最(?:便宜|優質|專業|頂級|強大|完美)", ("要拿得出第三方數據或公開資料才能寫，否則刪掉。", "Keep this only with third-party data or public records. Otherwise delete it.")),
+    ("fix", r"最(?:便宜|優質|專業|頂級|強大|完美)", ("要拿得出第三方數據或公開資料才能寫，否則刪掉。", "Keep this only with third-party data or public records. Otherwise delete it.")),
     ("fix", r"\b(?:world[- ]class|best[- ]in[- ]class|cutting[- ]edge|state[- ]of[- ]the[- ]art|unparalleled|industry[- ]leading|leading|premier|ultimate|revolutionary|number one|#1)\b", ("沒有證據的形容詞，換成具體規格或事實。", "An adjective with no proof. Use a specification or a fact.")),
     ("fix", r"業界(?:No\.?1|トップ|最高|最安)|日本一|世界一|No\.?1", ("要有調查機構、期間和範圍才能寫，否則刪掉。", "This needs a named survey, period and scope. Otherwise delete it.")),
 ]
@@ -43,7 +43,7 @@ STYLE = {
         (r"単なる[^。\n]{0,40}(?:ではなく|にとどまらず)|だけでなく", ("先否定再轉折的句型，直接說重點。", "It denies something first. Say the point directly.")),
         (r"革新的|理想的|卓越|シームレス|最適な選択|ワンランク上|こだわり抜いた", ("空泛的形容，換成事實或刪掉。", "A vague adjective. Use a fact or delete it.")),
         (r"ソリューション|体験を(?:最適化|向上|改善)", ("說明實際的產品或功能。", "Name the actual product or feature.")),
-        (r"ましょう[！!]?|みてください[！!]?", ("太像廣告，改成直接說明。", "Sounds like an advert. Explain it plainly.")),
+        (r"ましょう[！!]?|みてください[！!]?", ("太像廣告，改成直接說明。", "Sounds like an ad. Explain it plainly.")),
         (r"あなた|私たち", ("公司文件多用「当社」或店名，不直接叫讀者 あなた。", "Company text normally uses 当社 or the shop name, and does not address readers as あなた.")),
         (r"することができ", ("改成「〜できます」。", "Use 〜できます.")),
     ],
@@ -118,25 +118,22 @@ def style_hits(text, lang=None):
             yield m.group(0).strip(" ,"), tr(why)
 
 
-def denied(text, m):
-    """「不保證排名」「能保證排名嗎？」是在說明限制，不是在保證。"""
-    if not re.match(r"保證|guarantee", m.group(0), re.I):
-        return False
-    before = re.split(r"[。！？!?.，,；;\n]", text[:m.start()])[-1]
-    after = re.match(r"[^。！？!?.\n]*(.?)", text[m.end():])[1]
-    return bool(re.search(r"(?:不|無法|不能|不會|沒有人能|沒人能|不敢)$|\b(?:not|never|cannot|can.t|won.t|doesn.t|don.t|nobody can|no one can)\b[\w ]{0,12}$", before, re.I)) or after in ("？", "?")
-
-
 def check(text):
     out = {"block": [], "fix": [], "style": [], "facts": [], "notes": []}
     cfg = store.site(False)
-    clinic = "medical" in cfg["industries"]  # 醫療院所可以談治療，另外照醫療廣告的規則檢查
-    risks = [(l, rx, why, "") for l, rx, why in RISKS if not (clinic and why is HEALTH)] + [(r.get("level", "block"), r["match"], (r["why"], r.get("why_en") or r["why"]), r.get("unless", "")) for r in store.rules(cfg)]
-    for level, rx, why, unless in risks:
-        if unless and re.search(unless, text, re.I):
+    title = field(text, "SEO title", "title", "SEO 標題（title）", "SEO 標題", "標題", "タイトル")
+    desc = field(text, "meta description", "description", "描述", "説明文")
+    clinic = {"medical", "device"} & set(cfg["industries"])  # 可以談治療，另外照醫療廣告的規則檢查
+    red = store.rules(cfg) + [{"level": l, "match": rx, "why": why[0], "why_en": why[1]} for l, rx, why in RISKS if not (clinic and why is HEALTH)]
+    hits = [*risky(text, [r for r in red if r.get("only") != "name"]), *risky(title, [r for r in red if r.get("only") == "name"])]
+    taken, said = [], set()
+    for m, r in sorted(hits, key=lambda x: x[1]["level"] == "fix"):  # 同一段文字只說一次，嚴重的優先
+        if any(m.string is s and a < m.end() and m.start() < b for s, a, b in taken):
             continue
-        for m in dict.fromkeys(m.group(0) for m in re.finditer(rx, text, re.I) if not denied(text, m)):
-            out["block" if level in ("block", "擋下") else "fix"].append((m, tr(why)))
+        taken.append((m.string, *m.span()))
+        if m.group(0) not in said:
+            said.add(m.group(0))
+            out[r["level"]].append((m.group(0), t(r["why"], r.get("why_en") or r["why"])))
     seen = {a.lower() for a, _ in out["fix"]}
     for m, why in style_hits(text):
         if m.lower() not in seen:
@@ -144,10 +141,12 @@ def check(text):
             seen.add(m.lower())
     dashes = len(re.findall(r"——|—|――|──", text))
     if dashes >= 2:
-        out["style"].append((t(f"破折號 {dashes} 個", f"{dashes} dashes"), t("改成句號、逗號，或把關係寫清楚。", "Use full stops or commas, or say how the ideas connect.")))
+        out["style"].append((t(f"破折號 {dashes} 個", f"{dashes} dashes"), t("改成句號、逗號，或把關係寫清楚。", "Use periods or commas, or say how the ideas connect.")))
     out["ask"] = open_terms(text)
-    title = field(text, "SEO title", "title", "SEO 標題（title）", "SEO 標題", "標題", "タイトル")
-    desc = field(text, "meta description", "description", "描述", "説明文")
+    for n in store.needs(cfg) if main_language(text) == "zh" else ():
+        if n.get("when") and re.search(n["when"], text, re.I) and not re.search(n["match"], text, re.I):
+            out["notes"].append(t(f"這一頁要看得到{n['what']}（{n['law']}）。每頁的頁尾已經有，就不用再寫。",
+                                  f"This page must show the {n['what_en']} ({n['law_en']}). Skip this if the footer already has it on every page."))
     if title and width(title) > 65:
         out["notes"].append(t(f"標題寬度約 {width(title)}（中文字算 2），可能被截斷；把重要的字放前面。這是經驗值，不是 Google 規定。",
                               f"The title is about {width(title)} characters wide and may be cut off. Put the important words first. This is a rule of thumb, not a Google rule."))

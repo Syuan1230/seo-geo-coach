@@ -1,6 +1,6 @@
 # Site technology: make sure Google can get in
 
-Read this when the audit shows a P1 item or "ask the web team", when pages won't get indexed, or before anyone touches robots.txt, noindex, canonicals or redirects. You don't need to code to follow it. For the parts someone else has to do, the acceptance checklist near the end can be handed over as it is. Checked against Google's documentation on 2026-12-24.
+Read this when the audit shows a P1 item or “ask the web team”, when pages won't get indexed, or before anyone touches robots.txt, noindex, canonicals or redirects. You don't need to code to follow it. For the parts someone else has to do, the acceptance checklist near the end can be handed over as it is. Checked against Google's documentation on 2026-12-24.
 
 ## A five-minute check by eye
 
@@ -10,8 +10,8 @@ Read this when the audit shows a P1 item or "ask the web team", when pages won't
 |---|---|---|
 | Does it open? | Open the home page and two main pages on a phone, using mobile data | Doesn't open or very slow: start with the host or platform |
 | Is Google blocked? | Open `yourdomain/robots.txt` and look for `Disallow: /` with nothing after it | That line blocks the whole site |
-| Is it set to stay out of search? | Paste the address into URL Inspection in Search Console | If it says "noindex", turn that off in the website settings |
-| Does Google see what you see? | URL Inspection > "Test live URL" > "View tested page" and look at the screenshot | A blank screenshot suggests the content only appears after code runs |
+| Is it set to stay out of search? | Paste the address into URL Inspection in Search Console | If it says “noindex”, turn that off in the website settings |
+| Does Google see what you see? | URL Inspection > “Test live URL” > “View tested page” and look at the screenshot | A blank screenshot suggests the content only appears after code runs |
 | Are there several versions of the address? | Open http, https, with www and without www | All four should end at the same address |
 | Do links lead to the new page? | Can you reach it within three clicks from the home page? | Add links from the menu, category pages or related pages |
 
@@ -39,7 +39,7 @@ Get one of these wrong and pages disappear from Google over days or weeks while 
 
 1. Copy the whole current setting and save it.
 2. Change one thing only.
-3. Straight away, run "Test live URL" on the home page and one main page.
+3. Straight away, run “Test live URL” on the home page and one main page.
 4. Look again a week later. If something went wrong, paste the original back and request indexing. Recovery usually takes days to weeks.
 
 A small website's robots.txt needs no more than this. If the platform creates it for you, leave it alone:
@@ -59,8 +59,8 @@ Sitemap: https://yourdomain/sitemap.xml
 
 If the site opens for you but not for Google, the cause is often a firewall or a service such as Cloudflare.
 
-- **If the site uses Cloudflare, check this once.** In July 2026 it split its AI crawler settings into search, agent and training, and from September 15 it applies stricter rules to crawlers that do both search and training. A site that once turned on "Block AI bots" may be blocking Google's or Bing's crawler as well. Go to Security > Settings, filter by Bot traffic and look at the AI crawler settings. Make sure search is allowed, then confirm with "Test live URL".
-- Check the host's own "bot protection" and country blocking too. Google crawls mostly from the United States.
+- **If the site uses Cloudflare, check this once.** In July 2026 it split its AI crawler settings into search, agent and training, and from September 15 it applies stricter rules to crawlers that do both search and training. A site that once turned on “Block AI bots” may be blocking Google's or Bing's crawler as well. Go to Security > Settings, filter by Bot traffic and look at the AI crawler settings. Make sure search is allowed, then confirm with “Test live URL”.
+- Check the host's own “bot protection” and country blocking too. Google crawls mostly from the United States.
 - If the test shows a 403, keeps loading or shows a verification screen, send the screenshot to the web team. Ask them to let Googlebot and Bingbot through and to verify them by reverse DNS, because anyone can copy the name.
 
 ## Addresses
@@ -76,7 +76,7 @@ If the site opens for you but not for Google, the cause is often a firewall or a
 - Go there in one step: A straight to C, not A to B to C. Change the links on your own site to C as well.
 - Redirect only when a page with the same content exists. Otherwise let it be a 404. Sending everything to the home page is the most common approach and the least useful one.
 - A good 404 page has a search box, the main categories and a way to contact you.
-- **A page that looks like a 404 but reports "OK"** is called a soft 404, for example "No products found". Add content, or ask the web team to return a real 404.
+- **A page that looks like a 404 but reports “OK”** is called a soft 404, for example “No products found”. Add content, or ask the web team to return a real 404.
 - After a redesign, `moved` checks every old address in one go.
 
 ## The mobile version
@@ -93,16 +93,16 @@ Some websites send an empty page first and fill it in with JavaScript. Google ca
 
 - If the tool says the page is empty but you can see text in the browser, this is usually why.
 - Ask the web team to have the server prepare the content (server-side rendering or static pages). At the very least the title, description, main text, price and canonical should be in the page source.
-- "Load more" buttons and infinite scrolling need real page addresses behind them, because crawlers don't press buttons.
+- “Load more” buttons and infinite scrolling need real page addresses behind them, because crawlers don't press buttons.
 
 ## Sites with a lot of products
 
 Under about a thousand pages you rarely need to worry about Google not getting through them. Read this only if you have many products and filters:
 
-- **Filters and sorting** can create tens of thousands of addresses, such as `?color=red&sort=price`. Block the combinations nobody searches for in robots.txt, or keep them out of the index. For the ones people do search for ("black travel mug"), make a proper category page.
+- **Filters and sorting** can create tens of thousands of addresses, such as `?color=red&sort=price`. Block the combinations nobody searches for in robots.txt, or keep them out of the index. For the ones people do search for (“black travel mug”), make a proper category page.
 - **Numbered pages** should each have their own canonical. Don't point them all at page one, or products further back may never be found. Connect the pages with ordinary links.
 - **A product listed in several categories** should have one address, and every canonical should point to it.
-- **Sold-out products:** if it will be restocked, keep the page and show "out of stock" and the expected date. If it is discontinued and there is a newer model, use a 301. If there is nothing to replace it, let it be a 404.
+- **Sold-out products:** if it will be restocked, keep the page and show “out of stock” and the expected date. If it is discontinued and there is a newer model, use a 301. If there is nothing to replace it, let it be a 404.
 
 ## Sitemap
 
@@ -113,7 +113,7 @@ Under about a thousand pages you rarely need to worry about Google not getting t
 
 ## Security and basic upkeep
 
-- Use HTTPS on every page, with a certificate that renews itself. "Not secure" means the certificate has expired, the site is still on http, or the page loads images or code over http.
+- Use HTTPS on every page, with a certificate that renews itself. “Not secure” means the certificate has expired, the site is still on http, or the page loads images or code over http.
 - Keep the system, theme and plugins up to date and delete the ones you don't use. Outdated plugins are the most common way in for hackers.
 - Does the Back button work? Some ad scripts trap visitors, and Google has acted against that since June 2026.
 - Back up automatically every week, and try restoring a backup at least once.
@@ -141,9 +141,9 @@ Before a redesign, a platform move or a repair job, paste the lines you need and
 The answers are for the coach. Let the user try first.
 
 1. **To remove an old campaign page from Google, is adding it to robots.txt right?** No. If Google can't get in, it can't see a noindex, and the address may stay. Set noindex, or delete the page so it returns a 404.
-2. **The web company says, "We redirected all 200 old addresses to the home page." What's the problem?** Google treats those pages as gone, and customers don't find what they came for. Match them one by one.
+2. **The web company says, “We redirected all 200 old addresses to the home page.” What's the problem?** Google treats those pages as gone, and customers don't find what they came for. Match them one by one.
 3. **A competitor has 30,000 pages indexed and we have 80. Should we add more?** The number of pages isn't the goal. First see how many of the 80 bring in customers.
-4. **The tool says the home page is empty, but it clearly has content.** The content may only appear after code runs. Check the "Test live URL" screenshot and the page source.
+4. **The tool says the home page is empty, but it clearly has content.** The content may only appear after code runs. Check the “Test live URL” screenshot and the page source.
 
 ## Official documentation
 

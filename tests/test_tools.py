@@ -8,8 +8,9 @@ import subprocess
 import sys
 import tempfile
 import threading
-import time
+import types
 import unittest
+import unittest.mock
 import zipfile
 from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -164,16 +165,18 @@ class Audit(unittest.TestCase):
         site = {"/robots.txt": "", "/sitemap.xml": "<urlset>" + "".join(f"<loc>http://x.test/p{i}</loc>" for i in range(12)) + "</urlset>", "/": page("小麥日常的手工麵包", LONG), **{f"/p{i}": page(f"第 {i} 款麵包的做法", LONG + str(i)) for i in range(12)}}
         ok, asked = getter(site), []
 
-        def slow(url, tries=2):
+        def get(url, tries=2):
             asked.append(url)
-            time.sleep(0.05)
             return ok(url)
 
-        a = s.run(cfg, slow, seconds=0.25, **QUIET)
-        self.assertGreater(a["left"], 0)
-        self.assertTrue(a["partial"])
-        asked.clear()
-        b = s.run(cfg, slow, seconds=60, **QUIET)
+        # 用讀過幾頁當時鐘，結果才不會隨電腦快慢改變
+        clock = types.SimpleNamespace(monotonic=lambda: len(asked) * 0.05, sleep=lambda _: None)
+        with unittest.mock.patch.object(s, "time", clock):
+            a = s.run(cfg, get, seconds=0.25, **QUIET)
+            self.assertGreater(a["left"], 0)
+            self.assertTrue(a["partial"])
+            asked.clear()
+            b = s.run(cfg, get, seconds=60, **QUIET)
         self.assertEqual((b["left"], len(b["pages"])), (0, 13))
         self.assertLess(sum("/p" in u for u in asked), 12)
         self.assertFalse((store.data_dir() / s.UNFINISHED).exists())
@@ -208,6 +211,32 @@ class Audit(unittest.TestCase):
         self.assertIn("CONFLICT", found("公司成立於 1998 年。", "民國 90 年成立。"))
         for texts in [("我們有 20 年的烘焙經驗。", "王醫師有 15 年的臨床經驗。"), ("公司成立於 1998 年。", "台中分公司成立於 2010 年。"), ("公司成立於 1998 年。", "民國 87 年成立。"), ("Founded in 1998.", "Our second factory was founded in 2010.")]:
             self.assertNotIn("CONFLICT", found(*texts), texts)
+
+    def test_information_the_law_requires(self):
+        """台灣法規要求寫的字號，整個網站都找不到才提醒；賣到國外的網站不用看台灣的規定。"""
+        def lost(text, **kw):
+            cfg = fresh(company="小島旅宿", **kw)
+            pages = [s.extract("http://x.test", "http://x.test/", 200, page("小島旅宿的房間", text), cfg)]
+            return [i["detail"]["zh-TW"] for i in s.check(pages, {}, cfg, {}) if i["rule"] == "MUST"]
+
+        inn = "四間客房，訂房請打 03-955-1234，地址是宜蘭縣員山鄉溫泉路 12 號。早上十一點退房，下午三點入住，附早餐。"
+        self.assertEqual(len(lost(inn, industries=["travel"])), 1)
+        self.assertIn("登記證編號", lost(inn, industries=["travel"])[0])
+        self.assertEqual(lost(inn + "合法民宿登記證編號：宜蘭縣民宿 1234 號。", industries=["travel"]), [])
+        self.assertEqual(lost(inn, industries=["travel"], market="日本"), [])
+        self.assertEqual(lost(inn), [])
+        shop = "手作陶杯，加入購物車後下單，台中市西區出貨，宅配兩天到。小島陶藝工作室，統一編號 12345678。每個杯子大小略有不同，介意的話請先問我們。"
+        self.assertEqual(len(lost(shop, type="shop")), 1)
+        self.assertEqual(lost(shop + "收到商品 7 天內可以退貨。", type="shop"), [])
+        self.assertEqual(len(lost(shop + "收到商品 7 天內可以退貨。", type="shop", industries=["food"])), 1)
+
+    def test_warnings_in_the_footer_count(self):
+        """警語和字號常放在頁尾，看每一頁時也要算進去。"""
+        cfg = fresh(industries=["alcohol", "food"])
+        foot = "<footer>禁止酒駕，飲酒過量有害健康。健康食品許可證 衛部健食字第A00123號</footer>"
+        pages = [s.extract("http://x.test", "http://x.test/" + path, 200, page("宜蘭梅酒的介紹", "用宜蘭青梅浸泡一年的梅酒，有助於降低血脂。" + LONG + foot), cfg) for path in ("", "wine")]
+        got = {(i["rule"], s.path_of(i["url"])) for i in s.check(pages, {}, cfg, {})}
+        self.assertFalse({x for x in got if x[0] in ("MUST", "RISK")}, got)
 
     def test_contacts(self):
         cfg = fresh(type="local")
@@ -314,6 +343,49 @@ class Copy(unittest.TestCase):
         for ok in ["吐司是手作的。", "This guide eliminates pain points for editors.", "冷藏可以放三天。"]:
             self.assertFalse(c.check(ok)["block"], ok)
         self.assertTrue(c.check("全台第一的麵包店")["fix"])
+
+    def test_industry_wording(self):
+        """每個行業常見的句子：b 要先處理、f 建議修改、o 沒問題。"""
+        cases = """
+food b 本產品可改善便祕、降血壓。|薑黃能護肝、養肝。|我們的健康食品沒有添加物。|Our tea helps treat insomnia.
+food f 全台第一的手工蛋捲。|幫助瘦身、促進代謝的代餐。|通過 SGS 認證，安心食用。|選用有機小麥，每天現做。|FDA approved ingredients|標題：健康綜合堅果
+food o 含有維生素 C，具抗氧化作用。|本產品非藥品，不具治療疾病之效能。|本食品不能取代藥物治療。|衛部健食字第A00123號，有助於降低血脂。|用有機肥種植的小番茄。|有機會試試新口味。|2026 年 5 月送 SGS 檢驗，未檢出農藥。|Not intended to diagnose, treat, cure, or prevent any disease.
+common b 五星評論送飲料一杯。|Get 10% off for a five-star review.
+common f 留下 Google 評論即贈飲料。|CE 認證產品|Eco-friendly packaging
+common o 客人的評價很好，送貨也快。|產品有 CE 標示。|市場第一線的觀察。
+cosmetic b 換膚級精華，淡化疤痕。|This cream heals eczema.
+cosmetic f 促進膠原蛋白增生。|Dermatologist tested.
+cosmetic o 溫和清潔、保濕，適合乾燥肌膚。
+medical b 全台唯一的療程。|完全根治。
+medical f 無痛植牙，限時優惠。
+medical o 最新消息：中秋節休診。|第一次看診請帶健保卡。|沒有任何治療能保證成功。|無痛分娩相關問題
+device b 遠紅外線護膝，改善關節疼痛。
+device o 醫療用口罩，衛部醫器製字第 001234 號。|衛部醫器廣字第 11012345 號，可舒緩痠痛。
+beauty b 專治五十肩。|由資深治療師服務。
+beauty o 放鬆筋骨，一次 60 分鐘。|本店為民俗調理，非醫療行為。
+alcohol b 自家釀的梅酒，加入購物車
+alcohol o 蛋捲禮盒，加入購物車
+finance b 保證獲利，穩賺不賠。|Guaranteed returns with no risk.
+finance o 我們不保證獲利。|No investment can offer guaranteed returns.
+property f 使用坪數 45 坪。|No kids, singles only.
+property o 權狀 32.5 坪，主建物 18.2 坪。
+legal b 包過，保證勝訴。
+legal o 律師不能保證勝訴。|必勝客加盟糾紛案例
+education b 保證錄取。
+education f 錄取率高達 98%。
+education o 2026 年 32 人報考，21 人錄取。
+pet b 改善皮膚病、預防腎病的主食罐。
+pet o 維持皮毛良好狀態，幫助消化。
+care f 全台最優質的長照機構。
+home f 終身保固不漏水。
+"""
+        for line in cases.strip().split("\n"):
+            code, want, texts = line.split(" ", 2)
+            fresh(industries=[] if code == "common" else [code])
+            for text in texts.split("|"):
+                got = c.check(text)
+                self.assertEqual("b" if got["block"] else "f" if got["fix"] else "o", want, (code, text, got["block"], got["fix"]))
+        self.assertEqual({x.split(" ")[0] for x in cases.strip().split("\n")} | {"travel", "furniture"}, set(store.core("claims.json")))
 
     def test_style(self):
         fresh()
@@ -475,6 +547,19 @@ class Languages(unittest.TestCase):
                 re.compile(rule["match"])
                 self.assertTrue(rule["why"] and rule["why_en"], k_)
                 self.assertIn(rule["level"], ("block", "fix"))
+            for need in v.get("needs", []):
+                re.compile(need["match"] + need.get("when", ""))
+                self.assertTrue(all(need[x] for x in ("what", "what_en", "law", "law_en")), k_)
+
+    def test_every_industry_is_explained(self):
+        table, table_en, text, text_en = ((PACK / "core" / f).read_text(encoding="utf-8") for f in ("claims.md", "claims.en.md", "industries.md", "industries.en.md"))
+        codes = {k_: v for k_, v in store.core("claims.json").items() if k_ != "common"}
+        for k_, v in codes.items():
+            self.assertIn(f"| `{k_}` | {v['name']} |", table)
+            self.assertIn(f"| `{k_}` | {v['name_en']} |", table_en)
+            self.assertIn(f"## {v['name']}（`{k_}`）", text)
+            self.assertIn(f"## {v['name_en']} (`{k_}`)", text_en)
+        self.assertEqual(len(re.findall(r"^\| `\w+` \|", table, re.M)), len(codes))
 
     def test_language_codes(self):
         for given, want in {"en": "en-US", "en_GB": "en-US", "ja": "en-US", "zh-Hant": "zh-TW", "": ""}.items():

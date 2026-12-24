@@ -1,6 +1,6 @@
 # The basics, and the things people say
 
-Read this when the user asks “I heard that… is it true?”, “What does SEO actually do?” or “Will Google punish this?”. Answer one question at a time, then go back to the work in hand. Don't turn it into a tour of every myth. Checked against Google's documentation on 24 December 2026.
+Read this when the user asks “I heard that… is it true?”, “What does SEO actually do?” or “Will Google punish this?”. Answer one question at a time, then go back to the work in hand. Don't turn it into a tour of every myth. Checked against Google's documentation on December 24, 2026.
 
 ## Three questions first
 
@@ -26,7 +26,7 @@ Passing 1 and 2 only makes a page eligible. Most of the difference lies in 3. Go
 | Changing the date counts as an update | Google lists changing the date without changing the content as a warning sign | Change the date only when there is new information, and say what changed |
 | Deleting old articles makes a site look fresh | Google says plainly that it doesn't | Update first, then consider merging, and delete last |
 | Google punishes AI writing | It looks at whether the page is useful and whether someone checked it, not at the tool | People supply the facts and check them before publishing |
-| Duplicate content is penalised | Repeating yourself on your own site isn't penalised; Google picks one page to show. Copying others at scale is a problem | Let one page own each topic |
+| Duplicate content is penalized | Repeating yourself on your own site isn't penalized; Google picks one page to show. Copying others at scale is a problem | Let one page own each topic |
 
 ### Settings
 
@@ -120,7 +120,7 @@ If you can't answer any of the four, leave it for now. If you want to try it any
 
 The answers are for the coach. Let the user go first.
 
-1. **A competitor says “We post three AI articles a day and traffic tripled.” Follow them?** Ask which searches grew and whether enquiries did. Mass production risks breaking the rules, and the growth is often in terms that have nothing to do with the business.
+1. **A competitor says “We post three AI articles a day and traffic tripled.” Follow them?** Ask which searches grew and whether inquiries did. Mass production risks breaking the rules, and the growth is often in terms that have nothing to do with the business.
 2. **A plugin scores the page 58 and wants the keyword five times. Do it?** No. Check whether the title, the opening and the customer's questions are covered.
 3. **A new page has been live for three days and doesn't show up. What do you check first?** URL Inspection for indexing, whether it is set to noindex, and whether another page links to it. Three days is still normal.
 4. **A quote says “200 backlinks, DR 40 or higher”. What one thing do you ask?** “Could you show me ten link URLs from your last client?” Then see whether those pages look made for people.

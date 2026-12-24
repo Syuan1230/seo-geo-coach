@@ -5,29 +5,51 @@
 ## 所有公司都一樣
 
 1. **不編造**價格、交期、保固年限、客戶名稱、評價、得獎、測試結果、專利號碼、營業據點。缺的寫 `[待確認：項目]`，列給使用者去問。
-2. **認證和測試要看到文件才寫。** 看三個地方：型號或品項是不是這一個、標準是哪一年版、每一項是不是都通過。只有部分通過就只列通過的。
-3. **第一、唯一、最大、最便宜**這類說法，要有第三方數據、期間和範圍，否則刪掉。廣告不實可能違反公平交易法第 21 條。
-4. **客製品不等於現貨。** 替名人、大客戶或活動做的特別版，要說清楚和一般版差在哪裡。也要確認公司可以公開使用對方的名稱和照片。
-5. **不是醫療院所或藥品，就不要寫醫療效果。** 只寫看得到的功能。
-6. **評價和見證要是真的。** 不買評論、不代寫、不用優惠換評論。Google 商家檔案明文禁止用優惠換取評論。
+2. **第一、唯一、最大、最便宜**這類說法，要有第三方數據、期間和範圍，否則刪掉。廣告不實可以罰 5 萬到 2,500 萬元（公平交易法第 21、42 條）。
+3. **客製品不等於現貨。** 替名人、大客戶或活動做的特別版，要說清楚和一般版差在哪裡。也要確認公司可以公開使用對方的名稱和照片。
+4. **不是醫療院所或藥品，就不要寫醫療效果。** 只寫看得到的功能。
+5. **評價和見證要是真的。** 不買評論、不代寫、不用優惠或贈品換評論，Google 商家檔案明文禁止。付費或送產品請人寫的文章，要清楚標示。
+6. **環保要寫具體事實。** 不寫「環保」「綠色」「碳中和」，改寫「盒子用 100% 回收紙漿」。賣到歐盟的話，從 2026 年 9 月 27 日起，沒有公認的證明就不能寫。
 7. **不做這些事：** 買連結、假留言、替每個關鍵字變化各做一頁、大量自動產文、替每個城市複製一頁只換地名。
+
+## 認證和測試
+
+**看到文件才寫。** 看三個地方：型號或品項是不是這一個、標準是哪一年版、每一項是不是都通過。只有部分通過，就只列通過的。最常寫錯的是這些：
+
+| 常看到 | 實際上 | 改寫 |
+|---|---|---|
+| SGS 認證 | SGS 是檢驗公司，報告只代表送驗的那幾件樣品 | 2026 年 5 月送 SGS 檢驗，380 項農藥都未檢出，報告編號〇〇 |
+| FDA 認證、FDA 核准 | 美國 FDA 不核准工廠、化粧品、保健食品和一般食品，登記也不等於核准 | 寫哪個材料做了哪一項測試 |
+| CE 認證 | CE 是廠商自己聲明符合歐盟規定，不是品質認證 | 符合歐盟〇〇指令，附符合性聲明 |
+| ISO 9001 認證的產品 | ISO 9001 驗的是公司的管理制度，不是產品 | 工廠通過 ISO 9001 驗證，有效到 2027 年 3 月 |
+| BIFMA 認證 | BIFMA 不認證產品 | 看過報告後寫 Meets ANSI/BIFMA X5.1-[年份] |
+| BSMI 標章 | 只能寫自己這個型號的號碼。借用別人的號碼是犯罪 | 商品檢驗標識 R〇〇〇〇〇 |
 
 ## 依行業加上的檢查
 
-設定網站時選好行業，`audit` 和 `check` 會自動套用。可以選兩個以上。
+設定網站時選好行業，`audit` 和 `check` 會自動套用。可以選兩個以上，例如賣食品也賣酒的店選 `food,alcohol`。
 
 | 代號 | 行業 | 重點 |
 |---|---|---|
-| `food` | 食品、保健食品、餐飲 | 不能宣稱醫療效能，也不能誇張或讓人誤解 |
-| `cosmetic` | 化粧品、保養品 | 不能宣稱醫療效能 |
-| `medical` | 醫療院所、牙醫、中醫、醫美 | 廣告內容和方式都有限制，上線前由負責人確認 |
-| `finance` | 金融、投資、保險、不動產 | 不能保證獲利或說沒有風險 |
-| `education` | 補習、課程、顧問 | 錄取率、成效要說得出算法 |
+| `food` | 食品、保健食品、餐飲 | 不能說療效。網購要寫食品業者登錄字號 |
+| `cosmetic` | 化粧品、保養品 | 不能說療效 |
+| `medical` | 醫療院所、牙醫、中醫、醫美 | 優惠、術前術後照和「最」都有限制，上線前由負責人確認 |
+| `device` | 藥品、醫療器材、健康用品 | 一般商品不能說療效。有許可證的，廣告要先申請 |
+| `beauty` | 美容、美體、按摩、整復、健身 | 不能提治療和病名 |
+| `alcohol` | 酒、菸 | 酒不能在網路上成交，每則廣告都要有警語 |
+| `finance` | 金融、投資、保險、貸款 | 不能保證獲利或說沒有風險 |
+| `property` | 不動產買賣、租賃、代銷 | 面積照權狀寫，要寫經紀業名稱 |
+| `legal` | 律師、會計師、代書、記帳 | 不能保證結果或寫勝訴率 |
+| `education` | 補習、課程、顧問 | 錄取率要說得出算法。補習班要寫立案文號 |
+| `travel` | 旅行社、旅館、民宿 | 要寫註冊編號或登記證編號 |
+| `pet` | 寵物用品、寵物食品、寄養、美容 | 用品和食品不能說療效。寄養要寫許可證字號 |
+| `care` | 長照、護理之家、產後護理 | 只能寫法規列出的項目 |
+| `home` | 裝潢、水電、冷氣 | 登記證和保固範圍寫清楚 |
 | `furniture` | 辦公家具 | BIFMA 不認證產品 |
 
-`python tools/seo.py site --industry food,cosmetic`
+`python tools/seo.py site --industry food,alcohol`
 
-表上沒有的行業，用網頁搜尋查主管機關的廣告規定，整理成三到五條，請使用者確認後用 `rule` 加上。
+**設定完就讀 `core/industries.md` 裡這個行業的那一節，** 裡面有不能寫什麼、可以怎麼寫、網站一定要有什麼、罰多少，還有改寫的例子。表上沒有的行業，照同一份的「表上沒有的行業」查。
 
 ## 加上這家公司自己的紅線
 
@@ -48,5 +70,7 @@ python tools/seo.py rule "出現什麼字" --why "為什麼不能這樣寫，要
 python tools/seo.py rule "自製率(?:超過|達)?\s*(\d+)" --number 自製率
 ```
 
-參考：食藥署對食品標示與廣告的說明 https://www.fda.gov.tw/TC/siteContent.aspx?sid=12345 ｜化粧品衛生安全管理法第 10 條 https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=L0030013&flno=10 ｜醫療法 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0020021 ｜公平交易法第 21 條 https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=J0150002&flno=21 ｜Google 商家檔案評論規定 https://support.google.com/business/answer/3474122
+## 參考
+
+公平交易法 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0150002 ｜付費文章和試用要標示 https://www.ftc.gov.tw/internet/main/doc/docDetail.aspx?uid=165&docid=13021 ｜檢驗報告怎麼看 https://mohw.gov.tw/cp-16-20529-1.html ｜FDA 核准什麼 https://www.fda.gov/consumers/consumer-updates/it-really-fda-approved ｜CE 標示 https://europa.eu/youreurope/business/product-requirements/labels-markings/ce-marking/index_en.htm ｜商品檢驗標識 https://www.bsmi.gov.tw/wSite/public/Data/f1762243886610.pdf ｜歐盟的環保說法 https://enterprise.gov.ie/en/what-we-do/the-business-environment/empowering-consumers-for-the-green-transition/empowering-consumers-for-the-green-transition.html ｜Google 商家檔案評論規定 https://support.google.com/business/answer/3474122
 法規會改。用到罰則或條文細節時，先打開主管機關網站確認現在的版本。

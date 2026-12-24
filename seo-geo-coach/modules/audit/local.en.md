@@ -16,8 +16,8 @@ It's free. Add or claim yours at https://business.google.com/add. Finish one fie
 
 | Field | How to fill it in | Common mistakes |
 |---|---|---|
-| Name | Exactly as on your sign | Adding "best", a city or "24 hours". The whole profile can be suspended |
-| Main category | The single most accurate one. Say what you are | Too broad, such as "Store" |
+| Name | Exactly as on your sign | Adding “best”, a city or “24 hours”. The whole profile can be suspended |
+| Main category | The single most accurate one. Say what you are | Too broad, such as “Store” |
 | Other categories | Only what you really do, and as few as possible | Adding everything you'd like to do |
 | Address or service area | Show the address if customers come to you. If you go to them, hide it and set a service area, roughly within two hours' drive | Using a virtual office or mailbox |
 | Phone | The one a person answers | A recorded menu |
@@ -41,7 +41,7 @@ Allow up to 5 business days. If it fails, you can record it again. Don't change 
 
 The map and the website help each other. At a minimum:
 
-- **One page per main service,** titled "service + area". The home page is the front door. Don't squeeze ten services into it.
+- **One page per main service,** titled “service + area”. The home page is the front door. Don't squeeze ten services into it.
 - The first paragraph says what you do, where, when and how to book.
 - Prices or a range, how long it takes, what to prepare, parking and directions.
 - A phone number and chat button visible on phones that work with one tap.
@@ -58,7 +58,7 @@ The map and the website help each other. At a minimum:
 
 Fix these six first and do the rest when you have time: Google Business Profile, your website, Facebook, Instagram, Apple Maps (https://businessconnect.apple.com ) and Yelp or the main review site in your country. Restaurants should check booking and delivery apps next, and clinics their appointment platforms.
 
-You can skip offers to "list you in 300 directories". Directories nobody reads don't bring customers.
+You can skip offers to “list you in 300 directories”. Directories nobody reads don't bring customers.
 
 ## Asking for reviews
 
@@ -68,8 +68,8 @@ Copy the review link from your Business Profile and turn it into a QR code or me
 
 Spend ten minutes a week replying:
 
-- **Praise:** mention what they said. Don't paste "Thank you for your support" everywhere. For example: "Glad you liked the cinnamon rolls. They come out of the oven at ten on Saturdays. See you next time."
-- **Complaint:** say what you understood, then what you will do and who to contact. For example: "I'm sorry you waited 40 minutes. From this week we have one more person on weekends. If you'd like to talk, call the manager on 512-555-0123."
+- **Praise:** mention what they said. Don't paste “Thank you for your support” everywhere. For example: “Glad you liked the cinnamon rolls. They come out of the oven at ten on Saturdays. See you next time.”
+- **Complaint:** say what you understood, then what you will do and who to contact. For example: “I'm sorry you waited 40 minutes. From this week we have one more person on weekends. If you'd like to talk, call the manager on 512-555-0123.”
 - **Doesn't look like a real customer:** calmly say you can't find a record and ask them to get in touch, then report it. Don't argue.
 
 Words that keep coming up in reviews are your customers' own words. Use them on service pages and in your FAQ.
@@ -80,7 +80,7 @@ Add two or three new, real photos a month. Post when there is an event, a closur
 
 ## AI answers in Google Maps
 
-Google is replacing the "Questions & answers" section in Maps with AI answers, gradually and depending on country and type of business. They draw on your profile, reviews, menu, photos and website. So:
+Google is replacing the “Questions & answers” section in Maps with AI answers, gradually and depending on country and type of business. They draw on your profile, reviews, menu, photos and website. So:
 
 1. Fill in the extra details and the menu completely.
 2. Put common questions on your website: Are children welcome? Do you take cards? Where do I park when it rains?
@@ -88,7 +88,7 @@ Google is replacing the "Questions & answers" section in Maps with AI answers, g
 
 ## Four numbers a month
 
-In your profile's "Performance" section, look at calls, directions, website clicks and what people searched for. Then add your own record: **ask every new customer "How did you find us?"**
+In your profile's “Performance” section, look at calls, directions, website clicks and what people searched for. Then add your own record: **ask every new customer “How did you find us?”**
 
 Add `?utm_source=google&utm_medium=organic&utm_campaign=gbp` to the website link in your profile, and GA4 can tell who came from the map.
 
@@ -99,7 +99,7 @@ When you change categories, photos or services, record it with `change "Google B
 - Add keywords to the name, use a fake address or open several profiles for one location
 - Copy one page for every city and change only the place name
 - Buy or swap reviews, or ask staff and relatives to write them
-- Pay anyone who guarantees "first place on the map"
+- Pay anyone who guarantees “first place on the map”
 
 **If someone calls claiming to be Google** and says your profile will expire or that you must pay to keep it, hang up. Google never asks for payment details over the phone or guarantees a position.
 
@@ -114,7 +114,7 @@ When you change categories, photos or services, record it with `change "Google B
 
 The answers are for the coach. Let the user try first.
 
-1. **"Good Day Bread" wants to change its profile name to "Good Day Bread | Best Bakery Austin".** No. The name must match the sign. Use "Austin" and "bakery" in the category, description and website title.
+1. **“Good Day Bread” wants to change its profile name to “Good Day Bread | Best Bakery Austin”.** No. The name must match the sign. Use “Austin” and “bakery” in the category, description and website title.
 2. **A plumber works from home and doesn't want to show the address.** Hide the address and set a service area. Don't rent a virtual office for it.
 3. **Why am I first when I search in the shop, but my friend at home doesn't see me?** The distance is different. Calls and direction requests tell you more.
 4. **Fifty reviews, 4.6 on average, and one gives a single star for a long wait.** Reply and say what you're improving. Don't delete it, argue or have it washed away with new ones.

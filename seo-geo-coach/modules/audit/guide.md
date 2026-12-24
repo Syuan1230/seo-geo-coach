@@ -22,9 +22,11 @@
 |---|---|---|---|
 | P1 | 頁面打不開、設定成不收錄、沒有全部用 HTTPS | 是不是故意的。購物車、會員頁本來就不用收錄 | `modules/audit/technical.md` |
 | P1 | 幾乎沒有內文 | 用瀏覽器打開看，內容可能是圖片，或要跑程式才出現 | `modules/audit/technical.md`、`modules/writing/articles.md` |
-| P1 | 說法有風險、公司數字互相矛盾 | 整句的意思，再問使用者哪個是對的 | `core/claims.md`、`modules/writing/trust.md` |
+| P1 | 說法有風險、公司數字互相矛盾 | 整句的意思，再問使用者哪個是對的 | `core/claims.md`、`core/industries.md`、`modules/writing/trust.md` |
+| P1 | 看不到法規要求寫的資料 | 是不是只在圖片裡。沒有執照就先停下來問主管機關，不要先補字 | `core/industries.md` |
 | P1 | 看不到電話、地址或營業時間 | 是不是只放在圖片裡 | `modules/audit/local.md` |
 | P2 | 站內連結打不開 | 用 `links <網址>` 看從哪幾頁連過去 | `modules/audit/links.md` |
+| P2 | 要有證明才能寫的說法 | 有沒有證據、期間和範圍。有就補上，沒有就改寫 | `core/claims.md`、`core/industries.md` |
 | P2 | 沒有標題、標題相同、看不出在講什麼 | 哪一頁最重要，先改那一頁 | `modules/writing/titles.md` |
 | P2 | 產品或服務說明太少 | 資料夠不夠做決定，不是字數 | `modules/writing/articles.md`、`modules/audit/shop.md` |
 | P2 | 設定放錯位置、沒有手機版面、結構化資料格式錯 | 交給網站公司，附上範例網址 | `modules/audit/technical.md`、`modules/audit/structured-data.md` |

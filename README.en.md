@@ -9,7 +9,7 @@ Lessons, audit reports, file names and the dashboard come in English and Traditi
 ## Get started
 
 1. [Download seo-geo-coach.zip](https://syuan1230.github.io/seo-geo-coach/download/seo-geo-coach.zip). You don't need to unzip it.
-2. Drop it into your AI chat and say "Install this skill".
+2. Drop it into your AI chat and say “Install this skill”.
    - **ChatGPT:** choose Codex in the desktop app.
    - **Claude:** choose Code in the desktop app, or upload the ZIP under Customize > Skills.
    - **Gemini:** at gemini.google.com, open Settings > Skills and upload the [Gemini version](https://syuan1230.github.io/seo-geo-coach/download/seo-geo-coach-gemini.zip), or install it with Gemini CLI or Google Antigravity.
@@ -17,7 +17,7 @@ Lessons, audit reports, file names and the dashboard come in English and Traditi
 
 ## What it does
 
-- **Ten lessons:** from "Who is searching" to "Your monthly check", all on your own pages.
+- **Ten lessons:** from “Who is searching” to “Your monthly check”, all on your own pages.
 - **Website check:** finds broken pages, repeated titles, missing descriptions and more, in order, and compares with last time.
 - **Writing:** removes AI phrasing while checking that model numbers and figures stay the same, in English, Chinese and Japanese.
 - **GEO:** records whether AI mentions you or gets something wrong, using five questions your customers would ask.

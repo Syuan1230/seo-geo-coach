@@ -1,12 +1,12 @@
 # Other languages and overseas customers: check that people want to buy, then translate
 
-Read this when you're thinking about a version in another language, when a translation is about to go live, or when the tool says "language versions don't match up". Google's rules were checked against its documentation on 2026-12-24. For local law this page only points out common items. Ask someone who knows the local rules before you start selling.
+Read this when you're thinking about a version in another language, when a translation is about to go live, or when the tool says “language versions don't match up”. Google's rules were checked against its documentation on 2026-12-24. For local law this page only points out common items. Ask someone who knows the local rules before you start selling.
 
 ## Decide whether to do it
 
 | Question | If you don't know yet |
 |---|---|
-| Do people from abroad already contact you? From where, and in which language? | Look at "Countries" in Search Console and at languages in GA4, then ask whoever answers the phone |
+| Do people from abroad already contact you? From where, and in which language? | Look at “Countries” in Search Console and at languages in GA4, then ask whoever answers the phone |
 | Can someone reply in that language? | Prepare reply templates first. If you can't reply, don't start yet |
 | Can you deliver there and take payment? | Ask your courier and payment provider, and state on the page what you can do |
 | Do people there search for this? | Search once in their language and see whether page one shows similar shops or companies |
@@ -31,7 +31,7 @@ Run it for a month or two and see whether anyone gets in touch before choosing t
 
 - Every language needs its own address. If one address switches languages by itself, Google sees only one of them.
 - **Don't send people elsewhere automatically based on IP address or browser.** Google mostly visits from the United States and would miss the other languages. A visible language menu is enough.
-- Write "Español" and "日本語" in the menu and don't use flags. Many languages are spoken in more than one country.
+- Write “Español” and “日本語” in the menu and don't use flags. Many languages are spoken in more than one country.
 - Switching language should lead to the **same page** in the other language, not back to the home page.
 - Use one language per page. Side-by-side translations are hard to read for everyone and harder for Google to identify.
 
@@ -53,9 +53,9 @@ To remove an AI tone, open `modules/humanize/guide.en.md` and use the file for t
 | Language and region | Tone | The page needs | Watch out for |
 |---|---|---|---|
 | Spanish | Varies by country, so choose one market first | Payment methods, support hours | Spain and Latin America use different words |
-| French | Use "vous" | Company details, warranty | Canadian French differs from French in France |
-| German | Use "Sie" | Specifications, certificates, company details | Text runs about a third longer than English, so leave room on buttons |
-| Japanese | Polite form (です・ます), no pressure | Company profile, track record, lead time, contact person | Online shops need a "特定商取引法に基づく表記" page |
+| French | Use “vous” | Company details, warranty | Canadian French differs from French in France |
+| German | Use “Sie” | Specifications, certificates, company details | Text runs about a third longer than English, so leave room on buttons |
+| Japanese | Polite form (です・ます), no pressure | Company profile, track record, lead time, contact person | Online shops need a “特定商取引法に基づく表記” page |
 | Korean | Polite form | Specifications, reviews, shipping time | Check both Naver and Google |
 | Traditional Chinese (Taiwan) | Friendly and concrete | Price, delivery, LINE contact | Taiwan and Hong Kong use different words |
 | Simplified Chinese (China) | Direct | Examples of work, live contact | Not just a change of characters. Google doesn't work there, so plan separately |
@@ -72,7 +72,7 @@ This is a starting point, not a rulebook. Messages from local customers are the 
 | Region | Numbers | Date | Price | Phone |
 |---|---|---|---|---|
 | US | 1,234.5 | Dec 24, 2026 | $1,200.00 | +1 512-555-0123 |
-| UK | 1,234.5 | 24 December 2026 | £1,200.00 | +44 20 7946 0123 |
+| UK | 1,234.5 | December 24, 2026 | £1,200.00 | +44 20 7946 0123 |
 | Germany | 1.234,5 | 24.12.2026 | 1.200,00 € | +49 30 12345678 |
 | France | 1 234,5 | 24/12/2026 | 1 200,00 € | +33 1 23 45 67 89 |
 | Japan | 1,234.5 | 2026年12月24日 | 1,200円（税込） | +81 3-1234-5678 |
@@ -133,8 +133,8 @@ The answers are for the coach. Let the user try first.
 
 1. **Little Island Pottery got three messages in Japanese. Should they translate the whole site?** No. Make one Japanese page first: classes, prices, times, how to get there, whether lessons are possible in Japanese or English, and how to book.
 2. **The Spanish page's canonical points to the English page. What's wrong?** It suggests that Google index only the English page. Each language should point to itself.
-3. **The developer says, "We check the IP address and send Americans to the English version."** Google mostly visits from the US and would never see the other versions. People traveling abroad would be sent away too. Use a menu.
-4. **Can "100% natural" be translated as it is?** First ask whether the original has evidence. If it doesn't, the claim can't be used in any language.
+3. **The developer says, “We check the IP address and send Americans to the English version.”** Google mostly visits from the US and would never see the other versions. People traveling abroad would be sent away too. Use a menu.
+4. **Can “100% natural” be translated as it is?** First ask whether the original has evidence. If it doesn't, the claim can't be used in any language.
 
 ## Official documentation
 

@@ -2,7 +2,7 @@
 
 The tool prints the platform when it checks a website and saves it as `platform` in `site.json`. Once you know it, **read only that section**, explain the path in the user's words, and change one field at a time.
 
-Paths come from each platform's official help, checked on 24 December 2026. Menus get renamed. **If something isn't there, ask the user for a screenshot instead of guessing button names**, and follow the newer path when you find one.
+Paths come from each platform's official help, checked on December 24, 2026. Menus get renamed. **If something isn't there, ask the user for a screenshot instead of guessing button names**, and follow the newer path when you find one.
 
 ## True on every platform
 
@@ -59,7 +59,7 @@ No complete public instructions were found for these, so don't invent a path. As
 > 4. The Google Search Console verification code, and the sitemap address
 > 5. Keeping a single page out of search engines
 
-After QDM's update on 9 October 2026, the home page's SEO title can be set separately.
+After QDM's update on October 9, 2026, the home page's SEO title can be set separately.
 
 ## Shopify
 

@@ -61,7 +61,7 @@ Google uses links to discover pages and as one of several ways to judge importan
 
 | Order | How |
 |---|---|
-| 1. Fix the links you already have | Open the "Links" report in Search Console and see which pages others link to. Add a 301 for any that no longer open. Nothing else gives you this much for so little work |
+| 1. Fix the links you already have | Open the “Links” report in Search Console and see which pages others link to. Add a 301 for any that no longer open. Nothing else gives you this much for so little work |
 | 2. Mentions without a link | Search `"your company name" -site:yourdomain` and ask for a link |
 | 3. People you already know | Supplier dealer lists, authorized shops, trade association members, partner shops, client case studies |
 | 4. Events you took part in | Exhibitor lists, award lists, pages for talks and markets |
@@ -82,11 +82,11 @@ Start with something useful to them, such as an updated detail. Don't open with 
 
 | What the vendor says | What it is |
 |---|---|
-| "200 links a month from DR 40+ sites" | Buying links in bulk, which breaks Google's rules |
-| "We have our own network of blogs" | Fake sites that exist only to hold links |
-| "50 guest posts with your keyword as the anchor" | Mass posting with engineered link text also counts |
-| "Listing in 300 directories" | Nobody reads them, and most are simply ignored |
-| "Link exchange with partner sites" | Large-scale swapping for ranking breaks the rules. Real partners introducing each other is fine |
+| “200 links a month from DR 40+ sites” | Buying links in bulk, which breaks Google's rules |
+| “We have our own network of blogs” | Fake sites that exist only to hold links |
+| “50 guest posts with your keyword as the anchor” | Mass posting with engineered link text also counts |
+| “Listing in 300 directories” | Nobody reads them, and most are simply ignored |
+| “Link exchange with partner sites” | Large-scale swapping for ranking breaks the rules. Real partners introducing each other is fine |
 
 Usually Google ignores such links and the money is wasted. In serious cases you get a manual action, and the responsibility falls on your website, not the vendor.
 
@@ -96,19 +96,19 @@ Usually Google ignores such links and the money is wasted. In serious cases you 
 
 They are mostly junk sites created by programs. Everyone has them and Google ignores them. **You can look and move on.**
 
-- Ignore emails that say "your site has toxic links, pay us to clean them".
+- Ignore emails that say “your site has toxic links, pay us to clean them”.
 - Use Google's disavow tool only when both are true: you have a large number of artificial spam links, and they have caused or are likely to cause a manual action. Used wrongly, it can hurt your site.
 - If Google notifies you of a copyright complaint about content you wrote yourself, object through the link in the notice and attach your drafts, publishing dates and original photo files. This is why it's worth keeping drafts of important content.
 
 ## Check every three months
 
-Open the "Links" report in Search Console and keep an export so you can compare next time. Look at three things: whether the most-linked pages are your important ones, whether any new real website mentions you, and whether every linked page still opens.
+Open the “Links” report in Search Console and keep an export so you can compare next time. Look at three things: whether the most-linked pages are your important ones, whether any new real website mentions you, and whether every linked page still opens.
 
 ## Exercises
 
 The answers are for the coach. Let the user try first.
 
-1. **An article ends with "To learn more, click here". How would you change it?** Say what they will see, for example "See prices and stock for all three sizes".
+1. **An article ends with “To learn more, click here”. How would you change it?** Say what they will see, for example “See prices and stock for all three sizes”.
 2. **A vendor quotes $300 a month for 30 guaranteed DR 50 links.** Don't buy. Ask to see the links from their last client and check whether real people read those pages.
 3. **The tool shows 500 new Russian websites linking to you.** Check for a manual action and a change in traffic. If there's neither, do nothing.
 4. **Your link on the trade association's member list doesn't open.** Ask them to update it, and add a 301 from the old address on your own site.

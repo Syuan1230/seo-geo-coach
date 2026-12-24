@@ -1,6 +1,6 @@
 # Find what customers search for, and give each term a page
 
-Read this when the user asks “Which keywords should we target?”, “What should I write about?” or “Why do both these pages rank badly?”, or is planning new pages. Tool details and Google's guidance were checked on 24 December 2026.
+Read this when the user asks “Which keywords should we target?”, “What should I write about?” or “Why do both these pages rank badly?”, or is planning new pages. Tool details and Google's guidance were checked on December 24, 2026.
 
 ## Work in this order
 
@@ -18,7 +18,7 @@ Work from the top; the first sources are the most reliable. Collect 20 to start 
 
 | Source | How to use it | What it can't tell you |
 |---|---|---|
-| Sales, support, the owner | Ask “What five things did customers ask this month, in their own words?” Read the last 20 enquiries with personal details covered | How people who don't know you yet would put it |
+| Sales, support, the owner | Ask “What five things did customers ask this month, in their own words?” Read the last 20 inquiries with personal details covered | How people who don't know you yet would put it |
 | Queries in Search Console | Export, run `gsc` and read the non-brand terms that already get impressions | Topics you have no page for |
 | Performance > Searches in your Google Business Profile | See which words led people to the shop. Updated at the start of each month | What people searched when they didn't find you |
 | Google's search suggestions and “People also ask” | Type a word and a space, then copy the suggestions | How many people search it. Google says the list isn't ordered by popularity |
@@ -40,7 +40,7 @@ A broad term (“pottery class”) is crowded and says little about what the per
 | Place | pottery class leeds, sourdough bakery bristol |
 | Who it is for | pottery class for kids, face wash for sensitive skin |
 | Use or occasion | 200 christmas gift boxes for staff, cool box for camping |
-| Size or material | 1 litre stainless steel bottle, microwave safe lunch box |
+| Size or material | 1 liter stainless steel bottle, microwave safe lunch box |
 | Problem | air conditioner leaking water, bread goes soggy |
 | Price | cost to renovate a small bathroom |
 | Comparison | clear aligners vs braces |
@@ -99,7 +99,7 @@ Three yeses: do it now. Two: next batch. One or none: park it and note what is m
 | A page only existing customers need | Set it to **noindex** | Not a fix for ordinary duplication. Don't combine noindex with a canonical to another page |
 | Looks similar, different purpose | **Leave them** | Write down why, so you don't go through it again |
 
-Before merging, note clicks, impressions and enquiries for both pages over the last three months. Compare after four weeks.
+Before merging, note clicks, impressions and inquiries for both pages over the last three months. Compare after four weeks.
 
 ## Other countries and languages
 

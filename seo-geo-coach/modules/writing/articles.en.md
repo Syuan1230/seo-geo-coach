@@ -42,15 +42,15 @@ The last sentences are worth the most, because they tell customers when **not** 
 
 ## Product and category pages
 
-**Product page:** what it is and who uses it → size, material, weight, capacity → how to choose a size or colour → how to use and care for it → what it can't do → delivery, returns, warranty → real reviews.
+**Product page:** what it is and who uses it → size, material, weight, capacity → how to choose a size or color → how to use and care for it → what it can't do → delivery, returns, warranty → real reviews.
 
 - Every other shop uses the supplier's text. At least add what you have measured, used or been asked.
 - Put customer service's three most common answers on the page.
-- Keep sizes and colours on one page with a selector, unless people really search for them separately.
+- Keep sizes and colors on one page with a selector, unless people really search for them separately.
 
 **Category page:** a sentence or two on what this is and how to choose → a comparison table (capacity, material, price range, best for) → the products → common questions. Keep text above the products to two or three sentences and put the rest below, so nobody has to scroll far to see them.
 
-**Manufacturers' product pages** also need what can be customised, minimum quantities, how samples work, test standards with their year, and what to send with an enquiry.
+**Manufacturers' product pages** also need what can be customized, minimum quantities, how samples work, test standards with their year, and what to send with an inquiry.
 
 ## Home, about and branch pages
 

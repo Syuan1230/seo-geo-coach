@@ -22,9 +22,11 @@ The program only finds problems with clear rules. A page that isn't on the list 
 |---|---|---|---|
 | P1 | Page doesn't open, page set to stay out of search, website not fully on HTTPS | Whether it's on purpose. Carts and account pages don't belong in search | `modules/audit/technical.en.md` |
 | P1 | Page has almost no text | The page in a browser. The text may be inside images, or appear only after a script runs | `modules/audit/technical.en.md`, `modules/writing/articles.en.md` |
-| P1 | Risky wording, company figures disagree | The whole sentence. Then ask the user which version is right | `core/claims.en.md`, `modules/writing/trust.en.md` |
+| P1 | Risky wording, company figures disagree | The whole sentence. Then ask the user which version is right | `core/claims.en.md`, `core/industries.en.md`, `modules/writing/trust.en.md` |
+| P1 | Information the law requires is missing | Whether it is only in an image. If there is no license, stop and ask the authority before adding any text | `core/industries.en.md` |
 | P1 | Phone, address, or hours missing | Whether they are only in an image | `modules/audit/local.en.md` |
 | P2 | Links on your site that don't open | Which pages link there, with `links <address>` | `modules/audit/links.en.md` |
+| P2 | Wording that needs proof | Whether there is evidence with a period and scope. If so, add it. If not, rewrite | `core/claims.en.md`, `core/industries.en.md` |
 | P2 | No title, shared titles, or a title that doesn't say what the page is about | Which page matters most. Change that one first | `modules/writing/titles.en.md` |
 | P2 | Too little product or service information | Whether there's enough to decide, not the word count | `modules/writing/articles.en.md`, `modules/audit/shop.en.md` |
 | P2 | Settings in the wrong place, no mobile layout, structured data errors | Send them to the web team with an example address | `modules/audit/technical.en.md`, `modules/audit/structured-data.en.md` |

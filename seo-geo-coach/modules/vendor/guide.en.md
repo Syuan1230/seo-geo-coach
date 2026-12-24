@@ -33,7 +33,7 @@ Suggested reply: a message ready to copy.
 
 Go in order. If an earlier one has no answer, ask that first:
 
-1. **What did they do?** Does it list the addresses changed, the dates, and before and after? “Ongoing optimisation” doesn't count.
+1. **What did they do?** Does it list the addresses changed, the dates, and before and after? “Ongoing optimization” doesn't count.
 2. **Where do the figures come from?** What period, compared with when, and in which country? Ideally you can find the same figures in Search Console.
 3. **Are these new customers?** People who find you by searching your name already knew you. Look at non-brand queries.
 4. **Are these the right terms?** Would customers search for the term you rank first for? Ranking first for something nobody searches brings no business.
@@ -57,9 +57,9 @@ SEO takes time to show results, and there is no fixed number of days. But **what
 Suggest that the user **doesn't add it yet, but doesn't refuse either**. Ask first, then decide.
 
 - GEO is about AI mentioning the company in its answers. Low keyword rankings are a different matter, so not having bought GEO doesn't explain them.
-- Google's documentation says optimising for AI search is still SEO. A page has to be indexed and able to appear in search before AI can cite it. You don't need llms.txt, chopped-up articles or a separate version for AI.
+- Google's documentation says optimizing for AI search is still SEO. A page has to be indexed and able to appear in search before AI can cite it. You don't need llms.txt, chopped-up articles or a separate version for AI.
 - Ask the user to search a term customers use and see whether an AI overview already cites them. Being cited without the extra service is useful to know.
-- They may really have extra work in mind, such as organising company information or earning media coverage. With specific items, addresses and a way to measure, it is worth discussing.
+- They may really have extra work in mind, such as organizing company information or earning media coverage. With specific items, addresses and a way to measure, it is worth discussing.
 
 > Thank you for the suggestion. Before we add GEO, could you help me with three things?
 > 1. For the terms that rank poorly now, what do you think is the cause? Which pages have you changed for them in the past three months?

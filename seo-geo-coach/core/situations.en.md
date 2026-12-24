@@ -1,6 +1,6 @@
 # When something like this happens
 
-Read only the section that matches what the user describes. Each one finds out what happened first and changes things second, one step at a time. The official pages were checked on 24 December 2026. Links for rules and timing are at the end.
+Read only the section that matches what the user describes. Each one finds out what happened first and changes things second, one step at a time. The official pages were checked on December 24, 2026. Links for rules and timing are at the end.
 
 ## Traffic or rankings suddenly dropped
 
@@ -10,7 +10,7 @@ Read only the section that matches what the user describes. Each one finds out w
 
 | What you see | Suspect first | Do next |
 |---|---|---|
-| Many pages fell together, impressions and clicks | The site is down, set to stay out of search, hacked or penalised | Run `audit`, then check Pages, Security issues and Manual actions in Search Console |
+| Many pages fell together, impressions and clicks | The site is down, set to stay out of search, hacked or penalized | Run `audit`, then check Pages, Security issues and Manual actions in Search Console |
 | Impressions steady, fewer clicks | Titles changed, or the results page now has AI answers, maps or ads | Search for it in a private window and look |
 | Only a few pages fell | Those pages were changed or deleted, or someone answers better | Open the pages that now rank first and compare who answers faster |
 | A slow decline over months | Out-of-date content or less demand | Check the main terms in Google Trends, then choose which pages to update |
@@ -21,7 +21,7 @@ Read only the section that matches what the user describes. Each one finds out w
    - An update isn't a penalty. Google compared everyone again. Don't rush to change titles or addresses, or delete lots of pages. Deleting content is the last resort.
    - Improvements can show in days or take months, and nobody can promise the old position back.
 
-Core updates in 2026: 27 March to 8 April, 21 May to 2 June, 10 to 24 November, and one that finished around 18 December. Google has announced another for January 2027, about how fresh content is and how well it answers longer questions.
+Core updates in 2026: March 27 to April 8, May 21 to June 2, November 10 to 24, and one that finished around December 18. Google has announced another for January 2027, about how fresh content is and how well it answers longer questions.
 
 ## Redesigning, changing platform or changing domain
 
@@ -65,19 +65,19 @@ Core updates in 2026: 27 March to 8 April, 21 May to 2 June, 10 to 24 November, 
 
 > Our website may have been hacked. Example addresses: [addresses]. Please:
 > 1. Restore a clean backup from before the attack and find out how they got in
-> 2. Update the system, plugins and theme, and remove accounts and files nobody recognises
+> 2. Update the system, plugins and theme, and remove accounts and files nobody recognizes
 > 3. Change the passwords for the admin area, hosting, database and FTP
 > 4. Make the deleted fake pages return 404 or 410
 > When it's done, please tell me the cause and when each step was finished.
 
-3. Do your part: change the passwords of your domain registrar and Google account, and remove people you don't recognise under Users and permissions in Search Console.
+3. Do your part: change the passwords of your domain registrar and Google account, and remove people you don't recognize under Users and permissions in Search Console.
 4. Once the **whole site** is clean, choose Request review under Security issues and describe what you did. It takes several days to weeks. Don't send it again while you wait.
 
 ## Bad reviews, fake reviews, or someone demanding money
 
 - **A real customer:** Reply soon. Mention what happened to them, what you will do and who to contact. Don't reveal order or medical details, don't argue, and don't paste a stock reply. You are writing for the people who read it later.
 - **A review that breaks the rules:** Choose Report beside it. Google usually assesses it within days, and you can appeal once if it stays. **Being unfair or low isn't against the rules.**
-- **Someone wants money or favours to remove it:** Don't pay and don't negotiate. Save their account, messages and times, and fill in Google's merchant extortion form.
+- **Someone wants money or favors to remove it:** Don't pay and don't negotiate. Save their account, messages and times, and fill in Google's merchant extortion form.
 - **You want more reviews:** Your Business Profile has a link and QR code. Send it to **every** customer after they pay or the next day.
 - **These get reviews removed and can hurt your profile:** discounts or gifts for a review, asking only happy customers, reviews by staff or family, review targets for staff, asking for certain wording, or standing over customers while they write one in the shop.
 
@@ -127,7 +127,7 @@ Run `setup --no-site --company NAME` first. It creates the folder and a blank co
 1. Search for an unusual sentence from your page in quotation marks to see who uses it.
 2. If they rank below you, it is usually not worth your time. Add newer facts only you have.
 3. If they rank above you, write first and ask them to remove it, with your address and date. If they ignore you, use Google's copyright removal form. Only the rights holder can file it, and false claims have legal consequences.
-4. A dealer using your catalogue text isn't copying. Ask them to rewrite part of it and link to your product page.
+4. A dealer using your catalog text isn't copying. Ask them to rewrite part of it and link to your product page.
 
 ## Official pages
 

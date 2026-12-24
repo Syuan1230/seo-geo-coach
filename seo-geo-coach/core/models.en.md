@@ -1,6 +1,6 @@
 # Which model for which job
 
-Checked against each company's official pages on 24 December 2026. Names change often. **If a name isn't in the menu, choose by meaning: Everyday, Finishing or Tidying**, and tell the user the name has changed. Matching jobs to models is a judgement based on the official descriptions. The models weren't tested against each other.
+Checked against each company's official pages on December 24, 2026. Names change often. **If a name isn't in the menu, choose by meaning: Everyday, Finishing or Tidying**, and tell the user the name has changed. Matching jobs to models is a judgment based on the official descriptions. The models weren't tested against each other.
 
 ## Three uses are enough
 

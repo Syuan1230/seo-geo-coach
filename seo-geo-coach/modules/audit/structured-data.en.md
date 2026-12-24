@@ -1,6 +1,6 @@
 # Structured data: say what's on the page again, in a form machines read
 
-Read this when the tool says "missing structured data" or "structured data has a format error", when someone suggests adding schema, or when you want prices or breadcrumbs in search results. Checked against Google's documentation on 2026-12-24.
+Read this when the tool says “missing structured data” or “structured data has a format error”, when someone suggests adding schema, or when you want prices or breadcrumbs in search results. Checked against Google's documentation on 2026-12-24.
 
 ## What it can and can't do
 
@@ -14,8 +14,8 @@ Read this when the tool says "missing structured data" or "structured data has a
 Many platform themes already include it. Take three minutes to look:
 
 1. Open https://search.google.com/test/rich-results and paste the address of a product page or article.
-2. See which items are listed and whether there are errors. Fix errors. "Non-critical issues" can wait.
-3. If Search Console shows "Shopping" or "Enhancements" on the left, open them to see errors across the site.
+2. See which items are listed and whether there are errors. Fix errors. “Non-critical issues” can wait.
+3. If Search Console shows “Shopping” or “Enhancements” on the left, open them to see errors across the site.
 
 The `page` command also lists the types it finds. A few platforms show this data only to Google's crawler, so the tool may say there is none. Trust Google's test in that case.
 
@@ -40,7 +40,7 @@ Event listings are shown only in some countries, including the US, UK, Canada, A
 - **FAQPage:** Google stopped showing it in May 2026. FAQs on the page still help customers, and leaving the code there does no harm, but don't pay anyone to add it.
 - **HowTo:** ended in 2023.
 - **Course info, estimated salary, learning video, special announcement, vehicle listing, fact check:** ended in 2025.
-- **"AI schema" or "GEO schema":** there is no such thing. If someone quotes you a price for it, ask for the address of Google's documentation.
+- **“AI schema” or “GEO schema”:** there is no such thing. If someone quotes you a price for it, ask for the address of Google's documentation.
 
 ## Three lines not to cross
 
@@ -48,7 +48,7 @@ Event listings are shown only in some countries, including the US, UK, Canada, A
 2. **Don't make anything up.** Prices, reviews and awards must be real. If a review was given in return for a discount or gift, say so clearly on the page.
 3. **Don't mark up reviews of your own company.** Google doesn't show stars for ratings a business publishes about itself on its own site. Embedding your Google Maps reviews doesn't change that.
 
-Breaking the rules can bring a manual action, which removes your eligibility for special displays. In fields such as healthcare, the law may restrict customer reviews altogether. See `core/claims.en.md`.
+Breaking the rules can bring a manual action, which removes your eligibility for special displays. In fields such as healthcare, the law may restrict customer reviews altogether. See `core/industries.en.md`.
 
 ## Templates
 
@@ -142,7 +142,7 @@ Go down this list and stop at the first one that works:
 1. Fields the platform already has, such as product price, stock and shop details. Fill them in and the data is created for you.
 2. An SEO plugin or app the platform recommends. Use only one. Two at once create duplicates.
 3. Ask the web team to add it to the template so the data comes from your product records.
-4. Paste it into "custom code" yourself. This suits company details that rarely change. **Don't paste product prices by hand,** because the next price change will be forgotten.
+4. Paste it into “custom code” yourself. This suits company details that rarely change. **Don't paste product prices by hand,** because the next price change will be forgotten.
 
 Don't leave two contradicting sets on one page.
 
@@ -169,7 +169,7 @@ Don't leave two contradicting sets on one page.
 
 The answers are for the coach. Let the user try first.
 
-1. **A vendor says, "Add schema and your ranking will go up."** No. It helps Google understand the content and may add detail to your result. It doesn't guarantee ranking.
+1. **A vendor says, “Add schema and your ranking will go up.”** No. It helps Google understand the content and may add detail to your result. It doesn't guarantee ranking.
 2. **Our products are sold by quote only. Should we add Product?** Without a price or real reviews there is no special display, so it can wait. Clear specifications and a list of what you need for a quote are more useful.
 3. **Can we put our 4.8 stars from Google Maps into the structured data on our own site?** No. It won't show, and it may break the rules.
 4. **The test shows two Product items with different prices.** The theme and a plugin are probably each creating one. Keep the one that updates itself.

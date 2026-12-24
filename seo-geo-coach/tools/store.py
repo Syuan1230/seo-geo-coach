@@ -1,6 +1,7 @@
 """資料存放：每個網站一個工作資料夾，資料放在裡面的 seo-data/。更新技能時進度不會消失。"""
 import json
 import os
+import re
 import shutil
 from datetime import datetime
 from pathlib import Path
@@ -151,9 +152,18 @@ def lessons():
 
 
 def rules(s):
-    """這個網站的紅線：自己加的，加上所屬行業的。"""
+    """這個網站的紅線：自己加的，加上所有公司都要注意的，再加上所屬行業的。"""
     packs = core("claims.json")
-    return list(s["rules"]) + [r for i in s["industries"] for r in packs.get(i, {}).get("rules", [])]
+    own = [{**r, "level": "fix" if r.get("level") in ("fix", "修改") else "block"} for r in s["rules"]]
+    return own + [r for i in ("common", *s["industries"]) for r in packs.get(i, {}).get("rules", [])]
+
+
+def needs(s):
+    """台灣的法規要求寫在網站上的資料：看行業，也看是不是網路商店。只做國外市場的網站不用看。"""
+    if s["market"] and not re.search(r"[台臺]灣|Taiwan|\bTW\b", s["market"], re.I):
+        return []
+    packs = core("claims.json")
+    return [n for i in ("common", *s["industries"]) for n in packs.get(i, {}).get("needs", []) if n.get("type", s["type"]) == s["type"]]
 
 
 def now():
