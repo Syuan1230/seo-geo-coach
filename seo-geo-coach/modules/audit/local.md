@@ -92,6 +92,8 @@ Google 正在把地圖上的「問與答」換成 AI 回答，依地區和類型
 
 商家檔案的網站連結後面加上 `?utm_source=google&utm_medium=organic&utm_campaign=gbp`，GA4 就分得出哪些人是從地圖來的。
 
+改了類別、照片或服務項目時，用 `change "Google 商家檔案" --what "改了什麼"` 記下來，30 天後再看這四個數字。
+
 ## 不要做的事
 
 - 店名加關鍵字、用假地址、同一個地點開好幾個檔案

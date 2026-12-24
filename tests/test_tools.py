@@ -19,6 +19,7 @@ BASE = Path(__file__).resolve().parent.parent
 PACK = BASE / "seo-geo-coach" if (BASE / "seo-geo-coach").is_dir() else BASE
 sys.path.insert(0, str(PACK / "tools"))
 os.environ["SEO_DATA"] = tempfile.mkdtemp()
+import changes
 import copy_check as c
 import gsc_report as g
 import i18n
@@ -66,7 +67,7 @@ def getter(site, base="http://x.test"):
 
 
 def fresh(**kw):
-    os.environ["SEO_DATA"] = tempfile.mkdtemp()
+    os.environ["SEO_DATA"] = str(Path(tempfile.mkdtemp()) / "seo-data")
     cfg = {**json.loads(json.dumps(store.EMPTY)), "sites": ["http://x.test"], **kw}
     store.write("site.json", cfg)
     return cfg
@@ -382,6 +383,49 @@ class Reports(unittest.TestCase):
         self.assertIsNone(store.read("latest-gsc.json", None))
         self.assertIn("800 次曝光", panel.build().read_text(encoding="utf-8"))
 
+    def test_changes_are_followed_up(self):
+        """改寫前存舊內容，上線後記下差別，到期後用兩段日期比較，而且不能蓋掉整站的成效。"""
+        cfg = fresh()
+        read = lambda html: s.extract("http://x.test", "http://x.test/menu/toast", 200, html, cfg, whole=True)
+        old, new = read(BAKERY["/menu/toast"]), read(page("鮮奶吐司｜小麥日常", LONG + "可以冷凍兩週。"))
+        f = changes.keep_old(old)
+        self.assertIn("標題：A-12", f.read_text(encoding="utf-8"))
+        self.assertEqual(changes.keep_old(old), f)
+        self.assertNotEqual(changes.keep_old(new), f)  # 內容變了就另存，第一份仍是「改之前」
+        before = changes.before(new, None)
+        self.assertEqual((before["title"], before["file"]), ("A-12", f.name))
+        self.assertTrue(changes.untouched(old, before))
+        self.assertFalse(changes.untouched(new, before))
+        one = changes.record("/menu/toast", "標題", p=new, old=before)
+        self.assertEqual((one["before"]["title"], one["after"]["title"], changes.progress()["before"]), ("A-12", "鮮奶吐司｜小麥日常", {}))
+        self.assertEqual(changes.windows({"date": "2026-11-23", "look": "2026-12-23"}), ["2026-11-24", "2026-12-21", "2026-10-26", "2026-11-22"])
+
+        def export(rows, *filters):
+            f = Path(os.environ["SEO_DATA"]) / "x.zip"
+            with zipfile.ZipFile(f, "w") as z:
+                z.writestr("篩選器.csv", "\n".join(["篩選器,值", "搜尋類型,網路", "日期,前 3 個月", *filters]))
+                z.writestr("網頁.csv", rows)
+            return g.analyze(f)
+
+        single = "熱門網頁,點擊,曝光,點閱率,排名\nhttp://x.test/menu/toast,9,520,1.7%,7.9\n"
+        self.assertIn("現在還太早", g.markdown(export(single)))
+        data = store.read("progress.json", {})
+        data["changes"][0].update(date=str(date.today() - timedelta(31)), look=str(date.today() - timedelta(1)))
+        store.write("progress.json", data)
+        self.assertIn("只有一段期間", g.markdown(export(single)))
+        whole = store.read("latest-gsc.json", None)
+        r = export("熱門網頁,過去 28 天 點擊,前 28 天 點擊,過去 28 天 曝光,前 28 天 曝光,過去 28 天 點閱率,前 28 天 點閱率,過去 28 天 排名,前 28 天 排名\nhttp://x.test/menu/toast,19,3,520,410,3.7%,0.7%,7.9,8.4\n", "網頁,+http://x.test/menu/toast")
+        self.assertIn("點擊 3 → 19，曝光 410 → 520，點閱率 0.7% → 3.7%，平均排名 8.4 → 7.9", g.markdown(r))
+        self.assertIn("只代表這一部分", g.markdown(r))
+        self.assertEqual(store.read("latest-gsc.json", None), whole)
+        store.write("latest-audit.json", {"date": "2026-12-24 10:00", "sites": cfg["sites"], "pages": [], "issues": []})
+        html = panel.build().read_text(encoding="utf-8")
+        for want in ("回來看改過的頁面：/menu/toast", "點擊 3 → 19", "Look again at /menu/toast"):
+            self.assertTrue(want in html, want)
+        self.assertEqual(changes.close("/menu/toast/", "留著")["result"], "留著")
+        self.assertIsNone(changes.close("/menu/toast", "再一次"))
+        self.assertFalse("回來看改過的頁面" in panel.build().read_text(encoding="utf-8"))
+
     def test_practice_data(self):
         for lang in i18n.LANGS:
             with i18n.using(lang):
@@ -413,7 +457,9 @@ class Languages(unittest.TestCase):
             where = lambda path: next((q for q in (PACK / path, f.parent / path) if q.is_file()), None)
             for path in re.findall(r"`((?:core|modules|sources|templates|licenses|tools|agents|work-folder)/[\w./-]+\.\w+|[\w-]+(?:\.en)?\.md)`", text):
                 self.assertTrue(where(path) or path in made or path == "guide.md" or path == "guide.en.md", f"{f.name}: {path}")
-            for path, name in re.findall(r"`([\w./-]+\.md)` ?(?:的|の)「([^」]+)」", text) + [(b, a) for a, b in re.findall(r"[“\"]([^”\"\n]{3,80})[”\"] in `([\w./-]+\.md)`", text)]:
+            zh = [(path, name) for path, names in re.findall(r"`([\w./-]+\.md)` ?(?:的|の)(「[^」]+」(?:(?:、|和|或)「[^」]+」)*)", text) for name in re.findall(r"「([^」]+)」", names)]
+            en = [(path, name) for names, path in re.findall(r"((?:“[^”\n]{3,80}”(?:, | and | or ))*“[^”\n]{3,80}”) in `([\w./-]+\.md)`", text) for name in re.findall(r"“([^”]+)”", names)]
+            for path, name in zh + en:
                 if to := where(path):
                     self.assertIn(name.strip(",."), re.sub(r"[`*]", "", to.read_text(encoding="utf-8")), f"{f.name} 提到 {path} 的「{name}」")
 
@@ -497,7 +543,7 @@ class EndToEnd(unittest.TestCase):
         (site / "gsc.csv").write_text("Top queries,Clicks,Impressions,CTR,Position\nsourdough bakery,2,300,0.6%,8.2\n", encoding="utf-8")
         for args in [["rule", "handmade", "--why", "only toast"], ["keyword", "/menu/toast", "milk toast"], ["question", "1", "Where is a good bakery?"], ["page", "/menu/toast"], ["brief", "/about"], *(["pick", str(n)] for n in range(1, 11)),
                      ["check", "drafts/b.txt", "--before", "drafts/a.txt"], ["voice"], ["term", "starter", "--ask", "What do you call it?"], ["term", "starter", "--en", "starter", "--source", "the baker"], ["fact", "Founded", "2010", "--source", "the owner"],
-                     ["gsc", "gsc.csv"], ["gsc", "--demo"], ["ai", "--tool", "Gemini", "--question", "1", "--mentioned", "no"], ["lesson", "1", "--state", "2", "--evidence", "named three things"], ["handoff"], ["audit"], ["status"], ["links", "/menu/toast"], ["moved"],
+                     ["gsc", "gsc.csv"], ["gsc", "--demo"], ["ai", "--tool", "Gemini", "--question", "1", "--mentioned", "no"], ["lesson", "1", "--state", "2", "--evidence", "named three things"], ["handoff"], ["audit"], ["change"], ["change", "/menu/bagel", "--what", "title"], ["change", "/menu/bagel", "--what", "photos", "--anyway"], ["change", "Google Business Profile", "--what", "category"], ["change", "/gone", "--what", "x"], ["change", "/about"], ["status"], ["change", "/menu/bagel", "--result", "kept it"], ["links", "/menu/toast"], ["moved"],
                      ["page", "https://example.com/"], ["rule", "(", "--why", "x"]]:
             r = run(tool, *args, cwd=site)
             self.assertNotIn("Traceback", r.stderr, args)
@@ -550,6 +596,7 @@ class EndToEnd(unittest.TestCase):
                            (0, ["page", "/about"]), (0, ["brief", url + "/menu/toast"]), (0, ["pick", "2"]), (0, ["check", "稿件/a.txt"]), (1, ["check", "稿件/b.txt", "--before", "稿件/a.txt"]), (0, ["voice"]),
                            (0, ["term", "老麵", "--seen", "酸種", "--ask", "怎麼叫？"]), (0, ["term", "老麵", "--zh", "老麵", "--source", "師傅"]), (0, ["fact", "成立", "2010", "--source", "老闆"]),
                            (0, ["ai", "--tool", "Gemini", "--question", "1", "--mentioned", "no"]), (0, ["lesson", "1", "--state", "2", "--evidence", "說出三件事"]), (0, ["handoff"]), (0, ["panel"]), (0, ["audit", "--wait"]), (0, ["status"]), (0, ["links", "/menu/toast"]), (0, ["moved"]), (0, ["gsc", "--demo"]), (1, ["gsc"]),
+                           (0, ["change"]), (1, ["change", "/menu/toast", "--what", "標題"]), (0, ["change", "/menu/toast", "--what", "照片", "--anyway"]), (0, ["change", "Google 商家檔案", "--what", "類別", "--look", "14"]), (1, ["change", "/gone", "--what", "x"]), (1, ["change", "/about"]), (0, ["change", "google 商家檔案", "--result", "來電變多"]), (1, ["change", "/about", "--result", "x"]),
                            (1, ["page", "https://example.com/"]), (1, ["rule", "(", "--why", "x"])]:
             r = run(tool, *args, cwd=site / "稿件" if args[0] == "voice" else site)
             self.assertEqual(r.returncode, code, f"{args}\n{r.stdout}\n{r.stderr}")
@@ -558,7 +605,7 @@ class EndToEnd(unittest.TestCase):
             self.assertIn(t, html)
         self.assertIn("鮮奶吐司", run(tool, "brief", "/menu/toast", cwd=site).stdout)
         out = run(tool, "status", cwd=site).stdout
-        for want in ("一起做過", "說出三件事", "接下來：第 1 課"):
+        for want in ("一起做過", "說出三件事", "接下來：第 1 課", "改過的頁面", "/menu/toast（"):
             self.assertIn(want, out)
 
         # 工作資料夾裡有第二個網站時，要能指定用哪一個

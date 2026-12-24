@@ -32,6 +32,8 @@ When to look again:
 
 “The description is empty” is something you saw. “Rankings will rise if we fill it in” is not.
 
+Once the change is live, save the card with `change <address> --what "the one thing" --why "what we saw"`. The tool fills in how the page looked before and when to look again. When the day comes, `status` and the dashboard remind you. To judge the result, see “How long changes take” in `modules/coach/search-console.en.md`.
+
 ## Switch between teaching and doing
 
 - The user has real work to finish. When they're in a hurry, deliver the finished text, give the main reason in one sentence, and don't insist on a lesson.

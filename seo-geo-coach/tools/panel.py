@@ -1,6 +1,8 @@
 """產生單一 HTML 進度面板，離線可開。中文和英文都在同一個檔案裡，用右上角的選單切換。"""
 import html
 
+import changes
+import gsc_report
 import i18n
 import store
 from i18n import listed, t, tr
@@ -26,6 +28,10 @@ def next_step(cfg, audit, prog, lessons):
         return t("先檢查網站", "Check the website first"), t("雙擊「1-檢查網站」，或請 AI 執行全站檢查。", "Double-click “1-check-website”, or ask your AI to check the whole site.")
     if audit and audit.get("left"):
         return t("把網站檢查完", "Finish the website check"), t(f"還有約 {audit['left']} 頁。雙擊「1-檢查網站」，或請 AI 再執行一次檢查，會接著做。", f"About {audit['left']} pages to go. Double-click “1-check-website” or ask your AI to run the check again. It will continue.")
+    if due := next((x for x in changes.waiting() if changes.is_due(x)), None):
+        return t(f"回來看改過的頁面：{changes.name(due)}", f"Look again at {changes.name(due)}"), t(
+            f"{due['date']} 改了{due['what']}。{changes.how(due)}看完告訴 AI 結果，或把匯出的檔案給它。",
+            f"You changed this on {due['date']}: {due['what']}. {changes.how(due)} Tell your AI what you see, or give it the exported file.")
     for n, l in enumerate(lessons, 1):
         if prog.get("lessons", {}).get(str(n), {}).get("state", 0) < 3:
             return t(f"第 {n} 課：{l['name']}", f"Lesson {n}: {l['name']}"), t(
@@ -54,11 +60,24 @@ def issues(audit):
     return f'<section><h2>{t("網站問題", "Website issues")}</h2><p class="m">{when}{change}</p><div class="f">{buttons}</div>{"".join(rows)}</section>'
 
 
+def changed(prog):
+    """改過的頁面：等著看的在前面，看過的在後面。"""
+    items = []
+    for x in [*changes.waiting(), *[x for x in prog.get("changes", []) if x["closed"]][-10:][::-1]]:
+        was, now = (x["before"] or {}).get("title"), (x["after"] or {}).get("title")
+        titles = t("。標題：", ". Title: ") + (was or t("沒有", "none")) + " → " + now if x["before"] and now and was != now else ""
+        state = x["result"] if x["closed"] else t("該回來看了", "Time to look again") if changes.is_due(x) else t(f"{x['look']} 回來看", f"Look again on {x['look']}")
+        figures = t("。", ". ") + gsc_report.seen(x) if x.get("seen") else ""
+        items.append(f'<li><b>{e(x["what"])}</b>{link(x["where"]) if x["page"] else e(x["where"])}<span class="m">{e(x["date"] + titles)}</span><span class="r">{e(state + figures)}</span></li>')
+    return f'<section><h2>{t("改過的頁面", "Pages you changed")}</h2><ul class="facts">{"".join(items)}</ul></section>' if items else ""
+
+
 def body(cfg, audit, prog, gsc, ai, geo):
     lessons = store.lessons()
     company = cfg["company"] or t("我的網站", "My website")
     head, text = next_step(cfg, audit, prog, lessons)
     parts = [f'<section class="next"><p class="k">{t("下一步", "Next step")}</p><h2>{e(head)}</h2><p>{e(text)}</p></section>']
+    parts.append(changed(prog))
     if audit:
         parts.append(issues(audit))
 
@@ -118,7 +137,7 @@ def build():
 
 
 TEMPLATE = """<!doctype html><html lang="@@LANG@@"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@@TITLE@@</title>
-<style>:root{--a:#17585f;--t:#23262b;--m:#646b75;--l:#dfe2e6;--b:#f6f7f8}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--b);color:var(--t);font:16px/1.65 "Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}main,.lang{max-width:960px;margin:auto;padding:0 20px}main{padding-bottom:60px}.lang{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding-top:20px;font-size:14px}select{font:inherit;min-height:40px;padding:0 10px;border:1px solid var(--l);border-radius:6px;background:#fff;color:inherit}h1{font-size:26px;margin:0}h2{font-size:20px;margin:0 0 8px}p{margin:4px 0 10px}.m{color:var(--m);font-size:14px}section{background:#fff;border:1px solid var(--l);border-radius:8px;padding:20px;margin-top:18px}.next{background:var(--a);color:#fff;border:0}.next h2{font-size:24px}.k{font-size:14px;margin:0}details{border-top:1px solid var(--l)}summary{display:flex;gap:12px;align-items:center;padding:12px 0;cursor:pointer}summary b{flex:1}summary span{color:var(--m);font-size:14px}summary em{font-style:normal;font-variant-numeric:tabular-nums;min-width:36px;text-align:right}i{font-style:normal;font-size:13px;padding:1px 7px;border-radius:4px;background:#eceef0}.p1{background:var(--a);color:#fff}.p2{background:#d8e8e8;color:#0f4046}details ul{margin:0 0 16px;padding:0;list-style:none;max-height:340px;overflow:auto;font-size:14px}li{padding:6px 0;border-top:1px solid #eef0f2;overflow-wrap:anywhere}li span{display:block;color:var(--m)}a{color:var(--a)}button{font:inherit;font-size:14px;padding:6px 12px;margin:0 8px 10px 0;border:1px solid var(--l);background:#fff;color:inherit;border-radius:6px;cursor:pointer}button.on{border-color:var(--a);color:var(--a)}.s{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:9px 10px 9px 0;border-top:1px solid var(--l);vertical-align:top}th{color:var(--m);border:0;white-space:nowrap}meter{width:90px}.facts{list-style:none;padding:0}.facts b{margin-right:12px}:focus-visible{outline:2px solid var(--a);outline-offset:2px}</style>
+<style>:root{--a:#17585f;--t:#23262b;--m:#646b75;--l:#dfe2e6;--b:#f6f7f8}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--b);color:var(--t);font:16px/1.65 "Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}main,.lang{max-width:960px;margin:auto;padding:0 20px}main{padding-bottom:60px}.lang{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding-top:20px;font-size:14px}select{font:inherit;min-height:40px;padding:0 10px;border:1px solid var(--l);border-radius:6px;background:#fff;color:inherit}h1{font-size:26px;margin:0}h2{font-size:20px;margin:0 0 8px}p{margin:4px 0 10px}.m{color:var(--m);font-size:14px}section{background:#fff;border:1px solid var(--l);border-radius:8px;padding:20px;margin-top:18px}.next{background:var(--a);color:#fff;border:0}.next h2{font-size:24px}.k{font-size:14px;margin:0}details{border-top:1px solid var(--l)}summary{display:flex;gap:12px;align-items:center;padding:12px 0;cursor:pointer}summary b{flex:1}summary span{color:var(--m);font-size:14px}summary em{font-style:normal;font-variant-numeric:tabular-nums;min-width:36px;text-align:right}i{font-style:normal;font-size:13px;padding:1px 7px;border-radius:4px;background:#eceef0}.p1{background:var(--a);color:#fff}.p2{background:#d8e8e8;color:#0f4046}details ul{margin:0 0 16px;padding:0;list-style:none;max-height:340px;overflow:auto;font-size:14px}li{padding:6px 0;border-top:1px solid #eef0f2;overflow-wrap:anywhere}li span{display:block;color:var(--m)}a{color:var(--a)}button{font:inherit;font-size:14px;padding:6px 12px;margin:0 8px 10px 0;border:1px solid var(--l);background:#fff;color:inherit;border-radius:6px;cursor:pointer}button.on{border-color:var(--a);color:var(--a)}.s{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:9px 10px 9px 0;border-top:1px solid var(--l);vertical-align:top}th{color:var(--m);border:0;white-space:nowrap}meter{width:90px}.facts{list-style:none;padding:0}.facts b{margin-right:12px}li .r{color:inherit}:focus-visible{outline:2px solid var(--a);outline-offset:2px}</style>
 <div class="lang"><label for="lang">語言 / Language</label><select id="lang">@@OPTIONS@@</select></div>
 @@VIEWS@@
 <script>

@@ -10,7 +10,7 @@ Adapted from claude-blog's planning, writing, editing, and fact-checking, and cl
 
 ## 2. Gather material
 
-Run `python tools/seo.py brief <address>` for the current state and topic.
+Run `python tools/seo.py brief <address>` for the current state and topic. It saves the old text in `drafts/` under a name containing “before”. Use that file to compare with and to go back to.
 
 Then ask the user for first-hand material, one question at a time, for example:
 - What do customers most often get wrong or leave out before they contact you?
@@ -51,8 +51,8 @@ There is an outline for service pages, product pages, home pages, how-tos, compa
 ## 5. Terms and AI phrasing
 
 1. Ask the user about trade terms you aren't sure of, one at a time, and save the answers with `term`.
-2. Keep a copy of the old draft, then remove AI phrasing with `modules/humanize/guide.en.md`.
-3. Run `check new.txt --before old.txt` to confirm that model numbers, figures and conditions didn't change.
+2. Remove AI phrasing with `modules/humanize/guide.en.md`.
+3. Run `check new.txt --before old.txt` to confirm that model numbers, figures and conditions didn't change. The old file is the one `brief` saved. A new article has none, so save a copy before you remove AI phrasing.
 
 ## 6. Verify
 
@@ -66,9 +66,10 @@ There is an outline for service pages, product pages, home pages, how-tos, compa
 
 ## 7. Publish and look back
 
-- Save the original title, description and text first, so you can restore them.
-- After publishing, run `page <address>` to confirm the change is live.
-- Note the date. About four weeks later, look at impressions, queries and clicks with `gsc`, then keep, change or restore it.
+1. Use `core/platforms.en.md` to tell the user where to paste it.
+2. Once it is live, run `change <address> --what "what you changed" --why "why"`. It confirms that the live page changed, keeps the old and new versions, and sets a date 30 days later to look again. If it sees no change, the page usually hasn't been published or the website cache is still old.
+3. When the day comes, compare the two periods it lists in Search Console, or give the exported file to `gsc`. To decide whether to keep, change or restore the page, see “How long changes take” in `modules/coach/search-console.en.md`.
+4. Record it with `change <address> --result "what you saw and what you decided"`.
 
 ## Other languages
 

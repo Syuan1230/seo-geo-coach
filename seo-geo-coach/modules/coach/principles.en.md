@@ -114,7 +114,7 @@ These break Google's spam policies. In mild cases the page simply gets nowhere. 
 3. Does the person saying it happen to sell it?
 4. If there is data: how many sites, over how long, compared with what? “We did A and it went up” isn't “It went up because of A”.
 
-If you can't answer any of the four, leave it for now. If you want to try it anyway, use one page and write down the date and today's numbers.
+If you can't answer any of the four, leave it for now. If you want to try it anyway, use one page, record it with `change`, and look at the result after 30 days.
 
 ## Exercises
 

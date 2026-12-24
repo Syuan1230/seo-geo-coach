@@ -9,6 +9,7 @@
 - “Check my website”
 - “Here is a file from Search Console. Read it for me”
 - “Our traffic suddenly dropped”, “We're redesigning the site”, “We got a bad review”
+- “Did the page we changed last time get better?”
 - “Where in the admin do I change this?”
 - “I have another website”, plus the address
 
@@ -21,6 +22,8 @@
 **When it suggests a new chat:** Go ahead. It answers faster and mixes things up less. Your progress is saved. Paste “Continue my SEO lessons. Read the handoff first.” into the new chat.
 
 **See your progress:** Open `dashboard.html` in the website folder's `seo-data`. You can switch between English and Chinese at the top right.
+
+**Pages you changed:** Tell your AI when a change is live. It keeps a record and reminds you 30 days later to see whether it worked. The old text is kept in the “drafts” folder, so you can put it back.
 
 **Check the website yourself:** Double-click “1-check-website” in the website folder. Once a month is enough. If it doesn't open, ask your AI to run it. The result is the same.
 

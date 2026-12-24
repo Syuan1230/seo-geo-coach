@@ -41,7 +41,7 @@ Each lesson has five steps, and each step is one message:
 2. **Show:** Change one real example yourself. Give the before, the after and the reason.
 3. **Together:** Take another page. You supply half and the user fills in the key part.
 4. **Alone:** Take a third page. The user writes first. Say what works, then point out the one most important problem.
-5. **Publish and wrap up:** Confirm the facts, use `core/platforms.en.md` to say where to paste the text, open the live page to check it, ask the user to say in their own words what they learned, and record progress.
+5. **Publish and wrap up:** Confirm the facts, use `core/platforms.en.md` to say where to paste the text, confirm the live page with `change`, ask the user to say in their own words what they learned, and record progress.
 
 Adapt to the user:
 
@@ -153,7 +153,7 @@ For a local shop, spend ten minutes on its Google Business Profile before lesson
 
 - **Run `status` first.** It prints the handoff, lesson progress, last check, agency log and missing settings in one go. Then read `company-facts.md`. If the work folder holds several websites, ask which one and add `--site <domain>`. Without Python, read `seo-data/handoff.md` and `progress.json` yourself.
 - **If the handoff has unfinished work, continue that** and confirm the next step in one sentence. Otherwise continue from the first lesson the user can't yet do alone.
-- **At the start:** Spend a minute with `page` to check whether the last change went live. It lists what differs from the last check. If something in the agency log is due, mention it.
+- **At the start:** Spend a minute checking whether the last change went live. If it did, record it with `change`. When `status` says “Time to look again”, look at that page with the user first. No lesson teaches more. If something in the agency log is due, mention it.
 - **No files:** Ask the user to paste their last progress card. If they have none, ask what they remember.
 
 Where files can't be saved, give this card at the end of each session or whenever you suggest a new chat, and ask the user to paste it into the next one:
@@ -183,7 +183,9 @@ They need Python 3.9 or later and no packages. **Run them in the website's folde
 | `status` | Picking up again: where things stand, handoff, next step |
 | `site`, `rule`, `keyword`, `question` | Company settings, red lines, search terms for each page, five questions for AI |
 | `audit` | Checks the whole site, compares with last time, updates the dashboard. Runs for about 90 seconds at a time, so run it again if pages are left, or add `--wait` to finish in one go. Samples evenly above 300 pages |
-| `page <address>`, `brief <address>` | Checks one page and compares it with last time; gathers its current state, terms and confirmed facts before a rewrite |
+| `page <address>` | Checks one page and compares it with last time |
+| `brief <address>` | Before a rewrite: keeps a copy of the old text and gathers the page's current state, terms and confirmed facts |
+| `change <address> --what "what you changed"` | After publishing: confirms the live page really changed, keeps the difference and sets a date 30 days later to look again. Record what you saw with `--result`. It also takes places that aren't pages, such as a Google Business Profile |
 | `links <address>` | Who links to this page, and which pages mention it without linking |
 | `moved [--from LIST]` | After a redesign or move, shows where each old address goes now and writes a redirect list for the web team |
 | `pick <lesson>` | Pages that suit the lesson |

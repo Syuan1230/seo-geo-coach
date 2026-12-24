@@ -92,6 +92,8 @@ In your profile's "Performance" section, look at calls, directions, website clic
 
 Add `?utm_source=google&utm_medium=organic&utm_campaign=gbp` to the website link in your profile, and GA4 can tell who came from the map.
 
+When you change categories, photos or services, record it with `change "Google Business Profile" --what "what you changed"`, then look at these four numbers again after 30 days.
+
 ## What not to do
 
 - Add keywords to the name, use a fake address or open several profiles for one location

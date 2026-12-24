@@ -56,7 +56,7 @@ Run `python tools/seo.py page <address>`, then judge these five things yourself.
 
 ## After a change
 
-- Once it is live, run `page` on that page, then `audit` to compare. Say “done” only when you have seen the change on the live page.
+- Once it is live, run `change <address> --what "what you changed"` to confirm and record it, then `audit` to compare. Say “done” only when you have seen the change on the live page. If you only changed images, links or settings, add `--anyway`.
 - After a redesign, new addresses, or a new platform, run `moved` to see whether each old address leads to the right page. See `core/situations.en.md`.
 
 ## Topics

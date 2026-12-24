@@ -104,9 +104,9 @@ With hundreds of products a fixed pattern beats writing each by hand, as long as
 ## Did it work?
 
 1. Choose a page at positions 3 to 15 with steady impressions and a low click-through rate. Below about a hundred impressions a month you can't tell.
-2. Note the last 28 days of impressions, clicks and position, and the old title.
-3. **Change only the title and description this time.** Leave the content alone.
-4. Once the new title shows in results, wait 28 days and compare equal periods.
+2. **Change only the title and description this time.** Leave the content alone.
+3. Once it is live, run `change <address> --what "title"`. It keeps the old title and lists the two periods to compare 30 days later.
+4. Search a few days later to confirm that results show the new title. If it is still the old one after three weeks, see “Google changed my title” above.
 5. Read CTR together with position. A higher position raises CTR by itself. If nothing improved, try another approach or accept that the content is the problem.
 
 ## Before you hand it over

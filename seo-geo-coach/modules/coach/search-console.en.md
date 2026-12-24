@@ -129,6 +129,14 @@ These come from experience and are not promises. Look for a problem only after t
 | Improved the content | Weeks to a few months | Impressions unchanged after three months: check whether anyone searches for the topic |
 | Moved or changed addresses | Several weeks of ups and downs | Not back after two months: run `moved` to check the redirects |
 
+On the day it goes live, run `change <address> --what "what you changed"`. It sets a date 30 days later and lists the two periods to compare. Then decide like this:
+
+- **CTR is higher and position is about the same:** the title works. Keep it, and write the next one the same way.
+- **More impressions, or new queries:** the added content was right. Read the new queries and decide whether to add another section.
+- **Nothing changed:** after a new title, try another version. After adding content, wait one more month.
+- **It got worse:** check first whether the whole site fell, for example in a quiet season or after a Google update. If only this page fell, put the old text back. `brief` saved it in `drafts/`.
+- **A difference of a few clicks:** you can't conclude anything yet. Record “too little data” and look again next month.
+
 ## Exercises
 
 The user's own data is best. Without any, use `gsc --demo` or these. The answers are for the coach. Let the user go first.

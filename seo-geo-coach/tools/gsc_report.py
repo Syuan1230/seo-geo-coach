@@ -8,10 +8,13 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
+import changes
 import store
-from i18n import t
+from i18n import listed, t
+from site_audit import mark
 
 HEAD = {"clicks": r"click|點擊|点击|クリック", "impressions": r"impression|曝光|展示|表示回数", "position": r"position|排名|順位|掲載"}
+WHOLE = r"^(?:date|日期|日付|期間|period)|search type|搜尋類型|搜索类型|検索タイプ"  # 篩選器裡不影響範圍的兩項
 KINDS = [("page", r"page|網頁|网页|ページ"), ("query", r"quer|查詢|查询|クエリ"), ("date", r"^(?:date|日期|日付)")]
 
 
@@ -67,11 +70,14 @@ def tables(path):
 
 
 def load(path):
-    out = {"query": [], "page": [], "date": [], "ranked": False}
+    out = {"query": [], "page": [], "date": [], "filters": {}, "ranked": False}
     for name, rows in tables(path):
         if len(rows) < 2 or len(rows[0]) < 2:
             continue
         head = rows[0]
+        if re.match(r"filter|篩選|筛选|フィルタ", head[0], re.I):
+            out["filters"] = {r[0]: r[1] for r in rows[1:] if len(r) > 1}
+            continue
         # 點閱率的欄名在部分語言也含「點」，所以先排除
         cols = {k: [i for i, h in enumerate(head) if i and re.search(rx, h, re.I) and not re.search(r"CTR|點閱|点击率|クリック率|rate", h, re.I)] for k, rx in HEAD.items()}
         if not cols["impressions"]:
@@ -82,7 +88,7 @@ def load(path):
             if len(r) < len(head):
                 continue
             one = {"name": r[0], "clicks": number(r[cols["clicks"][0]]) if cols["clicks"] else 0, "impressions": number(r[cols["impressions"][0]]), "position": number(r[cols["position"][0]]) if cols["position"] else 0,
-                   "prev": {"clicks": number(r[cols["clicks"][1]]), "impressions": number(r[cols["impressions"][1]])} if len(cols["clicks"]) > 1 and len(cols["impressions"]) > 1 else None}
+                   "prev": {"clicks": number(r[cols["clicks"][1]]), "impressions": number(r[cols["impressions"][1]]), "position": number(r[cols["position"][1]]) if len(cols["position"]) > 1 else 0} if len(cols["clicks"]) > 1 and len(cols["impressions"]) > 1 else None}
             if kind != "date":
                 out[kind].append(one)
             elif d := day(r[0]):
@@ -127,8 +133,29 @@ def trend(days):
             "fall": {"from": str(worst[1] - timedelta(6)), "to": str(worst[1]), "change": worst[0]} if worst else None}
 
 
+def part_of(filters):
+    """匯出時有篩選網頁、查詢、國家或裝置，就只代表網站的一部分。"""
+    return listed(f"{k} {v}" for k, v in filters.items() if not re.search(WHOLE, k, re.I) or re.search(r"image|video|news|圖片|影片|新聞|图片|视频|新闻|画像|動画|ニュース", v, re.I))
+
+
+def follow(pages):
+    """改過、還沒看結果的頁面。到期而且匯出檔是兩段日期的比較時，把數字存進紀錄。"""
+    data, out = changes.progress(), []
+    by = {mark(x["name"]): x for x in pages}
+    for x in data.get("changes", []):
+        if x["page"] and not x["closed"]:
+            now = by.get(mark(x["where"]))
+            if now and now["prev"] and changes.is_due(x):
+                x["seen"] = {k: [now["prev"][k], now[k]] for k in ("clicks", "impressions", "position")}
+            out.append({**x, "now": now})
+    if any(x.get("seen") for x in out):
+        store.write("progress.json", data)
+    return sorted(out, key=lambda x: x["look"])
+
+
 def analyze(path, save=True):
     d = path if isinstance(path, dict) else load(path)
+    part = part_of(d.get("filters", {}))
     if not d["query"] and not d["page"]:
         raise SystemExit(t("檔案裡找不到查詢或網頁資料。請在 Search Console「成效」頁按「匯出」，選 Excel 或 CSV，再把整個檔案給我。",
                            "The file has no queries or pages. In Search Console, open Performance, choose Export and pick Excel or CSV, then give me the whole file."))
@@ -145,11 +172,14 @@ def analyze(path, save=True):
     near = sorted([x for x in other if 5 <= x["position"] <= 20 and x["impressions"] >= 10], key=lambda x: -x["impressions"])[:15]
     low = sorted([x for x in other + d["page"] if 0 < x["position"] <= 10 and x["impressions"] >= 50 and ctr(x) < 0.01], key=lambda x: -x["impressions"])[:15]
     moved = sorted([x for x in d["page"] if x["prev"] and abs(x["clicks"] - x["prev"]["clicks"]) >= 3], key=lambda x: x["clicks"] - x["prev"]["clicks"])[:10]
+    shift = sorted([x for x in q if x["prev"] and (x["clicks"] != x["prev"]["clicks"] or x["impressions"] != x["prev"]["impressions"])],
+                   key=lambda x: (-abs(x["clicks"] - x["prev"]["clicks"]), -abs(x["impressions"] - x["prev"]["impressions"])))[:10]
     r = {"date": store.now(), "queries": len(q), "impressions": total, "clicks": sum(x["clicks"] for x in q),
          "brand_clicks": sum(x["clicks"] for x in brand), "nonbrand_clicks": sum(x["clicks"] for x in other),
          "small": total < 300, "near": [{**x, "owner": owner(x["name"])} for x in near], "low_ctr": low, "moved": moved,
-         "pages": sorted(d["page"], key=lambda x: -x["impressions"])[:20], "trend": trend(d["date"])}
-    if save:
+         "pages": sorted(d["page"], key=lambda x: -x["impressions"])[:20], "shift": shift, "changed": follow(d["page"]) if save else [], "trend": trend(d["date"]),
+         "part": part, "period": next((v for k, v in d.get("filters", {}).items() if re.match(r"date|日期|日付|期間", k, re.I)), "")}
+    if save and not part:  # 只有一部分的資料不能蓋掉整個網站的
         store.write("latest-gsc.json", r)
     return r
 
@@ -159,8 +189,8 @@ def ai_search(d, save=True):
     whole = d["date"] or d["page"]
     r = {"date": store.now(), "ai": True, "impressions": sum(x["impressions"] for x in whole), "clicks": sum(x["clicks"] for x in whole),
          "from": str(min(x["day"] for x in d["date"])) if d["date"] else "", "to": str(max(x["day"] for x in d["date"])) if d["date"] else "",
-         "pages": sorted(d["page"], key=lambda x: -x["impressions"])[:20], "trend": trend(d["date"])}
-    if save:
+         "pages": sorted(d["page"], key=lambda x: -x["impressions"])[:20], "trend": trend(d["date"]), "part": part_of(d.get("filters", {}))}
+    if save and not r["part"]:
         store.write("latest-ai-search.json", r)
     return r
 
@@ -192,6 +222,7 @@ def ai_markdown(r):
          when + t(f"{r['impressions']:.0f} 次曝光、{r['clicks']:.0f} 次點擊。", f"{r['impressions']:.0f} impressions and {r['clicks']:.0f} clicks."), "",
          t("這是「生成式 AI 成效報表」：只算 Google 的 AI 摘要和 AI 模式，不含 Gemini App 和 ChatGPT。點擊從 2026-12-01 才開始記錄，更早的 0 不代表沒有人點。",
            "This is the Generative AI performance report. It covers AI Overviews and AI Mode in Google Search, not the Gemini app or ChatGPT. Clicks are only recorded from 1 December 2026, so earlier zeros don't mean nobody clicked."), ""]
+    L += part_line(r)
     # 點擊從 2026-12-01 才有，兩段都有紀錄才比
     L += trend_lines(r["trend"], bool(r["to"]) and date.fromisoformat(r["to"]) - timedelta(55) >= date(2026, 12, 1))
     L += [t("## AI 回答裡最常出現的頁面", "## Pages shown most in AI answers"), "", t("| 網頁 | 曝光 | 點擊 |", "| Page | Impressions | Clicks |"), "|---|---:|---:|"]
@@ -202,6 +233,53 @@ def ai_markdown(r):
     return "\n".join(L)
 
 
+def numbers(old, now):
+    """點擊、曝光、點閱率和平均排名；有兩段時寫成改之前 → 改之後。"""
+    ctr = lambda x: x["clicks"] / x["impressions"] if x["impressions"] else 0
+    show = lambda f: f"{f(old)} → {f(now)}" if old else f(now)
+    few = t("。點擊還很少，先看曝光和排名", ". Clicks are still few, so look at impressions and position") if max(now["clicks"], old["clicks"] if old else 0) < 10 else ""
+    parts = [(t("點擊 ", "clicks "), lambda x: f"{x['clicks']:.0f}"), (t("曝光 ", "impressions "), lambda x: f"{x['impressions']:.0f}"), (t("點閱率 ", "CTR "), lambda x: f"{ctr(x):.1%}"), (t("平均排名 ", "position "), lambda x: f"{x['position']:.1f}")]
+    return t("，", ", ").join(name + show(f) for name, f in parts) + few
+
+
+def seen(x):
+    """存在紀錄裡的數字，面板用。"""
+    text = numbers(*({k: v[i] for k, v in x["seen"].items()} for i in (0, 1)))
+    return text[0].upper() + text[1:]
+
+
+def changed_lines(r):
+    """改過的頁面有沒有變化。資料對不上時，說明要怎麼匯出才比得出來。"""
+    if not r.get("changed"):
+        return []
+    L = [t("## 改過的頁面", "## Pages you changed"), ""]
+    for x in r["changed"]:
+        now, due = x["now"], changes.is_due(x)
+        head = f"- {changes.name(x)}{t('（', ' (')}{x['date']}{t('）', ') ')}{x['what']}{t('：', ': ')}"
+        if not due:
+            L.append(head + t(f"{x['look']} 再看，現在還太早", f"look again on {x['look']}, it is too early now"))
+        elif not now:
+            L.append(head + t("這份資料裡沒有這一頁。", "this page is not in the data. ") + changes.how(x))
+        elif not now["prev"]:
+            L.append(head + numbers(None, now) + t("。只有一段期間，看不出差別。", ". There is only one period, so you can't see a difference. ") + changes.how(x))
+        else:
+            a, b, c, e = changes.windows(x)
+            L.append(head + numbers(now["prev"], now))
+            L.append("  - " + t(f"要看這次修改，兩段日期應該是 {a} 到 {b}，對 {c} 到 {e}", f"To judge this change, the two periods should be {a} to {b} against {c} to {e}") + (t(f"。這份檔案寫的是「{r['period']}」", f". This file says “{r['period']}”") if r["period"] else ""))
+    return L + [""]
+
+
+def part_line(r):
+    return [t(f"> 這份資料有篩選：{r['part']}。只代表這一部分，不會蓋掉整個網站的紀錄。", f"> This export is filtered: {r['part']}. It covers only that part and does not replace the record for the whole site."), ""] if r.get("part") else []
+
+
+def shift_lines(rows):
+    if not rows:
+        return []
+    L = [t("## 變化最大的查詢", "## Queries that changed most"), "", t("| 查詢 | 點擊 | 曝光 | 平均排名 |", "| Query | Clicks | Impressions | Position |"), "|---|---|---|---|"]
+    return L + [f"| {x['name']} | " + " | ".join(f"{x['prev'][k]:.{n}f} → {x[k]:.{n}f}" for k, n in (("clicks", 0), ("impressions", 0), ("position", 1))) + " |" for x in rows] + [""]
+
+
 def markdown(r):
     if r.get("ai"):
         return ai_markdown(r)
@@ -210,9 +288,10 @@ def markdown(r):
          t(f"查詢表共 {r['queries']} 個查詢、{r['impressions']:.0f} 次曝光、{r['clicks']:.0f} 次點擊。", f"The query table has {r['queries']} queries, {r['impressions']:.0f} impressions and {r['clicks']:.0f} clicks."),
          t(f"品牌點擊 {r['brand_clicks']:.0f}，**非品牌點擊 {r['nonbrand_clicks']:.0f}**。非品牌比較接近新客。", f"Brand clicks: {r['brand_clicks']:.0f}. **Non-brand clicks: {r['nonbrand_clicks']:.0f}.** Non-brand searches are closer to new customers."), "",
          t("Google 會隱藏部分查詢，所以這裡的總和可能比整站數字小。", "Google hides some queries, so these totals can be smaller than the figures for the whole site."), ""]
+    L += part_line(r)
     if r["small"]:
         L += [t("> 資料量很小，先當線索，不要下結論。", "> There is very little data. Treat it as a hint, not a conclusion."), ""]
-    L += trend_lines(r.get("trend"))
+    L += trend_lines(r.get("trend")) + changed_lines(r) + shift_lines(r.get("shift"))
     L += [t("## 快到第一頁的查詢（平均排名 5–20）", "## Queries close to page one (average position 5–20)"), "",
           t("| 查詢 | 曝光 | 點擊 | 平均排名 | 應該由哪頁負責 |", "| Query | Impressions | Clicks | Position | Page in charge |"), "|---|---:|---:|---:|---|"]
     L += [f"| {x['name']} | {x['impressions']:.0f} | {x['clicks']:.0f} | {x['position']:.1f} | {x['owner'] or t('尚未分配', 'Not assigned')} |" for x in r["near"]] or [f"| {none} | | | | |"]

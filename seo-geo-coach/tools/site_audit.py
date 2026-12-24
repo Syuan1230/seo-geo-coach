@@ -391,7 +391,7 @@ def kind_of(path, types, og, cfg, site=""):
     return "product" if PRODUCT.search(path) else "article" if ARTICLE.search(path) else "page"
 
 
-def extract(site, url, status, html, cfg=None, final=""):
+def extract(site, url, status, html, cfg=None, final="", whole=False):
     p = parse(html)
     text, path = p.main_text, path_of(url)
     links, menu, tel = {}, {}, {}  # 用 dict 保留頁面上的順序
@@ -407,7 +407,7 @@ def extract(site, url, status, html, cfg=None, final=""):
     n = count_words(text)
     return {"site": site, "url": url, "path": path, "status": status, "title": p.title, "description": p.description, "lang": language(p.lang, text or p.title),
             "canonical": urljoin(url, p.canonical) if p.canonical else "", "robots": p.robots, "hreflang": {k: urljoin(url, v) for k, v in p.hreflang.items()},
-            "h1": p.h1, "outline": [list(x) for x in p.outline[:40]], "schema": p.schema_types, "og": p.og.get("type", ""), "name": p.og.get("site_name", ""), "words": n, "text": text[:12000], "frame": p.frame_text[:3000],
+            "h1": p.h1, "outline": [list(x) for x in p.outline[:40]], "schema": p.schema_types, "og": p.og.get("type", ""), "name": p.og.get("site_name", ""), "words": n, "text": text if whole else text[:12000], "frame": p.frame_text[:3000],
             "kind": kind_of(path, p.schema_types, p.og.get("type", ""), cfg or {}, site), "js": p.needs_js or p.scripts > 0 and len(p.links) < 5 and not p.images, "fields": p.fields,
             "final": "" if not final or same_page(final, url) else final, "viewport": p.viewport, "late": sorted(p.late), "platform": platforms.detect(html), "tel": list(tel),
             "no_alt": sum(1 for _, a in p.images if a is None), "images": len(p.images), "links": list(links), "menu": list(menu)}

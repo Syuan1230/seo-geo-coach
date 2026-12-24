@@ -17,6 +17,8 @@ Levels: 0 not started, 1 seen a demo, 2 done together, 3 can do it alone, 4 can 
 
 After each lesson, update the handoff and use the rules in `SKILL.en.md` to decide whether to suggest a new chat.
 
+“More practice” at the end of each lesson is a reserve. Read that section only when the user is stuck, wants more practice or asks a deeper question, and teach it with their own pages. Otherwise don't mention it.
+
 ---
 
 ## Lesson 1: Who is searching
@@ -37,6 +39,8 @@ After each lesson, update the handoff and use the rules in `SKILL.en.md` to deci
 - Can only think of “price”: if the price can be public, show it. If it depends, explain what affects it. Ask “When someone asks for a price, what do you ask them first?” Keep the answer for lesson 3.
 - Can only think of “whether you have what I need”: that is the most important one. Break it into specific items, offer three or four, have them pick two, then open the page and see whether they are there.
 
+**More practice:** “What does the searcher want? (10 terms)” and “Read a page of search results (5 minutes)” in `modules/coach/practice.en.md`. If the user doesn't know what customers search for, see “Where to look” in `modules/writing/keywords.en.md`.
+
 ---
 
 ## Lesson 2: Write only what you can prove
@@ -53,6 +57,8 @@ After each lesson, update the handoff and use the rules in `SKILL.en.md` to deci
 
 **Where people get stuck:** “Everyone writes it like that.” Customers do ask, and having nothing to show costs trust. If the industry has advertising rules, see `core/claims.en.md`.
 
+**More practice:** “Sentences you must check” and “Exercises” in `modules/writing/trust.en.md`. For reviews and paid posts, see “Reviews, testimonials and paid posts” in the same file.
+
 ---
 
 ## Lesson 3: Your first page
@@ -65,7 +71,10 @@ After each lesson, update the handoff and use the rules in `SKILL.en.md` to deci
 - **Alone:** Write the section “What to prepare before you contact us”. The answer from lesson 1, what you ask first, goes here. For things like surcharges, check whether the company is willing to publish them.
 - **Remove AI phrasing:** Ask the user to find one sentence that would be true of any company, and rewrite it together using `modules/humanize/guide.en.md`.
 - **Publish:** Verify it as described in `modules/writing/guide.en.md` and run `check`. If there is an agency, tell them which page will change and when, then publish.
-- **Pass:** Every fact is confirmed, the page is live, and `page` or a browser shows the new content. A draft alone is level 2.
+- **Keep a record:** Once it is live, run `change <address> --what "what you changed"`. It confirms that the live page really changed and sets a date 30 days later to look again.
+- **Pass:** Every fact is confirmed, the page is live, and `change` shows the new content. A draft alone is level 2.
+
+**More practice:** “Home, about and branch pages” or “Service pages” in `modules/writing/articles.en.md`, whichever you are writing. Before you hand it over, go through “Eight gates before you hand it over” in the same file.
 
 ---
 
@@ -77,9 +86,12 @@ After each lesson, update the handoff and use the rules in `SKILL.en.md` to deci
 - **Show:** Put what it is at the front of the title, and the brand and model number at the end. In the description, give the use, one specific detail and the next step. Aim for roughly 60 characters in the title and 150 in the description. That is a rule of thumb to avoid being cut off, not a Google rule.
 - **Together:** Take another page. Offer two or three ways to say what it is, and let the user choose the one customers would use.
 - **Alone:** Take a third page and write a pair without looking at the example.
+- **Publish:** Use `core/platforms.en.md` to say where to paste it, then record it with `change`. Change only the title and description this time, so that you can tell later whether they made the difference.
 - **Pass:** Someone new understands it. The description has a use, a specific detail and a next step. There are no empty words such as “best” or “leading”, and it doesn't repeat another page.
 
 **Note:** Google sometimes rewrites titles and descriptions. Good ones are more likely to be used, but there is no guarantee.
+
+**More practice:** “Which title would you click? (5 minutes)” in `modules/coach/practice.en.md` and “Before and after” in `modules/writing/titles.en.md`. If the search result differs from what you wrote, see “Google changed my title” in `modules/writing/titles.en.md`.
 
 ---
 
@@ -92,8 +104,10 @@ After each lesson, update the handoff and use the rules in `SKILL.en.md` to deci
 - **Together:** Fill in the page in this order: what it is, who it suits, specifications or process, limits, options, price or what affects it, how to buy or book, and related pages. Leave out anything you have no information for.
 - **Alone:** The user writes when it suits and when it doesn't. Saying what it doesn't suit makes the page more believable.
 - **Terms:** Confirm each technical term on the page and save it.
-- **Publish:** Check names, figures, units and alt text for photos. Link to related pages and back from them.
+- **Publish:** Check names, figures, units and alt text for photos. Link to related pages and back from them, then record it with `change`.
 - **Pass:** One page is live, and someone in sales or support agrees it saves them a question.
+
+**More practice:** “Service pages” or “Product and category pages” in `modules/writing/articles.en.md`. Online shops can go on to “Colors, sizes and similar products” in `modules/audit/shop.en.md`, and businesses with premises to “Work on the website at the same time” in `modules/audit/local.en.md`.
 
 ---
 
@@ -110,6 +124,8 @@ After each lesson, update the handoff and use the rules in `SKILL.en.md` to deci
 
 **No access yet, or very little data:** Say plainly that it is too early to conclude anything and go to lesson 7, or run `gsc --demo` and practise with data from an invented bakery.
 
+**More practice:** “Read Search Console with practice data (6 questions)” in `modules/coach/practice.en.md` and “What you see, and what to do” in `modules/coach/search-console.en.md`. To find out whether visits turn into business, see “Decide what to measure” in `modules/coach/analytics.en.md`.
+
 ---
 
 ## Lesson 7: One topic, one page
@@ -119,9 +135,11 @@ After each lesson, update the handoff and use the rules in `SKILL.en.md` to deci
 - **Look:** Open two similar pages from `pick 7`. Ask “Can you see the difference?” If there are no repeats, say that is good news and go straight to internal links.
 - **Show:** There are three options: merge them and redirect one (a 301 sends the old address to the new one), rewrite them for different purposes, or leave them alone. Explain when each one fits.
 - **Together:** Ask the user what really differs between the pages, then choose. Before you redirect, check in Search Console which one gets visits.
-- **Alone:** Plan three internal links to the most important page: from which page, with which words, to where. The words should say what the reader will find, not “click here”.
+- **Alone:** Plan three internal links to the most important page: from which page, with which words, to where. The words should say what the reader will find, not “click here”. Run `links <address>` first to see which pages mention it without linking.
 - **Wrap up:** If someone else has to make the change, write a request with three items at most. For each one give the current state, the result you want, an example address and how you will check it.
 - **Pass:** The user can decide how two pages split the work and say why.
+
+**More practice:** “Two pages after the same term” in `modules/writing/keywords.en.md` and “Internal links: one page at a time” in `modules/audit/links.en.md`. For redirects, see “Redirects and missing pages” in `modules/audit/technical.en.md`.
 
 ---
 
@@ -138,6 +156,8 @@ After each lesson, update the handoff and use the rules in `SKILL.en.md` to deci
 
 **Not worth your time:** an llms.txt for Google, chopping articles into fragments, or paying for “guaranteed AI recommendations”.
 
+**More practice:** “Seven things that really help” and “When AI gets you wrong” in `modules/geo/ai-search.en.md`.
+
 ---
 
 ## Lesson 9: First-hand articles
@@ -148,7 +168,9 @@ After each lesson, update the handoff and use the rules in `SKILL.en.md` to deci
 - **Show:** Turn one remark from a colleague into a paragraph: what happened, why, and how a customer should choose.
 - **Together:** Choose a topic and interview one person with three questions at most, such as “What do customers get wrong most often?”, “When would you advise someone not to buy?” and “How did you handle the last problem?”
 - **Alone:** Follow `modules/writing/guide.en.md` from planning to writing to verifying.
-- **Pass:** At least two details only you know, each with a named source, and the article is live.
+- **Pass:** At least two details only you know, each with a named source, and the article is live. Record it with `change`.
+
+**More practice:** “Learning to write in four pieces” in `modules/writing/articles.en.md` and “Checking outside sources” in `modules/writing/trust.en.md`. Short of topics? See “When you run out of article ideas” in `modules/writing/keywords.en.md`.
 
 ---
 
@@ -156,8 +178,10 @@ After each lesson, update the handoff and use the rules in `SKILL.en.md` to deci
 
 **Idea:** Choose one thing each month, finish it, then look at the result. If you change many things at once, you won't know which one worked.
 
-- **Look:** Open the dashboard and see whether the page you changed last time has moved.
+- **Look:** Open “Pages you changed” on the dashboard and start with the page marked “Time to look again”. Compare the two periods it lists, then record what you saw with `change <address> --result "what you saw, and whether you keep it"`.
 - **Show:** Go through it once: check the website, export Search Console, ask AI the five questions, count enquiries, orders or bookings, see whether the agency did what it promised, then choose one thing.
-- **Together:** Write a record: what you saw, the possible cause, the one thing to do this month, and when to look again.
+- **Together:** Say what you saw, the possible cause and the one thing to do this month. When it is done, record it with `change <address> --what "what you changed" --why "what you saw"`. The date to look again is set for you.
 - **Alone:** Next month the user runs it alone. Answer only when asked.
 - **Pass:** One check is finished without help. After that, review lessons 2, 4 and 5 with new pages to see whether they still know it after seven days.
+
+**More practice:** “Review questions after seven days” and “From symptom to cause (6 made-up cases)” in `modules/coach/practice.en.md`. For how often to look, or when positions suddenly jump, see “How often to look” and “When Google releases an update” in `modules/coach/search-console.en.md`.
