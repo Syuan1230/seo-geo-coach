@@ -1,0 +1,278 @@
+import contextlib
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+import zipfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent.parent
+PACK = BASE / "seo-geo-coach" if (BASE / "seo-geo-coach").is_dir() else BASE
+sys.path.insert(0, str(PACK / "tools"))
+os.environ["SEO_DATA"] = tempfile.mkdtemp()
+import copy_check as c
+import gsc_report as g
+import panel
+import site_audit as s
+import site_profile
+import store
+import textkit as k
+
+
+def page(title, body, desc="這一頁介紹我們的手工麵包種類、價格和預約方式。", h1="標題", head="", wrap="div", lang="zh-Hant"):
+    return (f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><title>{title}</title><meta name="description" content="{desc}">{head}</head>'
+            f'<body><header><nav><a href="/">首頁</a><a href="/about">關於我們</a><a href="/menu/toast">吐司</a><a href="/menu/bagel">貝果</a><a href="/contact.pdf">型錄</a></nav></header>'
+            f"<{wrap}><h1>{h1}</h1>{body}</{wrap}><footer>版權所有 選單文字</footer></body></html>")
+
+
+LONG = "這款吐司用高筋麵粉和鮮奶製作，每天早上六點出爐，適合早餐和三明治。" * 5
+BAKERY = {
+    "/robots.txt": "User-agent: *\nDisallow: /admin",
+    "/": page("小麥日常", LONG + '<img src="a.jpg"><img src="b.jpg" alt="">'),
+    "/about": page("關於小麥日常", "我們有 20 年烘焙經驗，成立於 2010 年。" + LONG, desc="我們有 15 年的經驗，每天現做。"),
+    "/menu/toast": page("A-12", LONG, head='<script type="application/ld+json">{"@type":"Product","name":"鮮奶吐司"}</script>'),
+    "/menu/bagel": page("貝果｜小麥日常", "可以改善失眠", desc="h1{ color:red } 貝果"),
+    "/admin": page("後台", LONG),
+}
+MAKER = {
+    "/robots.txt": "User-agent: *\nAllow: /\nUser-agent: OAI-SearchBot\nDisallow: /\nSitemap: http://HOST/map.xml",
+    "/map.xml": "<sitemapindex><sitemap><loc>http://HOST/p.xml</loc></sitemap></sitemapindex>",
+    "/p.xml": "<urlset>" + "".join(f"<url><loc><![CDATA[http://HOST{p}]]></loc></url>" for p in ("/", "/products/valve", "/products/x-200", "/oem", "/app", "/gone", "/file.pdf")) + "</urlset>",
+    "/": page("Acme Valves", "word " * 80, desc="Brass valves for water systems, made to order.", wrap="main", lang="en"),
+    "/products/valve": page("Brass Ball Valve | Acme Valves", "Durable brass valve for cold water. " * 3, desc="Same text", wrap="main", lang="en"),
+    "/products/x-200": page("X-200", "word " * 80, desc="Same text", wrap="main", lang="en"),
+    "/oem": page("OEM Valve Manufacturer", "", desc="Same text", wrap="main", lang="en"),
+    "/app": '<html><head><title>App</title></head><body><div id="root"></div><script></script><script></script><script></script></body></html>',
+}
+
+
+def getter(site, base="http://x.test"):
+    def get(url, tries=2):
+        p = url[len(base):] or "/"
+        return (200, url, site[p].replace("HOST", "x.test")) if p in site else (404, url, "")
+    return get
+
+
+def fresh(**kw):
+    os.environ["SEO_DATA"] = tempfile.mkdtemp()
+    cfg = {**json.loads(json.dumps(store.EMPTY)), "sites": ["http://x.test"], **kw}
+    store.write("site.json", cfg)
+    return cfg
+
+
+def rules(r):
+    return {(i["rule"], s.path_of(i["url"])) for i in r["issues"]}
+
+
+QUIET = {"log": lambda *_: 0, "delay": 0}
+
+
+class Text(unittest.TestCase):
+    def test_words_width_language(self):
+        self.assertEqual(k.count_words("手工麵包 makes bread"), 6)
+        self.assertEqual(k.width("麵包 A"), 6)
+        self.assertEqual(k.language("en", LONG), "zh")
+        self.assertEqual(k.language("", "これは日本語の文章です。とてもおいしいパンを毎日焼いています。"), "ja")
+        self.assertEqual(k.language("de", "Wir backen jeden Tag " * 10), "de")
+
+    def test_robots(self):
+        r = k.parse_robots("User-agent: GPTBot\nUser-agent: ClaudeBot\nDisallow: /\n\nUser-agent: *\nDisallow: /a\nAllow: /a/b")
+        self.assertFalse(k.robots_allows(r, "ClaudeBot"))
+        self.assertTrue(k.robots_allows(r, "Googlebot", "/a/b/c"))
+        self.assertFalse(k.robots_allows(r, "Googlebot", "/a/c"))
+
+    def test_body_without_main(self):
+        p = k.parse(page("t", "內文在這裡"))
+        self.assertEqual(p.main_text, "內文在這裡")
+        self.assertEqual(p.h1, ["標題"])
+
+    def test_big5(self):
+        self.assertEqual(s.decode("手工麵包".encode("cp950"), "text/html; charset=big5"), "手工麵包")
+
+
+class Audit(unittest.TestCase):
+    def test_crawl_without_sitemap(self):
+        cfg = fresh(brand=["小麥日常"], industries=["food"], page_types={"product": ["/menu/*"]}, type="local")
+        r = s.run(cfg, getter(BAKERY), **QUIET)
+        got = rules(r)
+        self.assertEqual({s.path_of(p["url"]) for p in r["pages"]}, {"/", "/about", "/menu/toast", "/menu/bagel"})
+        for e in [("TITLE_BARE", "/menu/toast"), ("RISK", "/menu/bagel"), ("DESC_CODE", "/menu/bagel"), ("EMPTY", "/menu/bagel"), ("SCHEMA", "/menu/bagel"), ("SCHEMA", "/"), ("ALT", "/")]:
+            self.assertIn(e, got)
+        self.assertIn("CONFLICT", {a for a, _ in got})
+        self.assertNotIn(("TITLE_BARE", "/"), got)
+        self.assertNotIn(("SCHEMA", "/menu/toast"), got)
+        self.assertEqual([i["detail"] for i in r["issues"] if i["rule"] == "ALT"], ["1/2 張沒有"])
+
+    def test_sitemap_and_compare(self):
+        cfg = fresh(company="Acme Valves", type="b2b")
+        r = s.run(cfg, getter(MAKER), **QUIET)
+        got = rules(r)
+        for e in [("THIN", "/products/valve"), ("TITLE_BARE", "/products/x-200"), ("EMPTY", "/oem"), ("JS", "/app"), ("HTTP", "/gone"), ("DUP_DESC", "/oem"), ("BOT", "/robots.txt")]:
+            self.assertIn(e, got)
+        self.assertNotIn("/file.pdf", {s.path_of(p["url"]) for p in r["pages"]})
+        r = s.run(cfg, getter({**MAKER, "/oem": page("OEM Valve Manufacturer", "word " * 60, desc="How our OEM service works.", wrap="main", lang="en")}), **QUIET)
+        self.assertEqual({i["rule"] for i in r["compare"]["fixed"]}, {"EMPTY", "DUP_DESC"})
+        self.assertEqual(r["compare"]["new"], [])
+        self.assertIn("修好", s.markdown(r, cfg))
+        self.assertIn("Acme Valves", s.handoff(r, cfg))
+        self.assertIn("Acme Valves SEO 進度", panel.build().read_text(encoding="utf-8"))
+
+    def test_blocked(self):
+        cfg = fresh()
+        with self.assertRaises(s.Blocked):
+            s.run(cfg, lambda u, tries=2: (403, u, ""), **QUIET)
+        ok = getter(MAKER)
+        r = s.run(cfg, lambda u, tries=2: (403, u, "") if u.endswith("/oem") else ok(u), **QUIET)
+        self.assertEqual((r["refused"], r["partial"]), (1, True))
+        self.assertNotIn(("HTTP", "/oem"), rules(r))
+
+    def test_collected(self):
+        cfg = fresh()
+        files = {"http://x.test" + p: [200, b.replace("HOST", "x.test")] for p, b in MAKER.items()}
+        f = Path(os.environ["SEO_DATA"]) / "seo-pages-x.test.json"
+        f.write_text(json.dumps({"kind": "seo-pages", "site": "http://x.test", "date": "2026-01-01 10:00", "files": files}), encoding="utf-8")
+        r = s.run(cfg, s.collected(cfg["sites"]), **QUIET)
+        self.assertEqual({s.path_of(p["url"]) for p in r["pages"]}, {"/", "/products/valve", "/products/x-200", "/oem", "/app"})
+        self.assertEqual(r["date"], "2026-01-01 10:00")
+
+    def test_denied_promise_is_not_a_promise(self):
+        for text in ("我們不保證排名。", "能保證排名嗎？", "It does not guarantee rankings.", "Can it guarantee rankings?"):
+            self.assertFalse([m for m, _ in c.check(text)["block"]], text)
+        for text in ("我們保證排名。", "不滿意就退費，保證排名第一。", "We guarantee rankings.", "Not sure? We guarantee rankings."):
+            self.assertTrue([m for m, _ in c.check(text)["block"]], text)
+
+    def test_site_in_a_folder(self):
+        self.assertEqual(s.base_of("https://me.github.io/shop/en/"), "https://me.github.io/shop")
+        self.assertEqual(s.base_of("https://www.example.com/tw/about.html"), "https://www.example.com")
+        self.assertEqual(s.base_of("https://example.com/tw/about.html", False), "https://example.com/tw")
+        self.assertTrue(s.same_site("https://me.github.io/shop/a", "https://me.github.io/shop"))
+        self.assertFalse(s.same_site("https://me.github.io/shopping", "https://me.github.io/shop"))
+        cfg = fresh(sites=["http://x.test/shop"])
+        site = {"/robots.txt": "", "/shop/sitemap.xml": "<urlset><loc>http://x.test/shop/</loc><loc>http://x.test/shop/a</loc><loc>http://x.test/other</loc></urlset>", "/shop/": page("小店", LONG), "/shop/a": page("吐司怎麼保存", LONG)}
+        r = s.run(cfg, getter(site), **QUIET)
+        self.assertEqual({(s.path_of(p["url"]), p["kind"]) for p in r["pages"]}, {("/shop/", "home"), ("/shop/a", "page")})
+
+    def test_sampling_keeps_every_group(self):
+        urls = ["http://x.test/"] + [f"http://x.test/blog/{i}" for i in range(500)] + [f"http://x.test/products/{i}" for i in range(20)] + ["http://x.test/about"]
+        got = s.spread(urls, 60)
+        self.assertEqual(len(got), 60)
+        self.assertIn("http://x.test/about", got)
+        self.assertEqual(sum("/products/" in u for u in got), 20)
+
+    def test_profile(self):
+        cfg = fresh(company="小麥日常", industries=["food"], page_types={"product": ["/menu/*"]})
+        s.run(cfg, getter(BAKERY), **QUIET)
+        f, new = site_profile.draft(cfg)
+        self.assertTrue(new)
+        self.assertIn("20 年", f.read_text(encoding="utf-8"))
+        self.assertFalse(site_profile.draft(cfg)[1])
+        for n in range(1, 11):
+            self.assertTrue(site_profile.pick(n))
+        self.assertIn("/menu/bagel", site_profile.pick(3))
+        self.assertTrue(site_profile.voice().exists())
+
+
+class Copy(unittest.TestCase):
+    def test_risks(self):
+        fresh(industries=["food", "furniture"], rules=[{"level": "擋下", "match": "手作", "why": "只有吐司是手作", "unless": "吐司"}])
+        for bad in ["喝了可以降血糖", "這款面霜保證有效", "It relieves back pain.", "The chair is BIFMA certified.", "數量 [待確認：盒數]", "全部手作", "腰痛を軽減します。"]:
+            self.assertTrue(c.check(bad)["block"], bad)
+        for ok in ["吐司是手作的。", "This guide eliminates pain points for editors.", "冷藏可以放三天。"]:
+            self.assertFalse(c.check(ok)["block"], ok)
+        self.assertTrue(c.check("全台第一的麵包店")["fix"])
+
+    def test_style(self):
+        fresh()
+        zh = c.check("在這個快速發展的時代，我們致力於打造優質的服務，不僅美味，更是堅持。")
+        self.assertGreaterEqual(len(zh["style"]), 4)
+        self.assertFalse(c.check("每天早上六點出爐，賣完就休息。")["style"])
+        self.assertTrue(c.check("It ensures comfort, making it an ideal choice for everyone.")["style"])
+        self.assertTrue(c.check("革新的なソリューションです。ぜひ試してみてください。")["style"])
+
+    def test_compare(self):
+        fresh()
+        lost, added = c.compare("X-200 重 5 公斤，不含運費。", "X-200S 重 6 公斤。")
+        for e in ("型號 X-200", "數字 5", "條件字 不"):
+            self.assertIn(e, lost)
+        self.assertIn("數字 6", added)
+        self.assertEqual(c.compare(LONG, LONG), ([], []))
+
+    def test_terms(self):
+        fresh(ask_terms=[{"name": "老麵", "seen": ["酸種"], "ask": "你們叫老麵還是酸種？"}])
+        self.assertEqual(c.check("用酸種發酵")["ask"][0][1], "老麵")
+        store.write("progress.json", {"terms": {"老麵": {"zh": "老麵", "en": "", "ja": "", "avoid": ["酸種"], "source": "師傅", "date": "d"}}})
+        self.assertIn("老麵", c.check("用酸種發酵")["ask"][0][2])
+        self.assertEqual(c.check("用老麵發酵")["ask"], [])
+
+
+class Reports(unittest.TestCase):
+    def test_gsc(self):
+        fresh(brand=["小麥日常", "Wheat Daily"], keywords=[{"page": "/menu/toast", "terms": ["鮮奶吐司"]}])
+        f = Path(os.environ["SEO_DATA"]) / "x.zip"
+        with zipfile.ZipFile(f, "w") as z:
+            z.writestr("查詢.csv", "熱門查詢項目,點擊,曝光,點閱率,排名\n小麥日常,50,60,83%,1\nwheatdaily,5,9,55%,1\n台南 鮮奶吐司,2,300,0.6%,8.2\n".replace("熱門查詢項目", "查詢"))
+        r = g.analyze(f)
+        self.assertEqual((r["brand_clicks"], r["nonbrand_clicks"]), (55, 2))
+        self.assertEqual(r["near"][0]["owner"], "/menu/toast")
+
+
+class EndToEnd(unittest.TestCase):
+    """真的執行安裝和指令，網站用本機的假伺服器。"""
+
+    def test_install_setup_and_commands(self):
+        home, work = Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp()) / "SEO-GEO"
+        env = {k_: v for k_, v in os.environ.items() if k_ != "SEO_DATA"}
+        env.update(PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", HOME=str(home), USERPROFILE=str(home))
+        run = lambda *a, cwd=work.parent: subprocess.run([sys.executable, *map(str, a)], cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8")
+        for _ in range(2):  # 第二次是更新
+            r = run(PACK / "install.py", "--home", home, "--work", work, "--claude", "--force")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue((home / ".claude/skills/seo-geo-coach/SKILL.md").is_file())
+        self.assertTrue((work / "舊版備份").is_dir())
+        self.assertFalse((home / ".agents/skills/seo-geo-coach/tests").exists())
+        tool = home / ".agents/skills/seo-geo-coach/tools/seo.py"
+        self.assertIn("還沒有設定網站", run(tool, "audit", cwd=work).stderr)
+
+        class H(BaseHTTPRequestHandler):
+            def do_GET(self):
+                body = BAKERY.get(self.path)
+                self.send_response(200 if body else 404)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write((body or "").encode())
+
+            def log_message(self, *_):
+                pass
+
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        url = f"http://127.0.0.1:{srv.server_port}"
+        r = run(tool, "setup", url, "--company", "小麥日常", "--type", "local", "--goal", "預約", "--editor", "自己", "--industry", "food", "--page-type", "product=/menu/*", cwd=work)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        site = next(d for d in work.iterdir() if (d / "seo-data").is_dir())
+        for f in ("seo-data/公司資料.md", "seo-data/檢查報告.md", "seo-data/面板.html", "seo-data/常見空話.md", "收集頁面.html", "稿件"):
+            self.assertTrue((site / f).exists(), f)
+        (site / "稿件/a.txt").write_text("吐司每天出爐，賣完為止。", encoding="utf-8")
+        (site / "稿件/b.txt").write_text("吃了可以降血糖。", encoding="utf-8")
+        for code, args in [(0, ["rule", "手作", "--why", "只有吐司"]), (0, ["rule", r"共\s*(\d+)\s*家店", "--number", "店數"]), (0, ["keyword", "/menu/toast", "鮮奶吐司, 台南 吐司"]), (0, ["question", "1", "台南哪裡有推薦的麵包店？"]),
+                           (0, ["page", "/about"]), (0, ["brief", url + "/menu/toast"]), (0, ["pick", "2"]), (0, ["check", "稿件/a.txt"]), (1, ["check", "稿件/b.txt", "--before", "稿件/a.txt"]), (0, ["voice"]),
+                           (0, ["term", "老麵", "--seen", "酸種", "--ask", "怎麼叫？"]), (0, ["term", "老麵", "--zh", "老麵", "--source", "師傅"]), (0, ["fact", "成立", "2010", "--source", "老闆"]),
+                           (0, ["ai", "--tool", "Gemini", "--question", "1", "--mentioned", "no"]), (0, ["lesson", "1", "--state", "2", "--evidence", "說出三件事"]), (0, ["handoff"]), (0, ["panel"]), (0, ["audit"]),
+                           (1, ["page", "https://example.com/"]), (1, ["rule", "(", "--why", "x"])]:
+            r = run(tool, *args, cwd=site / "稿件" if args[0] == "voice" else site)
+            self.assertEqual(r.returncode, code, f"{args}\n{r.stdout}\n{r.stderr}")
+        html = (site / "seo-data/面板.html").read_text(encoding="utf-8")
+        for t in ("小麥日常 SEO 進度", "說出三件事", "成立", "老麵", "修好 <b>0</b>"):
+            self.assertIn(t, html)
+        self.assertIn("鮮奶吐司", run(tool, "brief", "/menu/toast", cwd=site).stdout)
+        srv.shutdown()
+
+
+if __name__ == "__main__":
+    unittest.main()

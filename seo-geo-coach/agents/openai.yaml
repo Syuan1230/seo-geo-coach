@@ -1,0 +1,6 @@
+interface:
+  display_name: "SEO／GEO 教練"
+  short_description: "給一個網址，帶你一邊學、一邊改自己的網站"
+  default_prompt: "用 $seo-geo-coach 帶我開始，或接續上次的進度"
+policy:
+  allow_implicit_invocation: true
