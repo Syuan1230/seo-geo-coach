@@ -257,6 +257,15 @@ class Audit(unittest.TestCase):
         got = s.contacts(ok)
         self.assertTrue(got["phone"] and got["address"] and got["hours"], got)
         self.assertNotIn("CONTACT", {i["rule"] for i in s.check(ok, {}, cfg)})
+        # 英文寫法，而且整段寫在一起
+        text = "We are a small bakery on the corner, next to the park and the old post office, with room for ten people inside. 12 Rian Road, North District, Taichung. Open 10 a.m. to 6 p.m., closed Monday. Phone +886 4 2200 0000."
+        got = s.contacts([s.extract("http://x.test", "http://x.test/visit", 200, page("Visit us", text), cfg)])
+        self.assertEqual(list(got["hours"]), ["Open 10 a.m. to 6 p.m., closed Monday."])
+        self.assertTrue(got["phone"] and got["address"], got)
+        for hours in ("9am-5pm", "Mon to Fri 8:30 am – 5 pm", "11 AM until late", "Open 24 hours", "24 小時營業", "全年無休"):
+            self.assertTrue(s.HOURS.search(hours), hours)
+        for other in ("24 小時內回覆", "Bake at 350 for 20 minutes", "Order by 5 p.m."):
+            self.assertFalse(s.HOURS.search(other), other)
 
     def test_platforms(self):
         for html, want in {'<link href="/wp-content/themes/x/a.css"><script src="/wp-content/plugins/woocommerce/a.js">': "WordPress+WooCommerce", '<img src="https://img.shoplineapp.com/a.jpg">': "SHOPLINE", '<script src="https://cdn.shopify.com/s/files/1/a.js">': "Shopify",
@@ -701,6 +710,7 @@ class EndToEnd(unittest.TestCase):
         for _ in range(2):  # 第二次是更新
             r = run(PACK / "install.py", "--home", home, "--work", work, "--claude", "--force")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("先問使用者的網站網址", r.stdout)
         self.assertTrue((home / ".claude/skills/seo-geo-coach/SKILL.md").is_file())
         self.assertTrue((work / "舊版備份").is_dir())
         self.assertFalse((home / ".agents/skills/seo-geo-coach/tests").exists())
@@ -730,6 +740,14 @@ class EndToEnd(unittest.TestCase):
         out = run(tool, "status", cwd=site).stdout
         for want in ("一起做過", "說出三件事", "接下來：第 1 課", "改過的頁面", "/menu/toast（"):
             self.assertIn(want, out)
+
+        # 已經有網站時再安裝一次是更新：資料留著，不要重新問網址
+        before = (site / "seo-data/progress.json").read_bytes()
+        r = run(PACK / "install.py", "--home", home, "--work", work, "--claude", "--force")
+        self.assertIn(f"原有的網站：{site.name}", r.stdout)
+        self.assertNotIn("先問使用者", r.stdout)
+        self.assertEqual((site / "seo-data/progress.json").read_bytes(), before)
+        self.assertRegex(run(tool, "--version").stdout, r"^\d{4}-\d\d-\d\d$")
 
         # 工作資料夾裡有第二個網站時，要能指定用哪一個
         self.assertEqual(run(tool, "setup", "--no-site", "--company", "日安麵包", cwd=work).returncode, 0)

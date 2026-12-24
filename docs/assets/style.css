@@ -33,7 +33,7 @@ h2{font-size:clamp(27px,3.2vw,40px);line-height:1.25}
 h3{font-size:20px;line-height:1.4}
 :lang(en) :is(h1,h2,h3){font-weight:800}
 :lang(en) h1{line-height:1.05}
-h1 span{display:inline-block}
+:is(h1,h2) span{display:inline-block}
 p{margin:0;text-wrap:pretty}
 .band{padding:clamp(48px,7vw,96px) max(5vw,18px)}
 .in{max-width:1180px;margin:auto}
@@ -121,6 +121,13 @@ p{margin:0;text-wrap:pretty}
 .course li::before{content:counter(n);font:800 30px/1 "Coach Head Latin","Segoe UI",sans-serif;color:var(--pen);padding-top:2px}
 .course p{color:var(--soft);line-height:1.6;margin-top:2px}
 
+/* 面板 */
+.shot{background:var(--marker-soft)}
+.shot .in{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(28px,5vw,72px);align-items:start}
+.shot figure{margin:0}
+.shot img{display:block;width:100%;height:auto;border-radius:6px;background:#f6f7f8;box-shadow:14px 16px 0 #15130a}
+.shot figcaption{font-size:14px;margin-top:30px}
+
 .geo{background:#15130a;color:#fff}
 .geo a{color:var(--marker)}
 .geo p+p{margin-top:16px}
@@ -143,7 +150,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:4px 24px}
 footer nav a{min-height:44px;display:inline-flex;align-items:center}
 
 @media (max-width:900px){
-  .hero .in,.talk .in,.geo .in{grid-template-columns:minmax(0,1fr)}
+  .hero .in,.talk .in,.shot .in,.geo .in{grid-template-columns:minmax(0,1fr)}
   .steps{grid-template-columns:minmax(0,1fr)}
   .steps li,.steps li+li{padding:18px 0;border-left:0}
   .steps li+li{border-top:1px solid var(--line)}
@@ -153,7 +160,8 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
   .top nav{order:3;width:100%}
   .apps dl{grid-template-columns:minmax(0,1fr)}
   .apps dd{border:0;padding-top:0}.apps dt{padding-bottom:0}
-  .serp{transform:none;box-shadow:8px 10px 0 #15130a}
+  .serp{transform:none}
+  .serp,.shot img{box-shadow:8px 10px 0 #15130a}
   .faq details p{padding-inline-end:0}
 }
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}

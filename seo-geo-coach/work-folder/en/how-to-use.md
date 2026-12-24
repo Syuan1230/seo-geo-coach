@@ -28,3 +28,5 @@
 **Check the website yourself:** Double-click “1-check-website” in the website folder. Once a month is enough. If it doesn't open, ask your AI to run it. The result is the same.
 
 **Change the language:** Tell your AI “Switch the interface to Chinese”.
+
+**Get a newer version:** Download the ZIP again from https://syuan1230.github.io/seo-geo-coach/en-us/, drop it into your AI and say “Update this skill”. Your company facts, progress and drafts stay.

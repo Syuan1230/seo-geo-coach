@@ -430,6 +430,7 @@ def switch(lang):
 def parser():
     ap = argparse.ArgumentParser(description=t(__doc__, HELP_EN), formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--site", dest="which", metavar=t("網域", "DOMAIN"), help=t("有好幾個網站時，指定要用哪一個", "which website to use when there are several"))
+    ap.add_argument("--version", action="version", version=store.VERSION, help=t("這一版的日期", "date of this version"))
     sub = ap.add_subparsers(dest="cmd", required=True)
     u = sub.add_parser("setup")
     u.add_argument("url", nargs="*")

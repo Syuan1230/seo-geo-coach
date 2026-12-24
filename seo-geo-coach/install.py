@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """安裝 SEO／GEO 教練技能。只複製檔案，不連網、不安裝軟體。
 
-  python install.py            裝給 ChatGPT 桌面版（Codex）、Gemini CLI、Antigravity
+  python install.py            裝給 ChatGPT 桌面版（Codex）、Google Antigravity、Gemini CLI
   python install.py --claude   同時裝給 Claude
   python install.py --lang en-US   使用英文介面（English interface）
 
@@ -21,6 +21,7 @@ SRC = Path(__file__).resolve().parent
 sys.path.insert(0, str(SRC / "tools"))
 sys.dont_write_bytecode = True
 import i18n
+import store
 from i18n import t
 
 for stream in (sys.stdout, sys.stderr):
@@ -95,8 +96,13 @@ def main():
         print(t("技能檔案已放好，但工具不能執行：", "The skill files are in place, but the tool does not run:") + "\n" + (r.stderr or r.stdout)[-800:])
         return 1
     count = sum(1 for f in skill.rglob("*") if f.is_file())
-    print(t(f"工作資料夾：{work}\n檔案數：{count}\n\n安裝完成。接著讀 {skill / 'SKILL.md'}，照「第一次使用」開始，先問使用者的網站網址。",
-            f"Work folder: {work}\nFiles: {count}\n\nInstalled. Now read {skill / 'SKILL.en.md'} and begin with “First time”: ask for the user's website address."))
+    print(t(f"工作資料夾：{work}\n檔案數：{count}，{store.VERSION} 版\n", f"Work folder: {work}\nFiles: {count}, version {store.VERSION}\n"))
+    if sites := [d.name for d in sorted(work.iterdir()) if (d / store.DATA / "site.json").is_file()]:
+        print(t(f"更新完成。原有的網站：{i18n.listed(sites)}。公司資料、進度和稿件都沒有動。\n接著讀 {skill / 'SKILL.md'} 的「接續上次」，不要重新設定，也不要再問網址。",
+                f"Updated. Existing websites: {i18n.listed(sites)}. Company facts, progress and drafts are untouched.\nNow read “Picking up where you left off” in {skill / 'SKILL.en.md'}. Don't set up again or ask for the address."))
+    else:
+        print(t(f"安裝完成。接著讀 {skill / 'SKILL.md'}，照「第一次使用」開始，先問使用者的網站網址。",
+                f"Installed. Now read {skill / 'SKILL.en.md'} and begin with “First time”: ask for the user's website address."))
     return 0
 
 

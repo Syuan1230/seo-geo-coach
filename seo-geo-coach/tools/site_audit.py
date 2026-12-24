@@ -62,7 +62,7 @@ BRANCH = re.compile(r"分公司|子公司|分店|門市|分部|新廠|[一二三
 
 PHONE = re.compile(r"(?<![\w.-])(?:\+?886[\s()-]{0,3}|\(?0)\d(?:[\s()-]{0,2}\d){7,9}(?![\d-])|(?<![\w.-])\+\d{1,3}[-\s.()]{1,2}\d[\d\s().-]{6,14}\d(?!\d)|\(\d{3}\) ?\d{3}-\d{4}|(?<![\d-])\d{3}-\d{3}-\d{4}(?![\d-])")
 ADDRESS = re.compile(r"(?:[\u4e00-\u9fff]{1,3}[市縣])?[\u4e00-\u9fff]{1,3}[區鄉鎮市][\u4e00-\u9fff\d ]{1,16}(?:路|街|道|段|巷|弄|村|里|鄰)[^\n，。;；]{0,16}?\d+(?:[之-]\d+)?\s?號|\b(?!(?:19|20)\d\d )\d{1,5} [A-Z][\w.' -]{2,30} (?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Ln|Lane|Dr|Drive|Way|Hwy|Pl|Place|Sq|Square)\b|〒\s?\d{3}-\d{4}")
-HOURS = re.compile(r"(?:營業|開放|門診|看診|診療|服務|營運)時[間段]|入住(?:時間)?[^\n]{0,6}\d{1,2}|\bcheck[- ]?in\b[^\n]{0,12}\d|公休|休館|営業時間|定休日|\b(?:opening|business|store|office) hours\b|\bhours:|\b(?:mon|monday|tue|tuesday|daily)\b[^\n]{0,20}\d{1,2}(?::\d{2})? ?(?:am|pm|[-–~])|\d{1,2}[:：]\d{2}\s*(?:am|pm)?\s*[-–—~～至到]\s*\d{1,2}[:：]\d{2}", re.I)
+HOURS = re.compile(r"(?:營業|開放|門診|看診|診療|服務|營運)時[間段]|入住(?:時間)?[^\n]{0,6}\d{1,2}|\bcheck[- ]?in\b[^\n]{0,12}\d|公休|休館|全年無休|24 ?小時(?:營業|開放|服務|看診|急診)|営業時間|定休日|\b(?:opening|business|store|office) hours\b|\bhours:|\b(?:mon|monday|tue|tuesday|daily)\b[^\n]{0,20}\d{1,2}(?::\d{2})? ?(?:am|pm|[-–~])|\d{1,2}[:：]\d{2}\s*(?:am|pm)?\s*[-–—~～至到]\s*\d{1,2}[:：]\d{2}|\d{1,2}(?::\d{2})? ?[ap]\.?m\.?\s*(?:to|until|till|[-–—~])\s*(?:\d{1,2}(?::\d{2})? ?[ap]\.?m|noon|midnight|late)|\bopen 24 hours|\b24/7\b", re.I)
 
 WHO = {"self": ("自己", "You"), "dev": ("網站公司", "Web team"), "both": ("一起", "Together")}
 # 規則：優先度、標題、為什麼、怎麼改、誰做、對應課程
@@ -644,7 +644,7 @@ def contacts(ok):
             out["address"].setdefault(m.group(0).strip(), p["path"])
         for line in text.split("\n"):
             if m := HOURS.search(line):
-                bits = re.split(r"(?<=[。！？；])", line)  # 整段寫在一起時，只取講時間的那幾句
+                bits = re.split(r"(?<=[。！？；])|(?<=[.!?] )(?=[A-Z])", line)  # 整段寫在一起時，只取講時間的那幾句
                 hit = [i for i, x in enumerate(bits) if HOURS.search(x)]
                 said = "".join(bits[hit[0]:hit[-1] + 1]).strip("。 ") if hit else phrase(line, m)
                 if len(said) < 120:

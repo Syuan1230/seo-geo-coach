@@ -1,4 +1,4 @@
-"""改過 seo-geo-coach/ 之後執行：更新收集頁面的書籤、打包 ZIP，並把檔案大小寫進網頁。
+"""改過 seo-geo-coach/ 之後執行：更新收集頁面的書籤、版本日期，打包 ZIP，並把檔案大小和日期寫進網頁。
 
 python scripts/build.py
 """
@@ -6,6 +6,7 @@ import html
 import re
 import urllib.parse
 import zipfile
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,6 +18,8 @@ ZIPS = [("seo-geo-coach.zip", "seo-geo-coach/", 200), ("seo-geo-coach-gemini.zip
 # 上傳技能時各家會拒收的類型，加上信箱會擋的執行檔，所以只放這幾種
 ALLOWED = {".md", ".txt", ".json", ".py", ".html", ".yaml"}
 SITE_PAGES = [ROOT / "docs/index.html", ROOT / "docs/en-us/index.html"]
+SITEMAP = ROOT / "docs/sitemap.xml"
+MONTHS = "January February March April May June July August September October November December".split()
 
 
 def write(path, text):
@@ -47,6 +50,22 @@ def files():
     return names
 
 
+def stamp(names):
+    """內容和上次打包的不同時，把今天（台灣時間）寫成新的版本日期。"""
+    plain = lambda data: re.sub(rb'VERSION = "[\d-]+"', b"", data)
+    name, folder, _ = ZIPS[0]
+    if (DOWNLOAD / name).exists():
+        with zipfile.ZipFile(DOWNLOAD / name) as z:
+            if {n: plain(z.read(n)) for n in z.namelist()} == {folder + n: plain((PACK / n).read_bytes()) for n in names}:
+                return
+    now = datetime.now(timezone(timedelta(hours=8)))
+    store = PACK / "tools/store.py"
+    write(store, re.sub(r'VERSION = "[\d-]+"', f'VERSION = "{now:%Y-%m-%d}"', store.read_text(encoding="utf-8")))
+    for page, text in zip(SITE_PAGES, (f"{now.year} 年 {now.month} 月 {now.day} 日", f"{MONTHS[now.month - 1]} {now.day}, {now.year}")):
+        write(page, re.sub(r'<time datetime="[\d-]+">[^<]*</time>', f'<time datetime="{now:%Y-%m-%d}">{text}</time>', page.read_text(encoding="utf-8")))
+    write(SITEMAP, re.sub(r"<lastmod>[^<]*</lastmod>", f"<lastmod>{now:%Y-%m-%d}</lastmod>", SITEMAP.read_text(encoding="utf-8")))
+
+
 def pack(target, folder, names):
     target.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
@@ -61,6 +80,7 @@ def pack(target, folder, names):
 if __name__ == "__main__":
     bookmark()
     names = files()
+    stamp(names)
     for name, folder, most in ZIPS:
         assert len(names) <= most, f"{name} 有 {len(names)} 個檔案，超過 {most}"
         size = pack(DOWNLOAD / name, folder, names)

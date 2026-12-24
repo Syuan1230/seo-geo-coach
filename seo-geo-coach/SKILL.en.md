@@ -234,3 +234,5 @@ Check the official documents before you recommend something new for Google or an
 
 - Google's guide to generative AI features: https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
 - Structured data Google supports: https://developers.google.com/search/docs/appearance/structured-data/search-gallery
+
+**This skill gets updates too.** When the user asks about a newer version, run `python tools/seo.py --version` to see the date of this one, then compare it with the date at the bottom of https://syuan1230.github.io/seo-geo-coach/en-us/. If the site is newer, ask the user to download the ZIP and hand it to you again. Company facts and progress stay. Don't bring it up unless asked.

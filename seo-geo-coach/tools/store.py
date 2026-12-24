@@ -11,6 +11,7 @@ import launchers
 from i18n import t, tr
 
 ROOT = Path(__file__).resolve().parent.parent
+VERSION = "2026-12-24"  # 打包時由 scripts/build.py 更新
 DATA = "seo-data"
 EMPTY = {"company": "", "brand": [], "sites": [], "type": "", "goal": "", "editor": "", "vendor": "", "market": "", "platform": "", "main_lang": "", "ui": "",
          "industries": [], "page_types": {}, "rules": [], "conflicts": [], "keywords": [], "questions": [], "ask_terms": []}

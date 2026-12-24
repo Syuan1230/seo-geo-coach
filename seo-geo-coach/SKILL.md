@@ -240,3 +240,5 @@ SEO 公司答應的事與日期：
 
 - Google 生成式 AI 指南：https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
 - Google 支援的結構化資料：https://developers.google.com/search/docs/appearance/structured-data/search-gallery
+
+**這份技能也會更新。** 使用者問有沒有新版時，執行 `python tools/seo.py --version` 看現在這一版的日期，再打開 https://syuan1230.github.io/seo-geo-coach/ 比對最下面的更新日期。網站比較新，就請使用者下載壓縮包再交給你一次，公司資料和進度都會留著。沒有人問就不用提。
