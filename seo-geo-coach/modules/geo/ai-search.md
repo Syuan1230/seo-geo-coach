@@ -17,6 +17,8 @@
 
 AI 會把一個問題**拆成好幾個小問題**去搜。有人問「適合八坪套房的除濕機」，它可能分開搜坪數怎麼算、噪音、耗電和價格。所以一頁把一件事講清楚，就有機會被用到，不必一頁回答所有事情。
 
+Google 公開過它怎麼選來源：先用一般的搜尋排名找出網頁，把摘要文字交給模型；最後附哪些連結，看的是相關、品質，還有來源夠不夠多樣。**沒有被收錄，或不能顯示摘要文字的頁面，一定不會被附上。** 健康、金錢這類主題和剛發生的新聞，Google 有時候乾脆不顯示 AI 回答。
+
 ## 各家差在哪裡
 
 | 工具 | 網頁從哪裡來 | 你要做的 | 怎麼看成效 |
@@ -56,8 +58,8 @@ AI 會把一個問題**拆成好幾個小問題**去搜。有人問「適合八�
 ## AI 把你講錯了
 
 1. **看它引用哪一頁。** 沒有附來源時，再問一次「請附上網址」。
-2. 錯在**自己的網站**：改那一頁，兩邊的說法都要改。
-3. 錯在**別人的網站**：寫信請對方更正，附上正確資料的網址。
+2. 錯在**自己的網站**：改那一頁，其他頁有同樣的說法也一起改，再到 Search Console 的「網址審查」按「要求建立索引」，請 Google 重新來看。
+3. 錯在**別人的網站**：寫信請對方更正，附上正確資料的網址。AI 附的是抄你文章的網站時，看 `core/situations.md` 的「內容被別人抄走」。
 4. 找不到來源：在官網的關於我們或常見問題，把正確的事實用一句話寫清楚。例如「我們目前沒有海外分公司。」
 5. 按回答下面的「不喜歡」並說明，Google 的 AI 摘要也有回報的地方。
 6. 四週後用同樣的題目再問三次。
@@ -126,6 +128,7 @@ AI 會把一個問題**拆成好幾個小問題**去搜。有人問「適合八�
 ## 官方說明
 
 - Google 的 AI 搜尋指南 https://developers.google.com/search/docs/fundamentals/ai-optimization-guide ｜生成式 AI 控制設定 https://support.google.com/webmasters/answer/16908024 ｜生成式 AI 報表 https://support.google.com/webmasters/answer/16984139
+- Google 怎麼選來源、講錯時怎麼回報 https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality
 - OpenAI 的爬蟲 https://developers.openai.com/api/docs/bots
 - Bing 的 AI Performance https://blogs.bing.com/webmaster/February-2026/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview
 - 重複提問的研究（SparkToro，2026 年 1 月） https://www.searchenginejournal.com/ai-recommendations-change-with-nearly-every-query-sparktoro/566242

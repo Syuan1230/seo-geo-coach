@@ -17,6 +17,8 @@ Read this to go deeper after lesson 8, when AI gets your company wrong, when you
 
 AI **splits one question into several smaller ones** and searches for each. Asked for “a dehumidifier for a small apartment”, it may look up room size, noise, power use and price separately. So a page that explains one thing clearly has a chance of being used. One page doesn't have to answer everything.
 
+Google has published how it picks sources. It finds pages through ordinary search ranking and gives their snippets to the model. It then chooses which links to show by relevance, quality and variety of sources. **A page that isn't indexed or can't show a snippet is never linked.** For health, money and breaking news, Google sometimes shows no AI answer at all.
+
 ## How the tools differ
 
 | Tool | Where its pages come from | What you do | How to see results |
@@ -56,8 +58,8 @@ Common mismatches: an old address, a former brand name, different founding years
 ## When AI gets you wrong
 
 1. **See which page it cites.** If there is no source, ask again and say “please include links”.
-2. The mistake is on **your own website**: fix that page and any other page that repeats it.
-3. The mistake is on **someone else's website**: ask them to correct it and send the address with the right information.
+2. The mistake is on **your own website**: fix that page and any other page that repeats it. Then use URL Inspection in Search Console and choose Request indexing, so Google reads it again.
+3. The mistake is on **someone else's website**: ask them to correct it and send the address with the right information. If the AI links to a site that copied your article, see “Someone copied your content” in `core/situations.en.md`.
 4. No source can be found: state the correct fact in one sentence on your About page or FAQ. For example, “We have no branches abroad at the moment.”
 5. Use the thumbs-down under the answer and explain. Google's AI Overviews have a feedback option too.
 6. After four weeks, ask the same question three more times.
@@ -126,6 +128,7 @@ The answers are for the coach. Let the user try first.
 ## Official documentation
 
 - Google's guide to AI search https://developers.google.com/search/docs/fundamentals/ai-optimization-guide | Generative AI control https://support.google.com/webmasters/answer/16908024 | Generative AI report https://support.google.com/webmasters/answer/16984139
+- How Google picks sources and how to report mistakes https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality
 - OpenAI's crawlers https://developers.openai.com/api/docs/bots
 - AI Performance in Bing https://blogs.bing.com/webmaster/February-2026/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview
 - The repeated-question study (SparkToro, January 2026) https://www.searchenginejournal.com/ai-recommendations-change-with-nearly-every-query-sparktoro/566242

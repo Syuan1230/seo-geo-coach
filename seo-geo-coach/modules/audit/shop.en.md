@@ -82,7 +82,7 @@ ChatGPT, Gemini and Google's AI Mode all recommend products, and this changes qu
 
 - Put clear specifications, price, stock and who it suits on the product page, so AI has something to compare.
 - Keep Merchant Center up to date. Google's AI uses it.
-- Shopping in ChatGPT was available only to users in the US when we checked in November 2026. Shopify and Etsy sellers are connected automatically, and others can apply.
+- Shopping in ChatGPT is mainly for buyers in the US (checked December 2026). A Shopify store that sells to the US is added automatically, even if the business is based elsewhere. Etsy is connected too, and other sellers can apply. If you don't sell to the US, leave this for later.
 - If someone sells you “AI store listing”, ask which service it connects to, where the official documentation is and which countries it covers.
 
 ## What to measure
@@ -96,7 +96,7 @@ Follow the rules of the places you sell to.
 - **US:** ship within the time you promised, or within 30 days if you gave none, and offer a refund if you can't. Buying fake reviews or hiding that a review was paid for can lead to fines.
 - **UK and EU:** online buyers can generally cancel within 14 days without giving a reason. Exceptions must be stated before they buy. Since June 2026 the EU also requires a clear withdrawal function on the website.
 - **Taiwan:** 7 days to return without a reason, with a short list of exceptions that must be stated before purchase. Alcohol can't be sold online at all.
-- **Japan:** show the total price including tax, such as 1,200円（税込）. Food gets a lower rate for two years from April 2027, so remember to change it. Add a page called 特定商取引法に基づく表記 with your company name, representative, the address you really work from, phone, total price and shipping, payment, delivery time and return terms. This applies to sellers abroad too. If you state no return terms, buyers can return goods within 8 days and pay the postage themselves. The last page before payment must repeat the quantity, total, payment, delivery and how to cancel.
+- **Japan:** show the total price including tax, such as 1,200円（税込）. Consumption tax on food drops from 8% to 1% for two years from April 1, 2027, so remember to update those prices. Add a page called 特定商取引法に基づく表記 with your company name, representative, the address you really work from, phone, total price and shipping, payment, delivery time and return terms. This applies to sellers abroad too. If you state no return terms, buyers can return goods within 8 days and pay the postage themselves. The last page before payment must repeat the quantity, total, payment, delivery and how to cancel.
 - **Everywhere:** show your business name, address and a way to contact you. A “was” price must be a price you really charged. Food, cosmetics, medical products, alcohol and pet products have their own rules. See `core/industries.en.md`.
 
 ## Selling on a marketplace without your own site

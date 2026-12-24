@@ -78,6 +78,12 @@
 
 每個月補兩三張新的真實照片。有活動、公休或新品時再發貼文，不用為了排名每週硬發。
 
+## 用 Gemini 改商家檔案
+
+只管理一間店的人，可以在 Gemini 網頁版直接說「@Google Business Profile 把週一改成公休」。它能改營業時間、電話和連結，起草評論回覆和貼文，也會整理評論重點和成效。送出前自己看過一遍。
+
+條件：已驗證、年滿 18 歲、用個人帳號登入 gemini.google.com，而且紀錄功能開著。管理兩間以上，或用公司、學校帳號，目前不能用。
+
 ## Google 地圖裡的 AI 回答
 
 Google 正在把地圖上的「問與答」換成 AI 回答，依地區和類型陸續開放。答案來自商家檔案、評論、菜單、照片和你的網站。所以：
@@ -121,7 +127,7 @@ Google 正在把地圖上的「問與答」換成 AI 回答，依地區和類型
 
 ## 官方說明
 
-- 排名怎麼來 https://support.google.com/business/answer/7091 ｜檔案規定 https://support.google.com/business/answer/3038177 ｜影片驗證 https://support.google.com/business/answer/14271705
+- 排名怎麼來 https://support.google.com/business/answer/7091 ｜檔案規定 https://support.google.com/business/answer/3038177 ｜影片驗證 https://support.google.com/business/answer/14271705 ｜用 Gemini 管理 https://support.google.com/business/answer/17142585
 - 被停權 https://support.google.com/business/answer/4569145 ｜評論規定 https://support.google.com/contributionpolicy/answer/7400114 ｜詐騙電話 https://support.google.com/business/answer/6212928
 
 教材改編自 seo-coach（MIT），見 `CREDITS.md`。

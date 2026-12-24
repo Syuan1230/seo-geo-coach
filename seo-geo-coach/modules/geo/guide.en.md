@@ -44,6 +44,7 @@ The generative AI performance report in Search Console is free and has been open
 - It shows impressions, clicks, and CTR from AI Overviews and AI Mode, by page, country, date, and device. There are no search queries.
 - Clicks have been recorded only since December 1, 2026. A zero before that doesn't mean nobody clicked, so don't compare it.
 - It leaves out the Gemini app and ChatGPT. For those, only the five questions help.
+- **Which topics AI links to you for:** look at the “Generative AI features” card in the Insights report. Pick a topic that matters to the business but where the share is low, and make it the next page to work on. See “The Generative AI performance report” in `modules/coach/search-console.en.md`.
 - If the report is missing, there are usually too few impressions, or the website is set to be excluded. No report doesn't mean AI never mentioned the company.
 - If the user sees an AI overview citing their site, have them paste the text and address. Record it, then check the cited page for wrong figures.
 

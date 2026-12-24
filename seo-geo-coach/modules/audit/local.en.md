@@ -78,6 +78,12 @@ Words that keep coming up in reviews are your customers' own words. Use them on 
 
 Add two or three new, real photos a month. Post when there is an event, a closure or something new. There's no need to post every week for ranking.
 
+## Editing your profile with Gemini
+
+If you manage just one location, you can tell the Gemini web app something like “@Google Business Profile change Monday to closed”. It can update hours, phone number and links, draft review replies and posts, and sum up your reviews and performance. Read everything before you let it send.
+
+You need a verified profile, to be 18 or over, and to sign in to gemini.google.com with a personal account with History turned on. It isn't available if you manage two or more profiles or use a work or school account.
+
 ## AI answers in Google Maps
 
 Google is replacing the “Questions & answers” section in Maps with AI answers, gradually and depending on country and type of business. They draw on your profile, reviews, menu, photos and website. So:
@@ -121,7 +127,7 @@ The answers are for the coach. Let the user try first.
 
 ## Official documentation
 
-- How local ranking works https://support.google.com/business/answer/7091 | Profile rules https://support.google.com/business/answer/3038177 | Video verification https://support.google.com/business/answer/14271705
+- How local ranking works https://support.google.com/business/answer/7091 | Profile rules https://support.google.com/business/answer/3038177 | Video verification https://support.google.com/business/answer/14271705 | Manage with Gemini https://support.google.com/business/answer/17142585
 - Suspended profiles https://support.google.com/business/answer/4569145 | Review rules https://support.google.com/contributionpolicy/answer/7400114 | Scam calls https://support.google.com/business/answer/6212928
 
 Adapted from seo-coach (MIT). See `CREDITS.en.md`.

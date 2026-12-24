@@ -21,7 +21,7 @@ Read only the section that matches what the user describes. Each one finds out w
    - An update isn't a penalty. Google compared everyone again. Don't rush to change titles or addresses, or delete lots of pages. Deleting content is the last resort.
    - Improvements can show in days or take months, and nobody can promise the old position back.
 
-Core updates in 2026: March 27 to April 8, May 21 to June 2, November 10 to 24, and one that finished around December 18. Google has announced another for January 2027, about how fresh content is and how well it answers longer questions.
+Core updates in 2026: March 27 to April 8, May 21 to June 2, November 10 to 24, and December 2 to 18. A spam update also ran on December 8 and 9. Google has announced another for January 2027, about how fresh content is and how well it answers longer questions.
 
 ## Redesigning, changing platform or changing domain
 

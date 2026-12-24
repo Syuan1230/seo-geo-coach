@@ -34,7 +34,7 @@ An AI overview takes up one position and every link inside it shares that positi
 
 ## How often to look
 
-**Five minutes a week:** Open Insights. If one page is clearly up or down, look at it. If not, you're done.
+**Five minutes a week:** Open the Insights report. If one page is clearly up or down, look at it. If not, you're done.
 
 **Fifteen minutes a month:** Export the last 16 months, run `gsc` and answer in this order:
 
@@ -115,7 +115,18 @@ https://search.google.com/search-console/performance/search-analytics/ai
 - These numbers are already included under “Web” in the main report. Don't add them again.
 - Export it and run `gsc`. The tool recognizes it.
 - Look first at the pages that appear most and check that their figures and conditions are right. AI repeats them.
+- **To see which topics AI links to you for,** open the Insights report and find the “Generative AI features” card. It groups similar searches and tells you roughly what share of the AI answers in each group linked to your site, in five bands from 0–20% to 80–100%. A group needs more than 100 impressions to get this figure, and the original queries aren't shown. Google has been opening it up in stages since December 2026, so you may not have it yet.
 - If you can't see the report, there are usually too few impressions. The site may also be set to exclude generative AI features in Settings. That removes it from AI Overviews and AI Mode, so leave it alone unless the company has really decided to do that.
+
+## When someone suggests connecting Search Console to your AI
+
+You don't need to. One export a month is enough for everything in this guide, and nobody else gets into your account.
+
+If you still want to try it, ask three things first:
+
+1. **Who made it?** As of December 2026, Google hasn't announced an official way to do this. Most guides online use a connection built by another company or an individual.
+2. **What access does it want?** Agree only if the consent screen says “view”. If it says “manage”, or asks for your password, stop.
+3. **How do you take it back?** Go to https://myaccount.google.com/linkedapps, open “Access to your Google Account”, pick the name, then choose See details > Remove access. If you were only trying it out, do this the same day.
 
 ## How long changes take
 
