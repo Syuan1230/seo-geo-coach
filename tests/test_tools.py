@@ -8,8 +8,10 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import zipfile
+from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -20,7 +22,9 @@ os.environ["SEO_DATA"] = tempfile.mkdtemp()
 import copy_check as c
 import gsc_report as g
 import i18n
+import moved
 import panel
+import platforms
 import site_audit as s
 import site_profile
 import store
@@ -94,6 +98,21 @@ class Text(unittest.TestCase):
         self.assertEqual(p.main_text, "內文在這裡")
         self.assertEqual(p.h1, ["標題"])
 
+    def test_broken_html(self):
+        """真實網頁常見的寫法：沒有 </head>、描述寫兩次、多出來的結尾標籤。"""
+        p = k.parse("<html><head><title>麵包</title><meta name=description content=''><meta name=description content='第一段'><meta name=description content='第二段'><body><div><p>內文</span></div><p>還有這段</p>")
+        self.assertEqual((p.title, p.description, p.main_text), ("麵包", "第一段", "內文\n還有這段"))
+        p = k.parse("<head><title>t</title><div>橫幅</div><link rel=canonical href=/a><meta name=viewport content='width=device-width'></head><p>內文</p>")
+        self.assertEqual((p.late, p.viewport), ({"canonical"}, True))
+        p = k.parse("<body><main></main><div><p>" + LONG + "</p></div><footer>頁尾</footer>")
+        self.assertIn("高筋麵粉", p.main_text)
+        self.assertNotIn("頁尾", p.main_text)
+
+    def test_structured_data(self):
+        ld = '<script type="application/ld+json">%s</script>'
+        self.assertEqual(k.parse(ld % '/* <![CDATA[ */{"@graph":[{"@type":["Bakery","Store"]}]}').schema_types, ["INVALID_JSON"])
+        self.assertEqual(k.parse(ld % '<!--{"@graph":[{"@type":["Bakery","Store"],"name":"第一行\n第二行"}]}-->').schema_types, ["Bakery", "Store"])
+
     def test_big5(self):
         self.assertEqual(s.decode("手工麵包".encode("cp950"), "text/html; charset=big5"), "手工麵包")
 
@@ -104,10 +123,10 @@ class Audit(unittest.TestCase):
         r = s.run(cfg, getter(BAKERY), **QUIET)
         got = rules(r)
         self.assertEqual({s.path_of(p["url"]) for p in r["pages"]}, {"/", "/about", "/menu/toast", "/menu/bagel"})
-        for e in [("TITLE_BARE", "/menu/toast"), ("RISK", "/menu/bagel"), ("DESC_CODE", "/menu/bagel"), ("EMPTY", "/menu/bagel"), ("SCHEMA", "/menu/bagel"), ("SCHEMA", "/"), ("ALT", "/")]:
+        for e in [("TITLE_BARE", "/menu/toast"), ("TITLE_BARE", "/"), ("RISK", "/menu/bagel"), ("DESC_CODE", "/menu/bagel"), ("EMPTY", "/menu/bagel"), ("SCHEMA", "/menu/bagel"), ("SCHEMA", "/"), ("ALT", "/"),
+                  ("CONTACT", "/"), ("SITEMAP", "/sitemap.xml"), ("MOBILE", "/about")]:
             self.assertIn(e, got)
         self.assertIn("CONFLICT", {a for a, _ in got})
-        self.assertNotIn(("TITLE_BARE", "/"), got)
         self.assertNotIn(("SCHEMA", "/menu/toast"), got)
         self.assertEqual([i["detail"] for i in r["issues"] if i["rule"] == "ALT"], [{"zh-TW": "1/2 張沒有", "en-US": "1 of 2 images"}])
 
@@ -124,6 +143,112 @@ class Audit(unittest.TestCase):
         self.assertIn("修好", s.markdown(r, cfg))
         self.assertIn("Acme Valves", s.handoff(r, cfg))
         self.assertIn("Acme Valves SEO 進度", panel.build().read_text(encoding="utf-8"))
+
+    def test_new_rules_after_an_update_are_not_new_problems(self):
+        """工具更新後多查的項目，不能說成網站新增的問題。"""
+        cfg = fresh(company="Acme Valves", type="b2b")
+        first = s.run(cfg, getter(MAKER), **QUIET)
+        old = store.read("latest-audit.json", None)
+        old["rules"] = [x for x in old["rules"] if x != "MOBILE"]
+        old["issues"] = [i for i in old["issues"] if i["rule"] != "MOBILE"]
+        store.write("latest-audit.json", old)
+        again = s.run(cfg, getter(MAKER), **QUIET)
+        self.assertIn("MOBILE", {i["rule"] for i in again["issues"]})
+        self.assertEqual((again["compare"]["new"], again["compare"]["fixed"]), ([], []))
+        self.assertEqual(first["rules"], list(s.RULES))
+
+    def test_stops_in_time_and_continues(self):
+        """AI App 會中斷太久的指令，所以時間到就先交出一部分，下次接著做。"""
+        cfg = fresh()
+        site = {"/robots.txt": "", "/sitemap.xml": "<urlset>" + "".join(f"<loc>http://x.test/p{i}</loc>" for i in range(12)) + "</urlset>", "/": page("小麥日常的手工麵包", LONG), **{f"/p{i}": page(f"第 {i} 款麵包的做法", LONG + str(i)) for i in range(12)}}
+        ok, asked = getter(site), []
+
+        def slow(url, tries=2):
+            asked.append(url)
+            time.sleep(0.05)
+            return ok(url)
+
+        a = s.run(cfg, slow, seconds=0.25, **QUIET)
+        self.assertGreater(a["left"], 0)
+        self.assertTrue(a["partial"])
+        asked.clear()
+        b = s.run(cfg, slow, seconds=60, **QUIET)
+        self.assertEqual((b["left"], len(b["pages"])), (0, 13))
+        self.assertLess(sum("/p" in u for u in asked), 12)
+        self.assertFalse((store.data_dir() / s.UNFINISHED).exists())
+
+    def test_redirects(self):
+        cfg = fresh()
+        ok = getter({"/robots.txt": "", "/sitemap.xml": "<urlset><loc>http://x.test/</loc><loc>http://x.test/%E5%90%90%E5%8F%B8</loc><loc>http://x.test/old</loc></urlset>",
+                     "/": page("小麥日常的手工麵包", LONG), "/%E5%90%90%E5%8F%B8": page("鮮奶吐司怎麼保存", LONG), "/new": page("搬到新網址的一頁", LONG)})
+        r = s.run(cfg, lambda u, tries=2: (200, "http://x.test/吐司", ok(u)[2]) if "%E5" in u else (200, "http://x.test/new", ok("http://x.test/new")[2]) if u.endswith("/old") else ok(u), **QUIET)
+        got = rules(r)
+        self.assertIn(("REDIRECT", "/old"), got)  # 中文網址只是編碼不同，不算轉址
+        self.assertEqual([x for x in got if x[0] == "REDIRECT"], [("REDIRECT", "/old")])
+        self.assertIn("/new", {s.path_of(p["url"]) for p in r["pages"]})
+
+    def test_links_and_https(self):
+        cfg = fresh()
+        site = {**BAKERY, "/": page("小麥日常的手工麵包", LONG + '<a href="/gone">舊活動</a>'), "/about": page("關於小麥日常這家店", LONG + '<a href="/gone">舊活動</a>')}
+        r = s.run(cfg, getter(site), **QUIET)
+        link = next(i for i in r["issues"] if i["rule"] == "HTTP" or i["rule"] == "LINK" and "/gone" in i["detail"]["zh-TW"])
+        self.assertIn("404", link["detail"]["zh-TW"])
+        self.assertEqual(s.https_state("http://x.test", lambda u: (200, u, "")), "both")
+        self.assertEqual(s.https_state("http://x.test", lambda u: (0, u, "")), "none")
+        self.assertEqual(s.https_state("https://x.test", lambda u: (200, "https://x.test/", "")), "ok")
+        self.assertEqual(s.https_state("http://localhost:80", None), "ok")
+
+    def test_years_of_a_person_or_branch_are_fine(self):
+        def found(*texts):
+            cfg = fresh(company="日安")
+            return {i["rule"] for i in s.check([s.extract("http://x.test", f"http://x.test/{n}", 200, page(f"介紹第 {n} 頁", x), cfg) for n, x in enumerate(texts)], {}, cfg)}
+
+        self.assertIn("CONFLICT", found("我們有 20 年的烘焙經驗。", "我們有 15 年的烘焙經驗。"))
+        self.assertIn("CONFLICT", found("公司成立於 1998 年。", "民國 90 年成立。"))
+        for texts in [("我們有 20 年的烘焙經驗。", "王醫師有 15 年的臨床經驗。"), ("公司成立於 1998 年。", "台中分公司成立於 2010 年。"), ("公司成立於 1998 年。", "民國 87 年成立。"), ("Founded in 1998.", "Our second factory was founded in 2010.")]:
+            self.assertNotIn("CONFLICT", found(*texts), texts)
+
+    def test_contacts(self):
+        cfg = fresh(type="local")
+        text = "電話：(04) 2234-5678，地址：台中市北區學士路 91 號，營業時間 10:00–19:00。" + LONG
+        ok = [s.extract("http://x.test", "http://x.test/contact", 200, page("聯絡日安麵包", text), cfg)]
+        got = s.contacts(ok)
+        self.assertTrue(got["phone"] and got["address"] and got["hours"], got)
+        self.assertNotIn("CONTACT", {i["rule"] for i in s.check(ok, {}, cfg)})
+
+    def test_platforms(self):
+        for html, want in {'<link href="/wp-content/themes/x/a.css"><script src="/wp-content/plugins/woocommerce/a.js">': "WordPress+WooCommerce", '<img src="https://img.shoplineapp.com/a.jpg">': "SHOPLINE", '<script src="https://cdn.shopify.com/s/files/1/a.js">': "Shopify",
+                           '<img src="https://static.wixstatic.com/a.png">': "Wix", "<p>我們也在 Shopify 開店</p>": ""}.items():
+            self.assertEqual(platforms.detect(html), want)
+        guide = (PACK / "core/platforms.md").read_text(encoding="utf-8")
+        for name in ("SHOPLINE", "CYBERBIZ", "EasyStore", "91APP", "WACA", "Shopify", "WordPress", "Wix", "Squarespace", "Webflow"):
+            self.assertRegex(guide, rf"(?m)^## .*{name}")
+
+    def test_moved_addresses(self):
+        cfg = fresh(company="小麥日常", brand=["小麥日常"])
+        old = {"/": page("小麥日常｜手工麵包", LONG), "/product/1": page("鮮奶吐司｜小麥日常", LONG), "/product/2": page("原味貝果｜小麥日常", LONG), "/product/3": page("肉桂捲｜小麥日常", LONG), "/contact": page("怎麼聯絡我們｜小麥日常", LONG)}
+        menu = "".join(f'<a href="{p}">{p}</a>' for p in old)
+        s.run(cfg, getter({**old, "/": page("小麥日常｜手工麵包", LONG + menu)}), **QUIET)
+        f = next((store.data_dir() / "history").glob("audit-*.json"))
+        f.rename(f.with_name("audit-202601010900.json"))
+        now = {"/": old["/"], "/contact": old["/contact"], "/menu/milk-toast": old["/product/1"], "/menu/cinnamon": page("肉桂捲（每日限量）｜小麥日常", LONG)}
+        s.run(cfg, getter({**now, "/": page("小麥日常｜手工麵包", LONG + "".join(f'<a href="{p}">{p}</a>' for p in now))}), **QUIET)
+        ok, to = getter(now), {"/product/1": "/menu/milk-toast", "/product/2": "/"}
+
+        def get(url):
+            p = to.get(s.path_of(url))
+            return (200, "http://x.test" + p, now[p]) if p else ok(url)
+
+        rows, left = moved.check(cfg, get=get)
+        state = {s.path_of(x["url"]): x for x in rows}
+        self.assertEqual({p: state[p]["state"] for p in old}, {"/": "same", "/contact": "same", "/product/1": "moved", "/product/2": "home", "/product/3": "gone"})
+        self.assertEqual((left, state["/product/3"]["to"]), (0, "http://x.test/menu/cinnamon"))
+        self.assertNotIn("to", state["/product/2"])
+        f = moved.save(rows)
+        self.assertTrue(f.read_bytes().startswith(b"\xef\xbb\xbf"))  # Excel 要靠這個認出中文
+        self.assertIn("/product/3（狀態碼 404） → 建議：/menu/cinnamon", moved.markdown(rows, left, f))
+        with self.assertRaises(SystemExit):
+            moved.check(cfg, get=lambda u: (0, u, ""))
 
     def test_blocked(self):
         cfg = fresh()
@@ -224,6 +349,47 @@ class Reports(unittest.TestCase):
         self.assertEqual(r["near"][0]["owner"], "/menu/toast")
 
 
+    def test_gsc_excel_and_trend(self):
+        """Search Console 匯出的 Excel：文字放在 sharedStrings，日期是數字。"""
+        fresh(brand=["Wheat Daily"])
+        f, last = Path(os.environ["SEO_DATA"]) / "x.xlsx", date(2026, 12, 20)
+        words = ["Top queries", "Clicks", "Impressions", "CTR", "Position", "Date", "sourdough near me"]
+
+        def sheet(rows):
+            cell = lambda n, r_, v: f'<c r="{"ABCDE"[n]}{r_}"' + (f' t="s"><v>{words.index(v)}</v></c>' if isinstance(v, str) else f"><v>{v}</v></c>")
+            return '<worksheet xmlns="x"><sheetData>' + "".join(f'<row r="{i}">' + "".join(cell(n, i, v) for n, v in enumerate(row)) + "</row>" for i, row in enumerate(rows, 1)) + "</sheetData></worksheet>"
+
+        days = [[(last - timedelta(i) - date(1899, 12, 30)).days, 5 if i < 28 else 10, 100, 0.05, 9] for i in range(120)]
+        with zipfile.ZipFile(f, "w") as z:
+            z.writestr("xl/workbook.xml", "<workbook/>")
+            z.writestr("xl/sharedStrings.xml", '<sst xmlns="x">' + "".join(f"<si><t>{w}</t></si>" for w in words) + "</sst>")
+            z.writestr("xl/worksheets/sheet1.xml", sheet([["Date", "Clicks", "Impressions", "CTR", "Position"], *days]))
+            z.writestr("xl/worksheets/sheet2.xml", sheet([["Top queries", "Clicks", "Impressions", "CTR", "Position"], ["sourdough near me", 3, 400, 0.0075, 8.5]]))
+        r = g.analyze(f)
+        self.assertEqual((r["near"][0]["name"], r["trend"]["to"], r["trend"]["now"], r["trend"]["before"]), ("sourdough near me", "2026-12-20", 140, 280))
+        self.assertIn("-50%", g.markdown(r))
+
+    def test_ai_search_report(self):
+        """生成式 AI 成效報表沒有查詢字和排名，要另外處理，不能蓋掉一般的成效。"""
+        fresh()
+        f = Path(os.environ["SEO_DATA"]) / "ai.zip"
+        with zipfile.ZipFile(f, "w") as z:
+            z.writestr("網頁.csv", "熱門網頁,點擊,曝光,點閱率\nhttp://x.test/menu/toast,4,900,0.4%\n")
+            z.writestr("日期.csv", "日期,點擊,曝光,點閱率\n2026-12-01,1,300,0.3%\n2026-12-02,3,500,0.6%\n")
+        r = g.analyze(f)
+        self.assertEqual((r["ai"], r["impressions"], r["clicks"], r["from"]), (True, 800, 4, "2026-12-01"))
+        self.assertIn("/menu/toast", g.markdown(r))
+        self.assertIsNone(store.read("latest-gsc.json", None))
+        self.assertIn("800 次曝光", panel.build().read_text(encoding="utf-8"))
+
+    def test_practice_data(self):
+        for lang in i18n.LANGS:
+            with i18n.using(lang):
+                out = g.markdown(g.demo())
+                self.assertEqual(bool(CHINESE.search(out)), lang == "zh-TW")
+                self.assertIn("%", out)
+
+
 CHINESE = re.compile(r"[\u3400-\u9fff]")
 
 
@@ -239,8 +405,9 @@ class Languages(unittest.TestCase):
             self.assertTrue(en.is_file(), en)
             a, b = (x.read_text(encoding="utf-8") for x in (f, en))
             self.assertEqual(len(re.findall(r"^## ", a, re.M)), len(re.findall(r"^## ", b, re.M)), f"{f.name} 的段落數不同")
-            for path in re.findall(r"`((?:core|modules|sources|references|templates)/[\w./-]+\.md)`", b):
-                self.assertTrue((PACK / path).is_file() or (f.parent / path).is_file() or path.endswith("calques.md"), f"{en.name}: {path}")
+            for text, name in ((a, f.name), (b, en.name)):
+                for path in re.findall(r"`((?:core|modules|sources|references|templates|licenses)/[\w./-]+\.\w+|[A-Z][\w.-]+\.md)`", text):
+                    self.assertTrue((PACK / path).is_file() or (f.parent / path).is_file() or path.endswith("calques.md"), f"{name}: {path}")
 
     def test_every_text_has_both_languages(self):
         for code, (_, *texts, who, _) in s.RULES.items():
@@ -322,11 +489,12 @@ class EndToEnd(unittest.TestCase):
         (site / "gsc.csv").write_text("Top queries,Clicks,Impressions,CTR,Position\nsourdough bakery,2,300,0.6%,8.2\n", encoding="utf-8")
         for args in [["rule", "handmade", "--why", "only toast"], ["keyword", "/menu/toast", "milk toast"], ["question", "1", "Where is a good bakery?"], ["page", "/menu/toast"], ["brief", "/about"], *(["pick", str(n)] for n in range(1, 11)),
                      ["check", "drafts/b.txt", "--before", "drafts/a.txt"], ["voice"], ["term", "starter", "--ask", "What do you call it?"], ["term", "starter", "--en", "starter", "--source", "the baker"], ["fact", "Founded", "2010", "--source", "the owner"],
-                     ["gsc", "gsc.csv"], ["ai", "--tool", "Gemini", "--question", "1", "--mentioned", "no"], ["lesson", "1", "--state", "2", "--evidence", "named three things"], ["handoff"], ["audit"], ["page", "https://example.com/"], ["rule", "(", "--why", "x"]]:
+                     ["gsc", "gsc.csv"], ["gsc", "--demo"], ["ai", "--tool", "Gemini", "--question", "1", "--mentioned", "no"], ["lesson", "1", "--state", "2", "--evidence", "named three things"], ["handoff"], ["audit"], ["status"], ["links", "/menu/toast"], ["moved"],
+                     ["page", "https://example.com/"], ["rule", "(", "--why", "x"]]:
             r = run(tool, *args, cwd=site)
             self.assertNotIn("Traceback", r.stderr, args)
             outputs += [r.stdout, r.stderr]
-        for f in ("audit-report.md", "company-facts.md", "stock-phrases.md", "issues-for-web-team.md", "search-report.md"):
+        for f in ("audit-report.md", "company-facts.md", "stock-phrases.md", "issues-for-web-team.md", "search-report.md", "old-addresses.csv"):
             outputs.append((site / "seo-data" / f).read_text(encoding="utf-8"))
         for out in outputs:
             self.assertFalse(CHINESE.search(out), out)
@@ -373,7 +541,7 @@ class EndToEnd(unittest.TestCase):
         for code, args in [(0, ["rule", "手作", "--why", "只有吐司"]), (0, ["rule", r"共\s*(\d+)\s*家店", "--number", "店數"]), (0, ["keyword", "/menu/toast", "鮮奶吐司, 台南 吐司"]), (0, ["question", "1", "台南哪裡有推薦的麵包店？"]),
                            (0, ["page", "/about"]), (0, ["brief", url + "/menu/toast"]), (0, ["pick", "2"]), (0, ["check", "稿件/a.txt"]), (1, ["check", "稿件/b.txt", "--before", "稿件/a.txt"]), (0, ["voice"]),
                            (0, ["term", "老麵", "--seen", "酸種", "--ask", "怎麼叫？"]), (0, ["term", "老麵", "--zh", "老麵", "--source", "師傅"]), (0, ["fact", "成立", "2010", "--source", "老闆"]),
-                           (0, ["ai", "--tool", "Gemini", "--question", "1", "--mentioned", "no"]), (0, ["lesson", "1", "--state", "2", "--evidence", "說出三件事"]), (0, ["handoff"]), (0, ["panel"]), (0, ["audit"]),
+                           (0, ["ai", "--tool", "Gemini", "--question", "1", "--mentioned", "no"]), (0, ["lesson", "1", "--state", "2", "--evidence", "說出三件事"]), (0, ["handoff"]), (0, ["panel"]), (0, ["audit", "--wait"]), (0, ["status"]), (0, ["links", "/menu/toast"]), (0, ["moved"]), (0, ["gsc", "--demo"]), (1, ["gsc"]),
                            (1, ["page", "https://example.com/"]), (1, ["rule", "(", "--why", "x"])]:
             r = run(tool, *args, cwd=site / "稿件" if args[0] == "voice" else site)
             self.assertEqual(r.returncode, code, f"{args}\n{r.stdout}\n{r.stderr}")
@@ -381,6 +549,52 @@ class EndToEnd(unittest.TestCase):
         for t in ("小麥日常 SEO 進度", "說出三件事", "成立", "老麵", "修好 <b>0</b>"):
             self.assertIn(t, html)
         self.assertIn("鮮奶吐司", run(tool, "brief", "/menu/toast", cwd=site).stdout)
+        out = run(tool, "status", cwd=site).stdout
+        for want in ("一起做過", "說出三件事", "接下來：第 1 課"):
+            self.assertIn(want, out)
+
+        # 工作資料夾裡有第二個網站時，要能指定用哪一個
+        self.assertEqual(run(tool, "setup", "--no-site", "--company", "日安麵包", cwd=work).returncode, 0)
+        self.assertNotEqual(run(tool, "status", cwd=work).returncode, 0)
+        self.assertIn("# 日安麵包", run(tool, "--site", "日安麵包", "status", cwd=work).stdout)
+        srv.shutdown()
+
+    def test_start_without_a_website(self):
+        """還沒有網站也能開始，網站上線後接著用同一個資料夾。"""
+        home, work, run = installed()
+        self.assertEqual(run(PACK / "install.py", "--home", home, "--work", work, "--force").returncode, 0)
+        tool = home / ".agents/skills/seo-geo-coach/tools/seo.py"
+        self.assertEqual(run(tool, "setup", cwd=work).returncode, 1)
+        r = run(tool, "setup", "--no-site", "--company", "日安麵包", "--type", "local", "--goal", "來店", cwd=work)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        site = work / "日安麵包"
+        self.assertTrue((site / "seo-data/公司資料.md").is_file() and (site / "稿件").is_dir())
+        self.assertFalse((site / "收集頁面.html").exists())
+        self.assertEqual(run(tool, "lesson", "1", "--state", "3", "--evidence", "說得出三件事", cwd=site).returncode, 0)
+        r = run(tool, "audit", cwd=site)
+        self.assertEqual((r.returncode, "Traceback" in r.stderr), (1, False))
+        srv, url = serve(BAKERY)
+        r = run(tool, "setup", url, "--folder", "日安麵包", cwd=work)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual([d.name for d in work.iterdir() if (d / "seo-data").is_dir()], ["日安麵包"])
+        self.assertTrue((site / "收集頁面.html").is_file())
+        self.assertIn("說得出三件事", run(tool, "status", cwd=site).stdout)
+        srv.shutdown()
+
+    def test_double_click_files(self):
+        """雙擊用的小程式要真的能執行；路徑有空格和中文也一樣。"""
+        home, work, run = installed()
+        self.assertEqual(run(PACK / "install.py", "--home", home, "--work", work, "--force").returncode, 0)
+        srv, url = serve(BAKERY)
+        tool = home / ".agents/skills/seo-geo-coach/tools/seo.py"
+        self.assertEqual(run(tool, "setup", url, "--folder", "我的 麵包店", cwd=work).returncode, 0)
+        site = next(d for d in work.iterdir() if (d / "seo-data").is_dir())
+        (site / "seo-data/面板.html").unlink()
+        f = next(site.glob("2-更新面板.*"))
+        env = {**os.environ, "SEO_QUIET": "1", "HOME": str(home), "USERPROFILE": str(home)}
+        r = subprocess.run(["cmd", "/c", str(f)] if os.name == "nt" else [str(f)], cwd=home, env=env, capture_output=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue((site / "seo-data/面板.html").is_file())
         srv.shutdown()
 
 

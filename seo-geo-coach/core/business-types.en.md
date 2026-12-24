@@ -42,7 +42,8 @@ Start with an important page that lesson 1 found empty or thin. If there is none
 
 - **local:** Create the Google Business Profile first, with photos, services and opening hours. You can be found from there without waiting for a website.
 - **Other types:** Plan four pages: home, main product or service, about, and contact or buy. Write the text with lessons 1 to 3, then look for a platform or web company. Ask for these: you can edit titles, descriptions, addresses and text yourself; there is a sitemap; you can export the content; you own the domain and the accounts.
-- Don't run `setup` yet. Keep progress on the progress card, and set it up once the website is live.
+- Run `setup --no-site --company NAME` to create the folder. Lessons and records work as usual. When the website is live, run `setup <address> --folder <the same folder name>` and your progress carries on.
+- For choosing a platform and buying a domain, see “No website yet” in `core/situations.en.md`.
 
 ## Five questions for AI (lesson 8)
 

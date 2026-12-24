@@ -38,10 +38,13 @@ When to look again:
 - Don't use `seo-progress.md`. Progress is kept in `seo-data/progress.json`.
 - Don't use the original's opening, author introduction, update check or GA4 course unless the user asks.
 
-## Two ways to look at Search Console
+## Reading Search Console
 
-1. **Lesson 6 uses the exported file.** Export a CSV from Performance in Search Console and run `python tools/seo.py gsc <ZIP>`. No setup needed.
-2. **Install the dashboard only for weekly use.** In `modules/coach/`, run `node assets/gsc-tools/gsc.mjs serve` and open `http://127.0.0.1:8791/`. It needs Node 18 or later and a read-only Google key. Setup is in `references/65-gsc-api-setup.md`. Never paste the key into a chat. Without data you can practise with the sample data in the dashboard.
+On the Performance page, choose Export, pick Excel or CSV, and give the whole file to your AI. It runs `python tools/seo.py gsc <file>`. No key and no setup.
+
+- **Choose 16 months of data,** so you can compare with last year and see the week a drop began.
+- **The Generative AI performance report** exports the same way, and the tool recognises it.
+- **No access or no data yet?** Practise with `gsc --demo`, which uses an invented bakery.
 
 ## Which file helps with what
 

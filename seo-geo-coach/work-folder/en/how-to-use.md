@@ -8,6 +8,8 @@
 - “This sounds like AI. Make it natural”
 - “Check my website”
 - “Here is a file from Search Console. Read it for me”
+- “Our traffic suddenly dropped”, “We're redesigning the site”, “We got a bad review”
+- “Where in the admin do I change this?”
 - “I have another website”, plus the address
 
 **One folder for each website:** The folder is named after the domain. Progress, audit results and drafts are inside, only on your computer. Updating the skill doesn't delete them.
@@ -20,6 +22,6 @@
 
 **See your progress:** Open `dashboard.html` in the website folder's `seo-data`. You can switch between English and Chinese at the top right.
 
-**Check the website yourself:** Double-click “1-check-website” in the website folder. Once a month is enough. The first time on a Mac, if the system can't verify the developer, right-click the file and choose Open, or ask your AI to run it.
+**Check the website yourself:** Double-click “1-check-website” in the website folder. Once a month is enough. If it doesn't open, ask your AI to run it. The result is the same.
 
 **Change the language:** Tell your AI “Switch the interface to Chinese”.

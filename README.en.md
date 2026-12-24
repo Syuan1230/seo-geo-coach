@@ -12,7 +12,7 @@ Lessons, audit reports, file names and the dashboard come in English and Traditi
 2. Drop it into your AI chat and say "Install this skill".
    - **ChatGPT:** choose Codex in the desktop app.
    - **Claude:** choose Code in the desktop app, or upload the ZIP under Customize > Skills.
-   - **Gemini:** use Google Antigravity. The web app can run the lessons too, but you attach the ZIP again each time.
+   - **Gemini:** at gemini.google.com, open Settings > Skills and upload the [Gemini version](https://syuan1230.github.io/seo-geo-coach/download/seo-geo-coach-gemini.zip), or install it with Gemini CLI or Google Antigravity.
 3. Paste your website address.
 
 ## What it does
@@ -22,7 +22,9 @@ Lessons, audit reports, file names and the dashboard come in English and Traditi
 - **Writing:** removes AI phrasing while checking that model numbers and figures stay the same, in English, Chinese and Japanese.
 - **GEO:** records whether AI mentions you or gets something wrong, using five questions your customers would ask.
 - **SEO agencies:** puts jargon, reports and quotes into plain words and drafts a reply.
-- **Search Console:** reads your exported file and says which page to work on.
+- **Search Console:** reads your exported file, including the new Generative AI report, and says which page to work on.
+- **Where to change things:** menu paths for Shopify, WordPress, Wix, Squarespace, Webflow, SHOPLINE, CYBERBIZ, EasyStore and other platforms.
+- **When something goes wrong:** step-by-step help for falling traffic, a redesign or move, pages Google can't find, a hacked site, bad reviews, or no website yet. After a redesign it checks where every old address goes now.
 
 It does not guarantee rankings and never edits your website by itself. Progress and audit results stay in `Documents/SEO-GEO` on your computer.
 
@@ -39,4 +41,4 @@ python install.py --lang en-US --claude   # also installs for Claude
 
 ## License
 
-MIT. The teaching material is adapted from eight MIT-licensed open source projects, listed with the changes in [CREDITS.en.md](seo-geo-coach/CREDITS.en.md). Keep the credits files and `licenses/` when you share or modify the skill. The original authors did not take part in or endorse this project. Website fonts are under the SIL Open Font License, see [OFL.txt](docs/assets/fonts/OFL.txt).
+MIT. The teaching material is adapted from eight MIT-licensed open source projects, listed with the changes in [CREDITS.en.md](seo-geo-coach/CREDITS.en.md). Keep the credits files and `licenses/third-party.txt` when you share or modify the skill. The original authors did not take part in or endorse this project. Website fonts are under the SIL Open Font License, see [OFL.txt](docs/assets/fonts/OFL.txt).

@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 import copy_check
 import store
 from i18n import listed, t, tr
-from site_audit import grouped
+from site_audit import PAGED, contacts, grouped, is_bare, mark, phrase
 
 ABOUT = re.compile(r"about|company|profile|story|brand|關於|公司|品牌|会社|概要", re.I)
 KIND = {"home": ("首頁", "Home page"), "list": ("列表頁", "List page"), "product": ("產品頁", "Product page"), "article": ("文章", "Article"), "page": ("一般頁面", "General page"), "util": ("購物車、隱私權等功能頁", "Cart, privacy and similar pages")}
@@ -16,7 +16,7 @@ def pages():
     a = store.read("latest-audit.json", None)
     if not a:
         raise SystemExit(t("還沒檢查過網站。先執行 audit。", "The website has not been checked yet. Run audit first."))
-    return a, [p for p in a["pages"] if p["status"] == 200]
+    return a, [p for p in a["pages"] if p["status"] == 200 and not p.get("moved")]
 
 
 def claims(ok, limit=30):
@@ -26,37 +26,73 @@ def claims(ok, limit=30):
     for p in order[:40]:
         for s in copy_check.sentences(p["description"] + "\n" + p["text"]):
             kinds = [k for k, rx in copy_check.CLAIMS if k != copy_check.COMPARISON and re.search(rx, s, re.I)]
-            mark = re.sub(r"\W+", "", s.lower())[:60]
-            if kinds and mark not in seen and 6 < len(s) < 260:
-                seen.add(mark)
+            gist = re.sub(r"\W+", "", s.lower())[:60]
+            if kinds and gist not in seen and 6 < len(s) < 260:
+                seen.add(gist)
                 out.append((s, listed(tr(k) for k in kinds), p["path"]))
     return out[:limit]
 
 
 def draft(cfg):
-    """第一次設定時寫出公司資料草稿；已經有就不覆蓋。"""
+    """第一次設定時寫出公司資料草稿；已經有就不覆蓋。還沒有網站時，留下要問的項目。"""
     f = store.doc("company")
     if f.exists():
         return f, False
-    a, ok = pages()
-    kinds = Counter(p["kind"] for p in ok)
-    clash = [i for i in a["issues"] if i["rule"] == "CONFLICT"]
-    name = cfg["company"] or urlsplit(cfg["sites"][0]).netloc
+    web = bool(store.read("latest-audit.json", None))
+    a, ok = pages() if web else (None, [])
+    name = cfg["company"] or (urlsplit(cfg["sites"][0]).netloc if cfg["sites"] else t("我的公司", "My company"))
     L = [t(f"# {name}｜公司資料", f"# {name}: company facts"), "",
          t(f"來源是 {a['date']} 的官網。這是「網站上的說法」，**不等於已確認**。確認過的值用 `fact` 指令記下來，以那邊為準。",
-           f"Taken from the website on {a['date']}. This is what the website says, **not what has been confirmed**. Save confirmed values with `fact`. Those come first."), "",
-         t("## 公司是做什麼的", "## What the company does"), "", t("（由 AI 讀完首頁、公司介紹和主要產品後填寫，請使用者確認）", "(AI fills this in after reading the home page, company page and main products, then asks the user to confirm)"), "",
+           f"Taken from the website on {a['date']}. This is what the website says, **not what has been confirmed**. Save confirmed values with `fact`. Those come first.") if web else
+         t("還沒有網站，所以由 AI 一次問一題，把答案寫在這裡。確認過的值用 `fact` 指令記下來，以那邊為準。",
+           "There is no website yet, so AI asks one question at a time and writes the answers here. Save confirmed values with `fact`. Those come first."), "",
+         t("## 公司是做什麼的", "## What the company does"), "", t("（由 AI 讀完首頁、公司介紹和主要產品後填寫，請使用者確認）", "(AI fills this in after reading the home page, company page and main products, then asks the user to confirm)") if web else "", "",
          t("- 賣什麼、賣給誰：", "- What it sells and to whom:"), t("- 客人怎麼成交（詢價、下單、預約、來店）：", "- How customers buy (quote, order, booking, visit):"),
          t("- 和同業最不一樣、別人抄不走的一到三件事：", "- One to three things competitors can't copy:"), t("- 每筆生意大概要多久決定：", "- How long customers take to decide:"), "",
-         t("## 網站現況", "## The website now"), "", listed(f"{tr(KIND[k])} {n}" for k, n in kinds.most_common()), "",
-         t("## 網站上寫過、使用前要確認的說法", "## Claims on the website to confirm before use"), "", t("| 說法 | 類型 | 出現在 |", "| Claim | Kind | Where |"), "|---|---|---|"]
-    L += [f"| {s.replace('|', '／')} | {k} | `{p}` |" for s, k, p in claims(ok)] or [t("| 沒有找到帶數字或認證的句子 | | |", "| No sentences with figures or certificates found | | |")]
-    L += ["", t("## 網站自己互相矛盾的地方", "## Where the website contradicts itself"), ""]
-    L += [f"- {tr(i['detail'])} (`{urlsplit(i['url']).path}`)" for i in clash] or [t("- 工具沒有找到。AI 讀頁面時看到再補上。", "- The tool found none. AI adds any it notices while reading.")]
+         t("## 聯絡資料", "## Contact details"), "", t("名稱、地址、電話和營業時間，在網站、Google 商家檔案、社群都要寫得一模一樣。", "Name, address, phone and hours should read exactly the same on the website, Google Business Profile and social media."), ""]
+    got = contacts(ok)
+    for zh, en, k in (("電話", "Phone", "phone"), ("地址", "Address", "address"), ("營業時間", "Opening hours", "hours")):
+        L.append(t(f"- {zh}：", f"- {en}: ") + (listed(f"{v} (`{p}`)" for v, p in list(got[k].items())[:6]) or (t("網站文字裡沒有找到", "not found in the website text") if web else "")))
+    if web:
+        kinds = Counter(p["kind"] for p in ok)
+        L += ["", t("## 網站現況", "## The website now"), "", listed(f"{tr(KIND[k])} {n}" for k, n in kinds.most_common()) + (t(f"。架站平台：{a['platform']}", f". Built with {a['platform']}") if a.get("platform") else ""), "",
+              t("## 網站上寫過、使用前要確認的說法", "## Claims on the website to confirm before use"), "", t("| 說法 | 類型 | 出現在 |", "| Claim | Kind | Where |"), "|---|---|---|"]
+        L += [f"| {s.replace('|', '／')} | {k} | `{p}` |" for s, k, p in claims(ok)] or [t("| 沒有找到帶數字或認證的句子 | | |", "| No sentences with figures or certificates found | | |")]
+        L += ["", t("## 網站自己互相矛盾的地方", "## Where the website contradicts itself"), ""]
+        L += [f"- {tr(i['detail'])} (`{urlsplit(i['url']).path}`)" for i in a["issues"] if i["rule"] == "CONFLICT"] or [t("- 工具沒有找到。AI 讀頁面時看到再補上。", "- The tool found none. AI adds any it notices while reading.")]
     L += ["", t("## 不能寫錯的事", "## Things we must not get wrong"), "", t("（由 AI 整理兩到五條，請使用者確認，再用 `rule` 指令加進檢查。寫法參考技能的 `core/claims.md`）", "(AI lists two to five, asks the user to confirm, then adds them with `rule`. See `core/claims.en.md` in the skill)"), "",
           t("## 說話的方式", "## How the company talks"), "", t("（由 AI 依 `modules/humanize/guide.md` 的「這家公司的聲音」整理）", "(AI fills this in from “The company's voice” in `modules/humanize/guide.en.md`)"), ""]
     f.write_text("\n".join(L), encoding="utf-8")
     return f, True
+
+
+def links(cfg, url):
+    """這一頁有誰連過來、哪些頁面提到它卻還沒連。第 7 課規劃站內連結用。"""
+    a, ok = pages()
+    want = mark(url)
+    me = next((p for p in ok if mark(p["url"]) == want), None)
+    if not me:
+        raise SystemExit(t("上次檢查沒有這一頁。先執行 audit。", "This page was not in the last check. Run audit first."))
+    others = [p for p in ok if p is not me and p["kind"] != "util" and not PAGED.search(p["path"])]
+    inbound = [p for p in others if want in {mark(u) for u in p["links"]}]
+    menu = any(want in {mark(u) for u in p.get("menu", [])} for p in ok)
+    terms = [w for k in cfg["keywords"] if k["page"].rstrip("/") == me["path"].rstrip("/") for w in k["terms"]]
+    names = [x for x in re.split(r"\s*[|｜–—:：]\s*|\s+-\s+", me["title"]) if x and not is_bare(x, [*cfg["brand"], cfg["company"], me["name"]])][:1]
+    ideas = []
+    for p in others:
+        if p in inbound:
+            continue
+        for w in dict.fromkeys([*terms, *me["h1"][:1], *names]):
+            m = re.search(r"\W{0,3}".join(re.escape(x) for x in w.split()), p["text"], re.I) if len(w) > 1 else None
+            if m:
+                ideas.append((p, phrase(p["text"], m)[:90]))
+                break
+    L = [f"# {me['url']}", "", t(f"- 內文連過來的頁面：{len(inbound)} 頁", f"- Pages whose text links here: {len(inbound)}") + (t("。選單裡有這一頁", ". It is in the menu") if menu else t("。選單裡沒有這一頁", ". It is not in the menu"))]
+    L += [f"  - {p['url']}" for p in inbound[:8]]
+    L += ["", t("## 提到這個主題，但還沒連過來", "## Pages that mention the topic but don't link here"), ""]
+    L += [f"- {p['url']}" + t(f"：「{said}」", f": “{said}”") for p, said in ideas[:12]] or [t("- 沒有找到。先用 keyword 記下這一頁負責的字，再試一次；或從最相關的產品頁、文章加一句再連。", "- None found. Save the terms for this page with keyword and try again, or add a sentence with a link on the closest product page or article.")]
+    L += ["", t("選真的對讀的人有幫助的兩三頁就好。連結文字寫出會看到什麼，不要只寫「點這裡」。", "Choose two or three pages where the link really helps the reader. Say what they will see, not “click here”.")]
+    return "\n".join(L)
 
 
 def pick(number):
@@ -82,8 +118,8 @@ def pick(number):
         2: [(t("說法有風險或互相矛盾", "Risky or contradictory claims"), hit("RISK", "CONFLICT")), (t("寫了最多數字和宣稱的頁", "Pages with the most figures and claims"), ((p["url"], t(f"約 {n} 處要證明", f"about {n} things to prove")) for n, p in dense if n))],
         3: [(t("有標題但沒內容", "Title but no content"), hit("EMPTY")), (t("內容最少的一般頁面，可能要重寫", "General pages with the least text, which may need rewriting"), kind("page", rich=False))],
         4: [(t("標題太空、重複，或描述有問題", "Vague or repeated titles, or problem descriptions"), hit("TITLE_NONE", "TITLE_BARE", "DESC_CODE", "DUP_DESC", "DUP_TITLE")), (t("重要但沒有描述", "Important pages with no description"), hit("DESC_NONE", kinds=("home", "product", "page")))],
-        5: [(t("說明太少的產品頁", "Product pages that say too little"), hit("THIN")), (t("產品頁", "Product pages"), kind("product")), (t("服務或一般頁面", "Service or general pages"), kind("page"))],
-        7: [(t("標題相同的頁", "Pages with the same title"), hit("DUP_TITLE")), (t("站內很少連過去的產品頁或文章", "Product pages or articles with few links to them"), ((p["url"], t("只有 {} 頁連過來", "linked from only {} pages").format(inbound[p["url"].rstrip("/")])) for p in sorted((p for p in ok if p["kind"] in ("product", "article", "page")), key=lambda p: inbound[p["url"].rstrip("/")])))],
+        5: [(t("看不到聯絡資料或營業時間", "Contact details or hours are missing"), hit("CONTACT")), (t("說明太少的產品頁", "Product pages that say too little"), hit("THIN")), (t("產品頁", "Product pages"), kind("product")), (t("服務或一般頁面", "Service or general pages"), kind("page"))],
+        7: [(t("標題相同的頁", "Pages with the same title"), hit("DUP_TITLE")), (t("連到打不開的頁面", "Links to pages that don't open"), hit("LINK")), (t("站內很少連過去的產品頁或文章", "Product pages or articles with few links to them"), ((p["url"], t("只有 {} 頁連過來", "linked from only {} pages").format(inbound[p["url"].rstrip("/")])) for p in sorted((p for p in ok if p["kind"] in ("product", "article", "page")), key=lambda p: inbound[p["url"].rstrip("/")])))],
         8: [(t("AI 介紹公司時最可能引用", "Pages AI is most likely to use when describing the company"), ((p["url"], tr(KIND[p["kind"]])) for p in ok if p["kind"] == "home" or ABOUT.search(p["path"] + p["title"])))],
         9: [(t("現有文章", "Existing articles"), kind("article"))],
     }

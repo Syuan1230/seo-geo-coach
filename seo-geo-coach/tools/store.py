@@ -6,20 +6,20 @@ from datetime import datetime
 from pathlib import Path
 
 import i18n
+import launchers
 from i18n import t, tr
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = "seo-data"
-EMPTY = {"company": "", "brand": [], "sites": [], "type": "", "goal": "", "editor": "", "vendor": "", "market": "", "main_lang": "", "ui": "",
+EMPTY = {"company": "", "brand": [], "sites": [], "type": "", "goal": "", "editor": "", "vendor": "", "market": "", "platform": "", "main_lang": "", "ui": "",
          "industries": [], "page_types": {}, "rules": [], "conflicts": [], "keywords": [], "questions": [], "ask_terms": []}
 TYPES = ("b2b", "shop", "local", "service", "content")
 # 給人看的檔案，檔名跟著介面語言；程式用左邊的代號找
 DOCS = {"company": ("公司資料.md", "company-facts.md"), "audit": ("檢查報告.md", "audit-report.md"), "phrases": ("常見空話.md", "stock-phrases.md"),
-        "panel": ("面板.html", "dashboard.html"), "issues": ("給網站公司的問題清單.md", "issues-for-web-team.md"), "search": ("成效報告.md", "search-report.md"),
-        "handoff": ("交接.md", "handoff.md"), "vendor": ("SEO公司紀錄.md", "agency-log.md")}
-FILES = {"drafts": ("稿件", "drafts"), "collect-pages.html": ("收集頁面.html", "collect-pages.html"),
-         "check-website.bat": ("1-檢查網站.bat", "1-check-website.bat"), "update-dashboard.bat": ("2-更新面板.bat", "2-update-dashboard.bat"),
-         "check-website.command": ("1-檢查網站.command", "1-check-website.command"), "update-dashboard.command": ("2-更新面板.command", "2-update-dashboard.command")}
+        "panel": ("面板.html", "dashboard.html"), "issues": ("給網站公司的問題清單.md", "issues-for-web-team.md"), "search": ("成效報告.md", "search-report.md"), "ai": ("AI搜尋報告.md", "ai-search-report.md"),
+        "handoff": ("交接.md", "handoff.md"), "vendor": ("SEO公司紀錄.md", "agency-log.md"), "moved": ("舊網址檢查.csv", "old-addresses.csv")}
+FILES = {"drafts": ("稿件", "drafts"), "collect": ("收集頁面.html", "collect-pages.html"), "guide": ("使用說明.md", "how-to-use.md")}
+LAUNCHERS = {"check": ("1-檢查網站", "1-check-website"), "panel": ("2-更新面板", "2-update-dashboard")}
 
 
 class NoSite(SystemExit):
@@ -52,6 +52,15 @@ def find():
     raise NoSite(t("還沒有設定網站。先執行：python tools/seo.py setup <網址>", "No website is set up yet. Run: python tools/seo.py setup <address>"))
 
 
+def choose(name):
+    """用網域或資料夾名稱指定網站。"""
+    got = [d for d in site_folders() if name.lower() in d.name.lower()] or ([Path(name)] if (Path(name) / DATA / "site.json").is_file() else [])
+    exact = [d for d in got if d.name.lower() == name.lower().removeprefix("www.")]
+    if len(exact or got) != 1:
+        raise NoSite(t("找不到，或不只一個符合：", "Not found, or more than one match: ") + name + "\n" + "\n".join(f"  {d.name}" for d in site_folders()))
+    os.environ["SEO_DATA"] = str((exact or got)[0].resolve() / DATA)
+
+
 def data_dir():
     d = find()
     d.mkdir(parents=True, exist_ok=True)
@@ -72,6 +81,12 @@ def write(name, obj):
     return f
 
 
+def remove(name):
+    f = data_dir() / name
+    if f.exists():
+        f.unlink()
+
+
 def doc(name):
     """給人看的檔案，用目前介面語言的檔名。"""
     return data_dir() / tr(DOCS[name])
@@ -83,30 +98,30 @@ def saved_ui():
     return i18n.normal(os.environ.get("SEO_UI") or site(False)["ui"] or (note.read_text(encoding="utf-8") if note.exists() else "")) or "zh-TW"
 
 
-def place_files(folder):
-    """把雙擊用的檔案放進網站資料夾；換過語言時，舊檔名改成新檔名，內容不變。"""
-    for base, names in ((folder / DATA, DOCS), (folder, FILES)):
-        for pair in names.values():
-            for old in pair:
-                if old != tr(pair) and (base / old).exists() and not (base / tr(pair)).exists():
-                    (base / old).rename(base / tr(pair))
+def rename(base, pairs):
+    """換過語言時，舊檔名改成新檔名，內容不變。"""
+    for pair in pairs:
+        for old in pair:
+            if old != tr(pair) and (base / old).exists() and not (base / tr(pair)).exists():
+                (base / old).rename(base / tr(pair))
+
+
+def place_files(folder, website=True):
+    """把稿件資料夾和雙擊用的檔案放進網站資料夾。還沒有網站時，不放檢查網站的工具。"""
+    rename(folder / DATA, DOCS.values())
+    rename(folder, [*FILES.values(), *(tuple(n + end for n in pair) for pair in LAUNCHERS.values() for end in (".bat", ".command"))])
     (folder / tr(FILES["drafts"])).mkdir(parents=True, exist_ok=True)
-    for f in (ROOT / "work-folder" / "site").iterdir():
-        if f.suffix == (".command" if os.name == "nt" else ".bat"):
-            continue
-        target = folder / tr(FILES[f.name])
-        if f.suffix == ".html":
-            target.write_text(f.read_text(encoding="utf-8").replace('<html lang="zh-TW">', f'<html lang="{i18n.ui()}">', 1), encoding="utf-8")
-        else:
-            shutil.copy2(f, target)
-        if f.suffix == ".command":
-            target.chmod(0o755)
+    launchers.write(folder, ROOT / "tools" / "seo.py", [(tr(LAUNCHERS[k]), k if k == "panel" else "audit --wait") for k in LAUNCHERS if website or k == "panel"])
+    if website:
+        page = (ROOT / "work-folder" / "collect-pages.html").read_text(encoding="utf-8")
+        (folder / tr(FILES["collect"])).write_text(page.replace('<html lang="zh-TW">', f'<html lang="{i18n.ui()}">', 1), encoding="utf-8")
 
 
 def place_home(work):
     """工作資料夾最外層的說明。"""
-    for f in (ROOT / "work-folder" / ("home-en" if i18n.ui() == "en-US" else "home")).iterdir():
-        shutil.copy2(f, work / f.name)
+    rename(work, [FILES["guide"]])
+    for f in (ROOT / "work-folder" / t("zh", "en")).iterdir():
+        shutil.copy2(f, work / (tr(FILES["guide"]) if f.name == "how-to-use.md" else f.name))
 
 
 def site(required=True):

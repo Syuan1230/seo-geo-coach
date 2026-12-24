@@ -59,8 +59,8 @@ def main():
     before = next((f.read_text(encoding="utf-8") for r in roots for f in [r / NAME / "ui-language.txt"] if f.is_file()), "")
     i18n.use(a.lang or before)
     if is_temporary() and not a.force:
-        print(t("這裡是 AI 的暫存環境，裝了也不會留在使用者的電腦。沒有安裝。\n請改走「AI請先讀這裡.md」的 B：直接讀 SKILL.md 開始使用。\n確定是自己的 Linux 電腦時，才加上 --force。",
-                "This is an AI's temporary space, so nothing installed here would stay on the user's computer. Not installed.\nFollow route B in AI-START-HERE.md and start from SKILL.en.md.\nAdd --force only if this is your own Linux computer."))
+        print(t("這裡是 AI 的暫存環境，裝了也不會留在使用者的電腦。沒有安裝。\n請改走 AI-START-HERE.md 的 B：直接讀 SKILL.md 開始使用。\n確定是自己的 Linux 電腦時，才加上 --force。",
+                "This is an AI's temporary space, so nothing installed here would stay on the user's computer. Not installed.\nFollow route B in AI-START-HERE.en.md and start from SKILL.en.md.\nAdd --force only if this is your own Linux computer."))
         return 2
     if not (SRC / "SKILL.md").is_file():
         print(t("找不到 SKILL.md，壓縮包可能沒有完整解開。沒有安裝。", "SKILL.md is missing. The ZIP may not be fully extracted. Not installed."))
@@ -87,11 +87,10 @@ def main():
         fresh.rename(target)
         print(t("技能已安裝：", "Skill installed: ") + str(target))
 
+    # 用裝好的工具寫出使用說明，並更新原有網站資料夾裡的檔案；同時確認工具能執行
     skill = roots[0] / NAME
-    for f in (SRC / "work-folder" / t("home", "home-en")).iterdir():
-        shutil.copy2(f, work / f.name)
-    r = subprocess.run([sys.executable, str(skill / "tools" / "seo.py"), "--help"], cwd=work, capture_output=True, text=True, encoding="utf-8",
-                       env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1"})
+    r = subprocess.run([sys.executable, str(skill / "tools" / "seo.py"), "ui", i18n.ui()], cwd=work, capture_output=True, text=True, encoding="utf-8",
+                       env={**{k: v for k, v in os.environ.items() if k not in ("SEO_DATA", "SEO_UI")}, "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1"})
     if r.returncode:
         print(t("技能檔案已放好，但工具不能執行：", "The skill files are in place, but the tool does not run:") + "\n" + (r.stderr or r.stdout)[-800:])
         return 1

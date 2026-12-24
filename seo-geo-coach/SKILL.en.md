@@ -6,7 +6,7 @@ This is the English edition of `SKILL.md`. Wherever a file has an `.en.md` versi
 
 This skill holds no company data. Each website keeps its own data in a work folder that you create the first time.
 
-**Not installed yet?** If this file is not under `.agents/skills/` or `.claude/skills/` and the user has just given you the ZIP or folder, follow `AI-START-HERE.md` first, then come back.
+**Not installed yet?** If this file is not under `.agents/skills/` or `.claude/skills/` and the user has just given you the ZIP or folder, follow `AI-START-HERE.en.md` first, then come back.
 
 ## Choose a route
 
@@ -17,6 +17,8 @@ Listen for what the user wants, then read the one file that matches. Don't load 
 | First time, or gives a new address | Set up the website, then start lesson 1 | “First time” below, `core/business-types.en.md` |
 | “Lesson”, “continue”, “I don't know what to do” | Take the next lesson | That lesson in `core/lessons.en.md`, `modules/coach/guide.en.md` |
 | “Check my website”, “What's wrong with this page?” | Check the site or page, then pick one thing | `modules/audit/guide.en.md` |
+| “Where do I change this?”, “I can't find it in the admin” | Follow the user's website platform, one step at a time | The matching section of `core/platforms.en.md` |
+| “Traffic dropped”, “Google can't find us”, “We're redesigning”, “changing platform”, “hacked”, “bad review”, “the site won't open”, “someone else has the accounts”, “copied our text”, “several branches”, “no website yet” | Find out what happened first, then act | The matching section of `core/situations.en.md` |
 | “Can AI find us?”, “ChatGPT got it wrong” | Ask the five questions, record them, fix company facts | `modules/geo/guide.en.md` |
 | “Change the title”, “Fix the product page”, “Write an article” | Plan, write, verify, remove AI phrasing, publish | `modules/writing/guide.en.md`, `modules/humanize/guide.en.md` |
 | “This sounds like AI”, “Make it natural”, “Translate this” | Rewrite it the way this company talks | `modules/humanize/guide.en.md` |
@@ -39,7 +41,7 @@ Each lesson has five steps, and each step is one message:
 2. **Show:** Change one real example yourself. Give the before, the after and the reason.
 3. **Together:** Take another page. You supply half and the user fills in the key part.
 4. **Alone:** Take a third page. The user writes first. Say what works, then point out the one most important problem.
-5. **Publish and wrap up:** Confirm the facts, publish, ask the user to say in their own words what they learned, and record progress.
+5. **Publish and wrap up:** Confirm the facts, use `core/platforms.en.md` to say where to paste the text, open the live page to check it, ask the user to say in their own words what they learned, and record progress.
 
 Adapt to the user:
 
@@ -98,8 +100,10 @@ Ask three questions in total, one at a time.
 **When you get the address,** say “I'll look at your website first. It takes about one to three minutes.” Then:
 
 1. Run `python <skill folder>/tools/seo.py setup <address> --ui en-US`. It creates a folder named after the domain, checks the site and drafts the company facts.
-   - If it says the website's protection does not accept the tool, ask the user to open `collect-pages.html` in that folder and follow it, then run `setup` again. If they can't wait, look at the home page and main pages with your own web tool and start the lesson anyway.
-   - No website: see “Without a website” in `core/business-types.en.md`.
+   - **No website yet:** Run `setup --no-site --company NAME --ui en-US`, then read “No website yet” in `core/situations.en.md`. The lessons still work.
+   - **It says some pages are left:** Carry on with what you have, and run `audit` again when there is a pause. It continues where it stopped.
+   - **No network, or files can't be written:** Your app may be running commands in a sandbox. Say that you need to reach the user's website, and run the same command again in the way that asks for their approval.
+   - **It says the website's protection does not accept the tool:** Ask the user to open `collect-pages.html` in that folder and follow it, then run `setup` again. If they can't wait, look at the home page and main pages with your own web tool and start the lesson anyway.
 2. Read the home page, the company page and one or two main products or services yourself, then open `seo-data/company-facts.md`.
 
 **Second message:** Say what you saw in your own words and ask the user to correct it:
@@ -147,9 +151,9 @@ For a local shop, spend ten minutes on its Google Business Profile before lesson
 
 ## Picking up where you left off
 
-- **Find the website folder:** If the current folder contains `seo-data/`, use it. If the work folder holds several websites, ask which one.
-- **Read `seo-data/handoff.md` first** if it exists, then `progress.json`. If the handoff has unfinished work, continue that and confirm the next step in one sentence. Otherwise continue from the first lesson the user can't yet do alone.
-- **At the start:** Spend a minute checking whether the last change went live. If `agency-log.md` exists, see whether anything is due.
+- **Run `status` first.** It prints the handoff, lesson progress, last check, agency log and missing settings in one go. Then read `company-facts.md`. If the work folder holds several websites, ask which one and add `--site <domain>`. Without Python, read `seo-data/handoff.md` and `progress.json` yourself.
+- **If the handoff has unfinished work, continue that** and confirm the next step in one sentence. Otherwise continue from the first lesson the user can't yet do alone.
+- **At the start:** Spend a minute with `page` to check whether the last change went live. It lists what differs from the last check. If something in the agency log is due, mention it.
 - **No files:** Ask the user to paste their last progress card. If they have none, ask what they remember.
 
 Where files can't be saved, give this card at the end of each session or whenever you suggest a new chat, and ask the user to paste it into the next one:
@@ -171,20 +175,24 @@ Next time, start from:
 
 ## Tools
 
-They need Python 3.9 or later and no packages. **Run them in the website's folder** and use the full path to this skill folder. On Windows, use `py -3` if `python` does nothing. On a Mac, use `python3`.
+They need Python 3.9 or later and no packages. **Run them in the website's folder** and use the full path to this skill folder. On Windows, use `py -3` if `python` does nothing. On a Mac, use `python3`. If neither works, `AI-START-HERE.en.md` says where to find the Python that comes with some apps.
 
 | Command | What it does |
 |---|---|
-| `setup <address> [other language addresses] --ui en-US` | First time: creates the folder, checks the site, drafts company facts |
+| `setup <address> [other language addresses] --ui en-US` | First time: creates the folder, checks the site, drafts company facts. No website: `--no-site --company NAME` |
+| `status` | Picking up again: where things stand, handoff, next step |
 | `site`, `rule`, `keyword`, `question` | Company settings, red lines, search terms for each page, five questions for AI |
-| `audit` | Checks the whole site, compares with last time, updates the dashboard. Samples evenly above 300 pages |
-| `page <address>`, `brief <address>` | Checks one page; gathers its current state, terms and confirmed facts before a rewrite |
+| `audit` | Checks the whole site, compares with last time, updates the dashboard. Runs for about 90 seconds at a time, so run it again if pages are left, or add `--wait` to finish in one go. Samples evenly above 300 pages |
+| `page <address>`, `brief <address>` | Checks one page and compares it with last time; gathers its current state, terms and confirmed facts before a rewrite |
+| `links <address>` | Who links to this page, and which pages mention it without linking |
+| `moved [--from LIST]` | After a redesign or move, shows where each old address goes now and writes a redirect list for the web team |
 | `pick <lesson>` | Pages that suit the lesson |
 | `check <draft> --before <old draft>` | Finds risky wording, AI phrasing and unconfirmed terms, and checks that model numbers and figures didn't change |
 | `voice` | Counts the stock phrases this website uses most |
 | `term "name" --en … --avoid "…" --source "who confirmed it"` | Saves a confirmed trade term. For unconfirmed ones use `--seen` and `--ask` |
 | `fact "item" "value" --source "who confirmed it"` | Saves a confirmed fact |
-| `gsc <export>`, `ai --tool … --question …` | Reads Search Console data; records AI answers |
+| `gsc <export>`, `gsc --demo` | Reads the Performance or Generative AI export from Search Console; practice data when there is none yet |
+| `ai --tool … --question …` | Records AI answers |
 | `lesson <number> --state <0–4> --evidence "…"` | Records learning progress |
 | `handoff`, `panel` | Issue list for the web team; updates `seo-data/dashboard.html` |
 | `ui en-US`, `ui zh-TW` | Changes the interface language, including file names, reports and the dashboard |
@@ -200,7 +208,7 @@ See `--help` for all options. You run these. Don't ask the user to type commands
 
 Work through this order, one thing at a time:
 
-1. Pages on important topics that have a title but no content, don't open, or are set to stay out of search
+1. Important pages that don't open, are set to stay out of search, or have a title but no content
 2. Claims nobody can prove, and figures that contradict each other
 3. Titles that are only a brand or model number, or repeat across pages
 4. Product or service information that isn't enough to decide with
@@ -214,7 +222,7 @@ Work through this order, one thing at a time:
 - AI phrasing is gone, and model numbers, figures and conditions match the original. Terms use the confirmed wording throughout.
 - It doesn't compete with another page for the same topic.
 - Say “done” only when you have seen the change on the live page.
-- End with the next step. If you don't know what the user's website editor looks like, ask. Don't invent button names.
+- End with the next step. Use `core/platforms.en.md` for where to change things. If it isn't there, ask for a screenshot. Don't invent button names.
 
 Ask the user before you send a message, change the website, delete files or send data to another service.
 

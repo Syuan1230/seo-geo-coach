@@ -108,7 +108,7 @@ After each lesson, update the handoff and use the rules in `SKILL.en.md` to deci
 - **Compare the monthly report:** Use the five questions in `modules/vendor/guide.en.md` on the latest report, and find the one question most worth asking.
 - **Pass:** The user can separate what they saw from what they think caused it, and picks one thing to do.
 
-**No access yet, or very little data:** Say plainly that it is too early to conclude anything and go to lesson 7, or practise with the sample data in the seo-coach dashboard. See `modules/coach/guide.en.md`.
+**No access yet, or very little data:** Say plainly that it is too early to conclude anything and go to lesson 7, or run `gsc --demo` and practise with data from an invented bakery.
 
 ---
 
@@ -133,7 +133,7 @@ After each lesson, update the handoff and use the rules in `SKILL.en.md` to deci
 - **Show:** Record three things separately: whether it mentioned the company, whether it cited the website, and whether anything was wrong. Save them with `ai`.
 - **Together:** Ask all five questions in two other AI tools. See `modules/geo/guide.en.md`.
 - **Alone:** From a mistake or a missing mention, find one company fact to fix and list every site where it needs changing.
-- **Look at the numbers:** With access to Search Console, open the generative AI performance report. See section 3 of `modules/geo/guide.en.md`.
+- **Look at the numbers:** With access to Search Console, export the Generative AI performance report and run `gsc` to see which pages AI answers use most. See section 3 of `modules/geo/guide.en.md`.
 - **Pass:** There is a first record of the five questions and one fact to fix. One round isn't a trend.
 
 **Not worth your time:** an llms.txt for Google, chopping articles into fragments, or paying for “guaranteed AI recommendations”.

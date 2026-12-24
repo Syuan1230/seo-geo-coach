@@ -6,8 +6,22 @@ from html.parser import HTMLParser
 CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 KANA = re.compile(r"[\u3040-\u30ff]")
 WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9'’./%-]*")
-VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
-BLOCK = {"p", "div", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "br", "section", "article", "td", "th", "ul", "ol", "table"}
+VOID = {"area", "base", "br", "col", "embed", "frame", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+BLOCK = {"p", "div", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "br", "section", "article", "td", "th", "ul", "ol", "table", "dl", "dt", "dd", "header", "footer", "main", "nav", "aside", "form", "figure", "figcaption", "blockquote", "details", "summary", "option"}
+# 只會出現在 <head> 的標籤。看到別的標籤，就代表內文已經開始（很多網站沒有寫 </head>）
+HEAD = {"html", "head", "title", "meta", "link", "base", "script", "style", "noscript", "noframes", "template"}
+# 每頁都一樣的區塊，和不會顯示成內容的區塊
+FRAME = {"nav", "footer", "aside", "select", "button", "textarea"}
+ROLES = {"navigation", "contentinfo", "search", "menu", "menubar", "dialog", "alertdialog"}
+HIDDEN = {"script", "style", "noscript", "template", "svg", "title"}
+# 網頁沒寫完整時，這些結尾標籤不會關到表格外面；這些標籤遇到同類會自己結束
+WALLS = {"table", "td", "th", "caption", "template", "object"}
+TABLE = {"table", "caption", "thead", "tbody", "tfoot", "tr", "td", "th"}
+AUTO = {"p", "li", "option", "dt", "dd", "tr", "td", "th"}
+INLINE = {"a", "abbr", "b", "bdi", "bdo", "big", "cite", "code", "del", "em", "font", "i", "ins", "kbd", "label", "mark", "q", "s", "samp", "small", "span", "strike", "strong", "sub", "sup", "time", "tt", "u", "var"}
+# 用程式產生畫面的網站，原始碼裡通常只有這種空的容器
+ROOTS = {"root", "app", "__next", "__nuxt", "___gatsby", "app-root", "react-root", "main-app", "q-app"}
+NEEDS_JS = re.compile(r"(?:enable|requires?|turn on|need)[^.]{0,30}javascript|javascript[^.]{0,40}(?:enable|required|disabled)|(?:啟用|開啟|启用|支援)[^。]{0,12}JavaScript|JavaScript[^。]{0,16}(?:啟用|開啟|启用|有効|必須|必要)", re.I)
 
 
 def squash(s):
@@ -40,125 +54,205 @@ def language(declared, text):
 
 
 class Page(HTMLParser):
+    """讀一頁 HTML。真實網頁常常少寫或寫錯標籤，所以照瀏覽器的規則容錯。"""
+
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.lang = self.title = self.description = self.canonical = self.robots = ""
-        self.hreflang, self.h1, self.jsonld, self.links, self.images, self.og = {}, [], [], [], [], {}
-        self.has_main, self.scripts = False, 0
-        self._stack, self._title, self._h1, self._ld, self._main, self._body = [], None, None, None, [], []
+        self.lang = self.title = self.description = self.canonical = self.robots = self.generator = ""
+        self.hreflang, self.h1, self.jsonld, self.links, self.images, self.og, self.outline = {}, [], [], [], [], {}, []
+        self.viewport, self.root, self.scripts, self.noscript, self.late, self.fields = False, False, 0, "", set(), 0
+        self._stack, self._open, self._head = [], {}, True
+        self._title = self._ld = self._heading = None
+        self._main, self._body, self._side, self._frame = [], [], [], []
 
-    def _inside(self, *tags):
-        return any(t in tags for t in self._stack)
+    def _in(self, *names):
+        return any(self._open.get(n) for n in names)
 
-    def _frame(self):
+    def _pop(self):
+        for n in self._stack.pop():
+            self._open[n] -= 1
+
+    def _framed(self):
         """選單、頁首、頁尾這類每頁都一樣的區塊。"""
-        return self._inside("nav", "footer", "aside", "select", "button") or (self._inside("header") and not self._inside("main", "article"))
+        return self._in("frame") or self._in("header") and not self._in("main", "article")
 
     def handle_starttag(self, tag, attrs):
         a = {k: (v or "") for k, v in attrs}
+        if tag not in HEAD and not self._in("template", "noscript"):
+            self._head = False
         if tag == "html":
-            self.lang = a.get("lang", "")
+            self.lang = self.lang or a.get("lang", "")
+        elif self._in("template", "noscript"):
+            pass
         elif tag == "meta":
-            name = a.get("name", "").lower()
-            if name == "description":
-                self.description = squash(a.get("content"))
-            elif name in ("robots", "googlebot"):
-                self.robots = (self.robots + " " + a.get("content", "").lower()).strip()
-            if a.get("property", "").startswith("og:"):
-                self.og.setdefault(a["property"][3:], squash(a.get("content")))
+            self._meta(a)
         elif tag == "link":
             rel = a.get("rel", "").lower().split()
             if "canonical" in rel:
-                self.canonical = a.get("href", "")
+                self.canonical = self.canonical or a.get("href", "").strip()
+                self._place("canonical")
             if "alternate" in rel and a.get("hreflang"):
-                self.hreflang[a["hreflang"].lower()] = a.get("href", "")
-        elif tag == "title" and not self.title and not self._inside("svg"):
+                self.hreflang[a["hreflang"].lower()] = a.get("href", "").strip()
+                self._place("hreflang")
+        elif tag == "title" and not self.title and not self._in("svg"):
             self._title = []
-        elif tag == "h1":
-            self._h1 = []
+        elif tag in ("h1", "h2", "h3"):
+            self._heading = (tag, [])
         elif tag == "script":
             if "ld+json" in a.get("type", ""):
                 self._ld = []
             else:
                 self.scripts += 1
-        elif tag == "main":
-            self.has_main = True
-        elif tag == "a" and a.get("href"):
-            self.links.append((a["href"], not self._frame()))
-        elif tag == "img" and not self._frame():
-            src = a.get("data-lazy-src") or a.get("data-src") or a.get("src", "")
-            if not src.startswith("data:") and a.get("width") not in ("0", "1") and a.get("height") not in ("0", "1"):
-                self.images.append((src, a.get("alt")))
+        elif tag in ("a", "area") and a.get("href") or tag == "frame" and a.get("src"):
+            self.links.append(((a.get("href") or a["src"]).strip(), not self._framed()))
+        elif tag == "textarea" or tag == "input" and a.get("type", "text").lower() in ("text", "email", "tel", "number", "date"):
+            self.fields += 1
+        elif tag == "img":
+            if self._heading:
+                self._heading[1].append(a.get("alt", ""))
+            if not self._framed():
+                src = a.get("data-lazy-src") or a.get("data-src") or a.get("data-original") or a.get("src", "")
+                small = {a.get("width"), a.get("height")} & {"0", "1"}
+                if not src.startswith("data:") and not small and a.get("aria-hidden") != "true" and a.get("role") not in ("presentation", "none"):
+                    self.images.append((src, a.get("alt")))
+        if tag in ROOTS or a.get("id") in ROOTS:
+            self.root = True
         if tag in BLOCK:
             self._add("\n")
         if tag not in VOID:
-            self._stack.append(tag)
+            if tag in AUTO and self._stack and tag in self._stack[-1]:
+                self._pop()
+            names = {tag} | ({"frame"} if tag in FRAME or a.get("role", "").lower() in ROLES else set())
+            self._stack.append(names)
+            for n in names:
+                self._open[n] = self._open.get(n, 0) + 1
+
+    def _place(self, name):
+        """內文開始後才出現的設定，Google 可能不採用。"""
+        if not self._head:
+            self.late.add(name)
+
+    def _meta(self, a):
+        name, content = a.get("name", "").lower(), squash(a.get("content"))
+        if name == "description":  # 佈景和外掛各輸出一次時，取第一個有內容的
+            self.description = self.description or content
+            self._place(name)
+        elif name in ("robots", "googlebot"):
+            self.robots = (self.robots + " " + content.lower()).strip()
+            self._place("robots")
+        elif name == "viewport":
+            self.viewport = self.viewport or bool(re.search(r"width|initial-scale", content))
+        elif name == "generator":
+            self.generator = squash(self.generator + " " + content)
+        if a.get("property", "").startswith("og:"):
+            self.og.setdefault(a["property"][3:], content)
+
+    def handle_startendtag(self, tag, attrs):
+        """<div /> 在 HTML 裡不算結束，照瀏覽器當成開始。SVG 裡的例外。"""
+        self.handle_starttag(tag, attrs)
+        if self._in("svg") and tag not in VOID:
+            self.handle_endtag(tag)
 
     def handle_endtag(self, tag):
         if tag == "title" and self._title is not None:
             self.title, self._title = squash("".join(self._title)), None
-        elif tag == "h1" and self._h1 is not None:
-            self.h1.append(squash("".join(self._h1)))
-            self._h1 = None
+        elif self._heading and tag == self._heading[0]:
+            name, text = tag, squash("".join(self._heading[1]))
+            self._heading = None
+            if text:
+                self.outline.append((name, text))
+                if name == "h1":
+                    self.h1.append(text)
         elif tag == "script" and self._ld is not None:
             self.jsonld.append("".join(self._ld))
             self._ld = None
+        if tag == "head":
+            self._head = False
         if tag in BLOCK:
             self._add("\n")
-        if tag in self._stack:
-            while self._stack and self._stack.pop() != tag:
-                pass
+        if tag in ("html", "body", "head") or not self._open.get(tag):
+            return
+        walls = {"table", "template"} if tag in TABLE else WALLS
+        for names in reversed(self._stack):
+            if tag in names:
+                break
+            if names & walls or tag in INLINE and not names & INLINE:
+                return  # 寫錯位置的結尾標籤，不能關掉外層的區塊
+        while tag not in self._stack[-1]:
+            self._pop()
+        self._pop()
 
     def _add(self, s):
-        if self._inside("script", "style", "noscript"):
+        if self._in("noscript"):
+            self.noscript += s
+        if self._in(*HIDDEN) or self._head or self._heading and self._heading[0] == "h1":
             return
-        if self._inside("h1", "title", "template", "svg"):
+        if self._framed():
+            (self._side if self._in("aside") and not self._in("nav", "footer", "header") else self._frame).append(s)
             return
-        if self._inside("main") and not self._inside("nav"):
+        self._body.append(s)
+        if self._in("main"):
             self._main.append(s)
-        if not self._inside("head") and not self._frame():
-            self._body.append(s)
 
     def handle_data(self, data):
         if self._title is not None:
             self._title.append(data)
-        if self._ld is not None:
+        elif self._ld is not None:
             self._ld.append(data)
             return
-        if self._h1 is not None:
-            self._h1.append(data)
+        elif self._head and data.strip() and not self._in(*HIDDEN):
+            self._head = False
+        if self._heading:
+            self._heading[1].append(data)
         self._add(data)
+
+    @staticmethod
+    def _lines(parts):
+        return "\n".join(x for x in (squash(x) for x in "".join(parts).split("\n")) if x)
 
     @property
     def main_text(self):
-        """有 <main> 就用它；沒有或是空的，改用扣掉選單和頁尾的整頁內容。"""
-        for part in (self._main, self._body):
-            text = "\n".join(x for x in (squash(x) for x in "".join(part).split("\n")) if x)
-            if text:
-                return text
-        return ""
+        """有 <main> 就用它；裡面幾乎沒東西時，依序改用整頁（扣掉選單和頁尾）、側欄。"""
+        best = self._lines(self._main)
+        for part in (self._body, self._body + ["\n"] + self._side):
+            if (n := count_words(best)) >= 40:
+                break
+            text = self._lines(part)
+            if count_words(text) > n * 3:
+                best = text
+        return best
+
+    @property
+    def frame_text(self):
+        """頁首、選單和頁尾的文字。"""
+        return self._lines(self._frame)
+
+    @property
+    def needs_js(self):
+        return self.root or bool(NEEDS_JS.search(squash(self.noscript)))
 
     @property
     def schema_types(self):
+        """結構化資料的種類。格式錯到讀不出來的，記成 INVALID_JSON。"""
         found = set()
 
         def walk(node):
             if isinstance(node, dict):
-                t = node.get("@type")
-                for x in t if isinstance(t, list) else [t]:
-                    if x:
-                        found.add(x)
-                for v in node.values():
-                    walk(v)
-            elif isinstance(node, list):
+                kind = node.get("@type")
+                found.update(x for x in (kind if isinstance(kind, list) else [kind]) if isinstance(x, str))
+                node = list(node.values())
+            if isinstance(node, list):
                 for v in node:
                     walk(v)
 
         for raw in self.jsonld:
-            try:
-                walk(json.loads(raw))
-            except ValueError:
-                found.add("INVALID_JSON")
+            # 外掛常在前後包註解；字串裡直接換行也很常見，都不影響使用
+            raw = re.sub(r"^\s*(?://\s*)?<!(?:\[CDATA\[|--)|(?://\s*)?(?:\]\]|--)>\s*$", "", raw.strip()).strip().rstrip(";")
+            if raw:
+                try:
+                    walk(json.loads(raw, strict=False))
+                except ValueError:
+                    found.add("INVALID_JSON")
         return sorted(found)
 
 

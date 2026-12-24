@@ -5,12 +5,13 @@ import store
 from i18n import listed, t, tr
 from textkit import CJK, count_words, width
 
+HEALTH = ("涉及醫療效果。不是醫療院所或藥品就不要寫，改說看得到的功能。", "This is a medical claim. Unless you are a clinic or sell medicine, describe a feature people can see.")
 RISKS = [
     ("block", r"[\[［【]\s*(?:待確認|to confirm|TBC)[^\]］】\n]*[\]］】]?|\bTBD\b|\bTODO\b|lorem ipsum", ("還有待確認內容，不能發布。", "Something still needs confirming, so it can't be published.")),
     ("block", r"保證(?:有效|見效|第一|治癒|獲利|賺|瘦|排名)|\bguaranteed? (?:results?|ranking|cure|profit)", ("沒有人能保證結果。改寫實際做法、條件或保固內容。", "Nobody can guarantee results. Describe what you do, the conditions or the warranty.")),
-    ("block", r"\b(?:cures?|heals?|eliminates?|relieves?|prevents?|treats?)\b[^.\n]{0,30}\b(?:pain(?! points?)|disease|cancer|diabetes|sciatica|scoliosis|insomnia|inflammation)", ("涉及醫療效果。不是醫療院所或藥品就不要寫，改說看得到的功能。", "This is a medical claim. Unless you are a clinic or sell medicine, describe a feature people can see.")),
-    ("block", r"(?:治療|治癒|療效|根治|消炎|排毒|預防)[^。\n]{0,8}(?:疾病|癌|糖尿病|高血壓|失眠|疼痛|過敏|發炎)|(?:改善|緩解|消除)[^。\n]{0,6}(?:腰痛|背痛|痠痛|失眠|過敏|疾病)", ("涉及醫療效果。不是醫療院所或藥品就不要寫，改說看得到的功能。", "This is a medical claim. Unless you are a clinic or sell medicine, describe a feature people can see.")),
-    ("block", r"(?:腰痛|肩こり|痛み|不眠|アレルギー)[^。\n]{0,15}(?:軽減|解消|改善|治)", ("日文也不要寫健康效果，改寫看得到的功能。", "Avoid health claims in Japanese too. Describe a feature people can see.")),
+    ("block", r"\b(?:cures?|heals?|eliminates?|relieves?|prevents?|treats?)\b[^.\n]{0,30}\b(?:pain(?! points?)|disease|cancer|diabetes|sciatica|scoliosis|insomnia|inflammation)", HEALTH),
+    ("block", r"(?:治療|治癒|療效|根治|消炎|排毒|預防)[^。\n]{0,8}(?:疾病|癌|糖尿病|高血壓|失眠|疼痛|過敏|發炎)|(?:改善|緩解|消除)[^。\n]{0,6}(?:腰痛|背痛|痠痛|失眠|過敏|疾病)", HEALTH),
+    ("block", r"(?:腰痛|肩こり|痛み|不眠|アレルギー)[^。\n]{0,15}(?:軽減|解消|改善|治)", HEALTH),
     ("fix", r"(?:全台|全國|全球|業界|市場|銷售)(?:第一|唯一|首創|最[^\s，。]{1,3})|(?<!之)第一品牌|最(?:便宜|優質|專業|頂級|強大|完美)", ("要拿得出第三方數據或公開資料才能寫，否則刪掉。", "Keep this only with third-party data or public records. Otherwise delete it.")),
     ("fix", r"\b(?:world[- ]class|best[- ]in[- ]class|cutting[- ]edge|state[- ]of[- ]the[- ]art|unparalleled|industry[- ]leading|leading|premier|ultimate|revolutionary|number one|#1)\b", ("沒有證據的形容詞，換成具體規格或事實。", "An adjective with no proof. Use a specification or a fact.")),
     ("fix", r"業界(?:No\.?1|トップ|最高|最安)|日本一|世界一|No\.?1", ("要有調查機構、期間和範圍才能寫，否則刪掉。", "This needs a named survey, period and scope. Otherwise delete it.")),
@@ -129,7 +130,8 @@ def denied(text, m):
 def check(text):
     out = {"block": [], "fix": [], "style": [], "facts": [], "notes": []}
     cfg = store.site(False)
-    risks = [(l, rx, why, "") for l, rx, why in RISKS] + [(r.get("level", "block"), r["match"], (r["why"], r.get("why_en") or r["why"]), r.get("unless", "")) for r in store.rules(cfg)]
+    clinic = "medical" in cfg["industries"]  # 醫療院所可以談治療，另外照醫療廣告的規則檢查
+    risks = [(l, rx, why, "") for l, rx, why in RISKS if not (clinic and why is HEALTH)] + [(r.get("level", "block"), r["match"], (r["why"], r.get("why_en") or r["why"]), r.get("unless", "")) for r in store.rules(cfg)]
     for level, rx, why, unless in risks:
         if unless and re.search(unless, text, re.I):
             continue

@@ -21,9 +21,11 @@ def table(heads, rows):
     return f'<div class="s"><table><tr>{"".join(f"<th>{e(h)}</th>" for h in heads)}</tr>{"".join(rows)}</table></div>'
 
 
-def next_step(audit, prog, lessons):
-    if not audit:
+def next_step(cfg, audit, prog, lessons):
+    if cfg["sites"] and not audit:
         return t("先檢查網站", "Check the website first"), t("雙擊「1-檢查網站」，或請 AI 執行全站檢查。", "Double-click “1-check-website”, or ask your AI to check the whole site.")
+    if audit and audit.get("left"):
+        return t("把網站檢查完", "Finish the website check"), t(f"還有約 {audit['left']} 頁。雙擊「1-檢查網站」，或請 AI 再執行一次檢查，會接著做。", f"About {audit['left']} pages to go. Double-click “1-check-website” or ask your AI to run the check again. It will continue.")
     for n, l in enumerate(lessons, 1):
         if prog.get("lessons", {}).get(str(n), {}).get("state", 0) < 3:
             return t(f"第 {n} 課：{l['name']}", f"Lesson {n}: {l['name']}"), t(
@@ -39,6 +41,8 @@ def issues(audit):
     change = t(f"和 {e(c['with'])} 比較，修好 <b>{len(c['fixed'])}</b> 筆，新增 <b>{len(c['new'])}</b> 筆。",
                f"Since {e(c['with'])}: <b>{len(c['fixed'])}</b> fixed, <b>{len(c['new'])}</b> new.") if c else t("這次沒有和之前比較。", "No earlier check to compare with.")
     when = t(f"{e(audit['date'])} 檢查 {e(line)}。", f"Checked {e(line)} on {e(audit['date'])}. ")
+    if audit.get("platform"):
+        when += t(f"架站平台：{e(audit['platform'])}。", f"Built with {e(audit['platform'])}. ")
     rows = []
     for code, items in grouped(audit["issues"]):
         pr, name, why, fix, who, lesson = rule(code)
@@ -50,10 +54,10 @@ def issues(audit):
     return f'<section><h2>{t("網站問題", "Website issues")}</h2><p class="m">{when}{change}</p><div class="f">{buttons}</div>{"".join(rows)}</section>'
 
 
-def body(cfg, audit, prog, gsc, geo):
+def body(cfg, audit, prog, gsc, ai, geo):
     lessons = store.lessons()
     company = cfg["company"] or t("我的網站", "My website")
-    head, text = next_step(audit, prog, lessons)
+    head, text = next_step(cfg, audit, prog, lessons)
     parts = [f'<section class="next"><p class="k">{t("下一步", "Next step")}</p><h2>{e(head)}</h2><p>{e(text)}</p></section>']
     if audit:
         parts.append(issues(audit))
@@ -70,8 +74,14 @@ def body(cfg, audit, prog, gsc, geo):
         rows = [f'<tr><td>{e(x["name"])}</td><td>{x["impressions"]:.0f}</td><td>{x["position"]:.1f}</td><td>{e(x["owner"] or t("尚未分配", "Not assigned"))}</td></tr>' for x in gsc["near"][:8]]
         note = t(f"{gsc['date']} 分析。非品牌點擊 {gsc['nonbrand_clicks']:.0f}，品牌點擊 {gsc['brand_clicks']:.0f}。", f"Data from {gsc['date']}. Non-brand clicks: {gsc['nonbrand_clicks']:.0f}. Brand clicks: {gsc['brand_clicks']:.0f}. ")
         note += t("資料量小，先當線索。", "There is little data, so treat it as a hint.") if gsc["small"] else ""
+        if (x := gsc.get("trend")) and x["now"] is not None and x["before"] is not None:
+            note += t(f"到 {x['to']} 的 28 天有 {x['now']:.0f} 次點擊，前 28 天 {x['before']:.0f} 次。", f" {x['now']:.0f} clicks in the 28 days to {x['to']}, {x['before']:.0f} in the 28 days before.")
         heads = (t("快到第一頁的查詢", "Queries close to page one"), t("曝光", "Impressions"), t("平均排名", "Position"), t("負責頁面", "Page in charge"))
         parts.append(f'<section><h2>{t("Google 搜尋成效", "Google search results")}</h2><p class="m">{e(note)}</p>{table(heads, rows)}</section>')
+    if ai:
+        rows = [f'<tr><td>{e(x["name"].split("//")[-1])}</td><td>{x["impressions"]:.0f}</td><td>{x["clicks"]:.0f}</td></tr>' for x in ai["pages"][:8]]
+        note = t(f"{ai['date']} 分析 Search Console 的生成式 AI 報表：{ai['impressions']:.0f} 次曝光、{ai['clicks']:.0f} 次點擊。只算 Google 搜尋裡的 AI。", f"Generative AI report from Search Console, read on {ai['date']}: {ai['impressions']:.0f} impressions and {ai['clicks']:.0f} clicks. Covers AI inside Google Search only.")
+        parts.append(f'<section><h2>{t("Google 的 AI 回答", "Google AI answers")}</h2><p class="m">{e(note)}</p>{table((t("出現最多的頁面", "Pages shown most"), t("曝光", "Impressions"), t("點擊", "Clicks")), rows)}</section>')
     if geo:
         yes, no = t("有", "Yes"), t("沒有", "No")
         rows = [f'<tr><td>{e(g["date"])}</td><td>{e(g["tool"])}</td><td>{e(t("第 {} 題", "Question {}").format(g["question"]))}</td><td>{yes if g["mentioned"] else no}</td><td>{e(g.get("cited") or "—")}</td><td>{e(g.get("wrong") or "—")}</td></tr>' for g in geo[-20:][::-1]]
@@ -95,7 +105,7 @@ def body(cfg, audit, prog, gsc, geo):
 def build():
     cfg, prog = store.site(), store.read("progress.json", {})
     main = i18n.ui()
-    data = (store.read("latest-audit.json", None), prog, store.read("latest-gsc.json", None), store.read("ai-visibility.json", []))
+    data = (store.read("latest-audit.json", None), prog, store.read("latest-gsc.json", None), store.read("latest-ai-search.json", None), store.read("ai-visibility.json", []))
     views = []
     for lang in i18n.LANGS:
         with i18n.using(lang):

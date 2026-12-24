@@ -1,15 +1,18 @@
-"""分析 Search Console 匯出的 ZIP 或 CSV。不用 API，也不用登入。"""
+"""分析 Search Console 匯出的 ZIP、Excel 或 CSV。不用 API，也不用登入。"""
 import csv
 import io
 import re
 import zipfile
+from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
+from xml.etree import ElementTree
 
 import store
 from i18n import t
 
 HEAD = {"clicks": r"click|點擊|点击|クリック", "impressions": r"impression|曝光|展示|表示回数", "position": r"position|排名|順位|掲載"}
+KINDS = [("page", r"page|網頁|网页|ページ"), ("query", r"quer|查詢|查询|クエリ"), ("date", r"^(?:date|日期|日付)")]
 
 
 def number(s):
@@ -20,44 +23,76 @@ def number(s):
         return 0.0
 
 
+def day(s):
+    """2026-12-01、2026/12/1，或 Excel 存成數字的日期。"""
+    if m := re.match(r"\s*(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})", s):
+        return date(*map(int, m.groups()))
+    return date(1899, 12, 30) + timedelta(int(float(s))) if re.fullmatch(r"\d{5}(?:\.0)?", s.strip()) else None
+
+
+def excel(z):
+    """只用內建套件讀 xlsx 的每一張表。"""
+    def xml(name):
+        return ElementTree.fromstring(z.read(name))
+
+    def text(node):
+        return "".join(x.text or "" for x in node.iter() if x.tag.endswith("}t"))
+
+    shared = [text(x) for x in xml("xl/sharedStrings.xml")] if "xl/sharedStrings.xml" in z.namelist() else []
+    for name in sorted(n for n in z.namelist() if re.match(r"xl/worksheets/sheet\d+\.xml$", n)):
+        rows = []
+        for r in (x for x in xml(name).iter() if x.tag.endswith("}row")):
+            row = {}
+            for c in r:
+                col = 0
+                for ch in re.match(r"[A-Z]*", c.get("r", "")).group(0):
+                    col = col * 26 + ord(ch) - 64
+                v = next((x.text or "" for x in c if x.tag.endswith("}v")), "")
+                row[col - 1 if col else len(row)] = shared[int(v)] if c.get("t") == "s" and v else text(c) if c.get("t") == "inlineStr" else v
+            rows.append([row.get(i, "") for i in range(max(row, default=-1) + 1)])
+        yield name, rows
+
+
 def tables(path):
     path = Path(path)
-    if path.suffix.lower() == ".zip":
+    if path.suffix.lower() in (".zip", ".xlsx"):
         with zipfile.ZipFile(path) as z:
+            if "xl/workbook.xml" in z.namelist():
+                yield from excel(z)
             for n in z.namelist():
                 if n.lower().endswith(".csv"):
-                    yield n, z.read(n)
+                    yield n, list(csv.reader(io.StringIO(z.read(n).decode("utf-8-sig", "replace"))))
     else:
-        yield path.name, path.read_bytes()
+        yield path.name, list(csv.reader(io.StringIO(path.read_bytes().decode("utf-8-sig", "replace"))))
 
 
 def load(path):
-    out = {"query": [], "page": [], "previous": {}}
-    for name, raw in tables(path):
-        rows = list(csv.reader(io.StringIO(raw.decode("utf-8-sig", "replace"))))
-        if len(rows) < 2 or len(rows[0]) < 4:
+    out = {"query": [], "page": [], "date": [], "ranked": False}
+    for name, rows in tables(path):
+        if len(rows) < 2 or len(rows[0]) < 2:
             continue
         head = rows[0]
         # 點閱率的欄名在部分語言也含「點」，所以先排除
         cols = {k: [i for i, h in enumerate(head) if i and re.search(rx, h, re.I) and not re.search(r"CTR|點閱|点击率|クリック率|rate", h, re.I)] for k, rx in HEAD.items()}
-        if not cols["clicks"] or not cols["impressions"]:
+        if not cols["impressions"]:
             continue
-        first = head[0]
-        kind = "page" if re.search(r"page|網頁|网页|ページ", first, re.I) or rows[1][0].startswith("http") else "query" if re.search(r"quer|查詢|查询|クエリ", first, re.I) else None
-        if not kind:
-            continue
-        for r in rows[1:]:
+        out["ranked"] |= bool(cols["position"])
+        kind = "page" if rows[1][0].startswith("http") else next((k for k, rx in KINDS if re.search(rx, head[0], re.I)), None)
+        for r in rows[1:] if kind else ():
             if len(r) < len(head):
                 continue
-            out[kind].append({"name": r[0], "clicks": number(r[cols["clicks"][0]]), "impressions": number(r[cols["impressions"][0]]),
-                              "position": number(r[cols["position"][0]]) if cols["position"] else 0,
-                              "prev": {"clicks": number(r[cols["clicks"][1]]), "impressions": number(r[cols["impressions"][1]])} if len(cols["clicks"]) > 1 and len(cols["impressions"]) > 1 else None})
+            one = {"name": r[0], "clicks": number(r[cols["clicks"][0]]) if cols["clicks"] else 0, "impressions": number(r[cols["impressions"][0]]), "position": number(r[cols["position"][0]]) if cols["position"] else 0,
+                   "prev": {"clicks": number(r[cols["clicks"][1]]), "impressions": number(r[cols["impressions"][1]])} if len(cols["clicks"]) > 1 and len(cols["impressions"]) > 1 else None}
+            if kind != "date":
+                out[kind].append(one)
+            elif d := day(r[0]):
+                out["date"].append({**one, "day": d})
     return out
 
 
 def brand_pattern():
     """公司名和品牌的各種寫法。沒設定就用網域名稱。"""
-    s = store.site()
+    s = store.site(False)
     names = [*s["brand"], s["company"], *(urlsplit(x).netloc.removeprefix("www.").split(".")[0] for x in s["sites"])]
     return re.compile("|".join(re.escape(n).replace(r"\ ", r"\s*") for n in names if n) or r"(?!)", re.I)
 
@@ -65,7 +100,7 @@ def brand_pattern():
 def owner(query):
     q = query.lower()
     best = None
-    for item in store.site()["keywords"]:
+    for item in store.site(False)["keywords"]:
         for term in item["terms"]:
             words = term.lower().split()
             hit = sum((w.rstrip("s") or w) in q for w in words)
@@ -74,11 +109,31 @@ def owner(query):
     return best[1] if best else ""
 
 
-def analyze(path):
-    d = load(path)
+def trend(days):
+    """最近 28 天和前 28 天、去年同期比，並找出掉最多的那一週。"""
+    days = sorted(days, key=lambda x: x["day"])
+    if len(days) < 56:
+        return None
+    by, last = {x["day"]: x for x in days}, days[-1]["day"]
+
+    def total(end, n, k="clicks"):
+        got = [by[d][k] for d in (end - timedelta(i) for i in range(n)) if d in by]
+        return sum(got) if len(got) > n * 0.8 else None
+
+    weeks = [(end, total(end - timedelta(7), 7), total(end, 7)) for end in (last - timedelta(i) for i in range(len(days) - 14))]
+    falls = [(b / a - 1, end) for end, a, b in weeks if a and b is not None and a >= 20 and b < a * 0.7]
+    worst = min(falls, default=None)
+    return {"to": str(last), "now": total(last, 28), "before": total(last - timedelta(28), 28), "year": total(last - timedelta(364), 28), "now_seen": total(last, 28, "impressions"), "before_seen": total(last - timedelta(28), 28, "impressions"),
+            "fall": {"from": str(worst[1] - timedelta(6)), "to": str(worst[1]), "change": worst[0]} if worst else None}
+
+
+def analyze(path, save=True):
+    d = path if isinstance(path, dict) else load(path)
     if not d["query"] and not d["page"]:
-        raise SystemExit(t("檔案裡找不到查詢或網頁資料。請在 Search Console「成效」頁按「匯出」，選 CSV，再把整個 ZIP 給我。",
-                           "The file has no queries or pages. In Search Console, open Performance, choose Export and CSV, then give me the whole ZIP."))
+        raise SystemExit(t("檔案裡找不到查詢或網頁資料。請在 Search Console「成效」頁按「匯出」，選 Excel 或 CSV，再把整個檔案給我。",
+                           "The file has no queries or pages. In Search Console, open Performance, choose Export and pick Excel or CSV, then give me the whole file."))
+    if not d["query"] and not d["ranked"]:
+        return ai_search(d, save)
     q, own = d["query"], brand_pattern()
     brand = [x for x in q if own.search(x["name"])]
     other = [x for x in q if not own.search(x["name"])]
@@ -93,12 +148,63 @@ def analyze(path):
     r = {"date": store.now(), "queries": len(q), "impressions": total, "clicks": sum(x["clicks"] for x in q),
          "brand_clicks": sum(x["clicks"] for x in brand), "nonbrand_clicks": sum(x["clicks"] for x in other),
          "small": total < 300, "near": [{**x, "owner": owner(x["name"])} for x in near], "low_ctr": low, "moved": moved,
-         "pages": sorted(d["page"], key=lambda x: -x["impressions"])[:20]}
-    store.write("latest-gsc.json", r)
+         "pages": sorted(d["page"], key=lambda x: -x["impressions"])[:20], "trend": trend(d["date"])}
+    if save:
+        store.write("latest-gsc.json", r)
     return r
 
 
+def ai_search(d, save=True):
+    """「生成式 AI 成效報表」的匯出檔：只有網頁、國家、日期、裝置，沒有查詢字和排名。"""
+    whole = d["date"] or d["page"]
+    r = {"date": store.now(), "ai": True, "impressions": sum(x["impressions"] for x in whole), "clicks": sum(x["clicks"] for x in whole),
+         "from": str(min(x["day"] for x in d["date"])) if d["date"] else "", "to": str(max(x["day"] for x in d["date"])) if d["date"] else "",
+         "pages": sorted(d["page"], key=lambda x: -x["impressions"])[:20], "trend": trend(d["date"])}
+    if save:
+        store.write("latest-ai-search.json", r)
+    return r
+
+
+def change(now, before):
+    if now is None or not before:
+        return ""
+    return t(f"（{now / before - 1:+.0%}）", f" ({now / before - 1:+.0%})")
+
+
+def trend_lines(x, clicks=True):
+    """和前 28 天、去年同期比，以及掉最多的一週。"""
+    if not x:
+        return []
+    L = [t("## 走勢", "## Trend"), ""]
+    if x["now"] is not None and x["before"] is not None:
+        L += [t(f"- 到 {x['to']} 的 28 天：{x['now']:.0f} 次點擊，前 28 天 {x['before']:.0f} 次", f"- 28 days to {x['to']}: {x['now']:.0f} clicks, {x['before']:.0f} in the 28 days before") + change(x["now"], x["before"])] if clicks else []
+        L.append(t(f"- 到 {x['to']} 的 28 天曝光：{x['now_seen']:.0f}，前 28 天 {x['before_seen']:.0f}", f"- Impressions in the 28 days to {x['to']}: {x['now_seen']:.0f}, {x['before_seen']:.0f} before") + change(x["now_seen"], x["before_seen"]))
+    if x["year"] and x["now"] is not None:
+        L.append(t(f"- 去年同期：{x['year']:.0f} 次點擊", f"- Same time last year: {x['year']:.0f} clicks") + change(x["now"], x["year"]))
+    if f := x["fall"]:
+        L.append(t(f"- 掉最多的一週：{f['from']} 到 {f['to']}，比前一週少 {-f['change']:.0%}。先想那幾天網站改了什麼。", f"- Biggest weekly fall: {f['from']} to {f['to']}, down {-f['change']:.0%} on the week before. First ask what changed on the website around then."))
+    return L + [""]
+
+
+def ai_markdown(r):
+    when = t(f"{r['from']} 到 {r['to']}，", f"From {r['from']} to {r['to']}: ") if r["from"] else ""
+    L = [t(f"# Google 的 AI 回答帶來多少人｜{r['date']}", f"# Visitors from Google's AI answers, {r['date']}"), "",
+         when + t(f"{r['impressions']:.0f} 次曝光、{r['clicks']:.0f} 次點擊。", f"{r['impressions']:.0f} impressions and {r['clicks']:.0f} clicks."), "",
+         t("這是「生成式 AI 成效報表」：只算 Google 的 AI 摘要和 AI 模式，不含 Gemini App 和 ChatGPT。點擊從 2026-12-01 才開始記錄，更早的 0 不代表沒有人點。",
+           "This is the Generative AI performance report. It covers AI Overviews and AI Mode in Google Search, not the Gemini app or ChatGPT. Clicks are only recorded from 1 December 2026, so earlier zeros don't mean nobody clicked."), ""]
+    # 點擊從 2026-12-01 才有，兩段都有紀錄才比
+    L += trend_lines(r["trend"], bool(r["to"]) and date.fromisoformat(r["to"]) - timedelta(55) >= date(2026, 12, 1))
+    L += [t("## AI 回答裡最常出現的頁面", "## Pages shown most in AI answers"), "", t("| 網頁 | 曝光 | 點擊 |", "| Page | Impressions | Clicks |"), "|---|---:|---:|"]
+    L += [f"| {urlsplit(x['name']).path or x['name']} | {x['impressions']:.0f} | {x['clicks']:.0f} |" for x in r["pages"][:10]] or ["| | | |"]
+    L += ["", t("## 怎麼用", "## What to do with it"), "", t("- 先打開前三頁，確認數字、條件和聯絡方式都是對的。AI 會照著講。", "- Open the first three pages and check the figures, conditions and contact details. AI repeats them."),
+          t("- 重要頁面沒有出現時，看它有沒有直接回答客人的問題。", "- If an important page is missing, check whether it answers the customer's question directly."),
+          t("- 報表沒有查詢字，想知道是哪些問題，用第 8 課的五題記錄。", "- The report has no queries. Use the five questions from lesson 8 to see which questions bring you up.")]
+    return "\n".join(L)
+
+
 def markdown(r):
+    if r.get("ai"):
+        return ai_markdown(r)
     none = t("沒有符合的項目", "Nothing matches")
     L = [t(f"# Search Console 分析｜{r['date']}", f"# Search Console report, {r['date']}"), "",
          t(f"查詢表共 {r['queries']} 個查詢、{r['impressions']:.0f} 次曝光、{r['clicks']:.0f} 次點擊。", f"The query table has {r['queries']} queries, {r['impressions']:.0f} impressions and {r['clicks']:.0f} clicks."),
@@ -106,6 +212,7 @@ def markdown(r):
          t("Google 會隱藏部分查詢，所以這裡的總和可能比整站數字小。", "Google hides some queries, so these totals can be smaller than the figures for the whole site."), ""]
     if r["small"]:
         L += [t("> 資料量很小，先當線索，不要下結論。", "> There is very little data. Treat it as a hint, not a conclusion."), ""]
+    L += trend_lines(r.get("trend"))
     L += [t("## 快到第一頁的查詢（平均排名 5–20）", "## Queries close to page one (average position 5–20)"), "",
           t("| 查詢 | 曝光 | 點擊 | 平均排名 | 應該由哪頁負責 |", "| Query | Impressions | Clicks | Position | Page in charge |"), "|---|---:|---:|---:|---|"]
     L += [f"| {x['name']} | {x['impressions']:.0f} | {x['clicks']:.0f} | {x['position']:.1f} | {x['owner'] or t('尚未分配', 'Not assigned')} |" for x in r["near"]] or [f"| {none} | | | | |"]
@@ -115,3 +222,16 @@ def markdown(r):
         L += ["", t("## 點擊變化最大的頁面", "## Pages whose clicks changed most"), ""] + [f"- {urlsplit(x['name']).path or x['name']}{t('：', ': ')}{x['prev']['clicks']:.0f} → {x['clicks']:.0f}" for x in r["moved"]]
     L += ["", t("這些是要人工查看的候選，不是一定要改。先選一個，打開頁面和實際搜尋結果再決定。", "These are candidates to look at, not a to-do list. Pick one, open the page and the real search results, then decide.")]
     return "\n".join(L)
+
+
+def demo():
+    """還沒有權限時的練習資料：一家虛構的麵包店。"""
+    rows = t([("小麥日常", 62, 88, 1.2), ("小麥日常 菜單", 18, 41, 1.4), ("台南 鮮奶吐司", 6, 420, 8.3), ("台南 麵包店 推薦", 1, 960, 14.6), ("鮮奶吐司 保存", 2, 610, 7.9), ("貝果 怎麼加熱", 9, 1240, 6.2), ("中西區 早餐", 0, 310, 18.7), ("吐司 冷凍 多久", 0, 540, 9.1), ("無奶油 吐司", 3, 95, 5.4), ("生日蛋糕 台南", 0, 130, 32.0)],
+             [("good day bread", 62, 88, 1.2), ("good day bread menu", 18, 41, 1.4), ("sourdough bakery near me", 6, 420, 8.3), ("best bakery springfield", 1, 960, 14.6), ("how to store sourdough", 2, 610, 7.9), ("how to reheat bagels", 9, 1240, 6.2), ("breakfast downtown", 0, 310, 18.7), ("can you freeze bread", 0, 540, 9.1), ("dairy free loaf", 3, 95, 5.4), ("birthday cake springfield", 0, 130, 32.0)])
+    own = re.compile(t("小麥日常", "good day bread"))
+    q = [{"name": n, "clicks": c, "impressions": i, "position": p, "prev": None} for n, c, i, p in rows]
+    today = date.today()
+    days = [{"name": "", "day": today - timedelta(i), "clicks": 6 if i < 20 else 11, "impressions": 150 if i < 20 else 160, "position": 9, "prev": None} for i in range(90)]
+    r = analyze({"query": q, "page": [], "date": days}, save=False)
+    brand = sum(x["clicks"] for x in q if own.search(x["name"]))
+    return {**r, "brand_clicks": brand, "nonbrand_clicks": r["clicks"] - brand, "near": [x for x in r["near"] if not own.search(x["name"])]}

@@ -3,27 +3,33 @@
 
 第一次
   python tools/seo.py setup <網址> [其他語言的網址]   建立這個網站的資料夾、檢查網站、整理公司資料草稿
+  python tools/seo.py setup --no-site --company 名稱   還沒有網站也能開始，上線後再 setup <網址> --folder 名稱
   python tools/seo.py site --company 名稱 --brand "寫法1,寫法2" --type b2b --goal 詢價 --editor 自己 --industry food
   python tools/seo.py rule "<會出現的字>" --why "<為什麼、改成什麼>" [--unless "<有這個字就沒問題>"]
   python tools/seo.py keyword <頁面路徑> "字1, 字2"    這一頁負責哪些搜尋字
   python tools/seo.py question 1 "<問 AI 的題目>"      第 8 課固定問的五題
 
 平常
-  python tools/seo.py audit [--from 檔案...]          檢查全站，更新面板；--from 使用「收集頁面.html」存的檔案
-  python tools/seo.py page <網址>                     檢查一頁
+  python tools/seo.py status                          現在做到哪裡：課程、上次檢查、交接、等你回答的事
+  python tools/seo.py audit [--from 檔案...] [--wait]  檢查全站，更新面板；沒做完再執行一次會接著做
+  python tools/seo.py page <網址>                     檢查一頁，並和上次檢查比較
   python tools/seo.py brief <網址>                    整理改寫這頁需要的資料
+  python tools/seo.py links <網址>                    誰連到這頁、哪些頁面提到它卻沒連
+  python tools/seo.py moved [--from 檔案]             改版或搬家後，檢查舊網址有沒有轉到對的頁面
   python tools/seo.py pick <課號>                     這一課適合用哪幾頁
   python tools/seo.py check <文字檔> [--before 舊稿]  檢查用詞、AI 腔、術語，並比對事實有沒有變
   python tools/seo.py voice                           統計這個網站最常見的空話
   python tools/seo.py term "<名稱>" --zh … --en … --ja … --avoid "…" --source "誰確認"
   python tools/seo.py term "<名稱>" --seen "<看到的寫法>" --ask "<要問的問題>"
   python tools/seo.py fact "<項目>" "<值>" --source "誰確認"
-  python tools/seo.py gsc <匯出的 ZIP>                分析 Search Console 資料
+  python tools/seo.py gsc <匯出檔>                    分析 Search Console 資料；gsc --demo 是練習資料
   python tools/seo.py ai --tool ChatGPT --question 1 --mentioned yes [--cited 網址] [--wrong 說明]
   python tools/seo.py lesson 1 --state 3 --evidence "…"   0 未開始 1 示範 2 共做 3 獨立 4 七天後仍會
   python tools/seo.py handoff                         產生給 SEO 公司或網站公司的問題清單
   python tools/seo.py panel                           重新產生面板
   python tools/seo.py ui en-US                        換介面語言：zh-TW 或 en-US
+
+有好幾個網站時，切換到那個網站的資料夾，或在最前面加 --site <網域>。
 """
 import argparse
 import re
@@ -41,6 +47,7 @@ for stream in (sys.stdout, sys.stderr):
 import copy_check
 import gsc_report
 import i18n
+import moved
 import panel
 import site_profile
 import site_audit
@@ -51,29 +58,37 @@ HELP_EN = """SEO and GEO coach tools. Works with any website. Needs Python 3.9 o
 
 First time
   python tools/seo.py setup <address> [other language addresses]   create the folder for this website, check it, draft the company facts
+  python tools/seo.py setup --no-site --company NAME   start without a website; later run setup <address> --folder NAME
   python tools/seo.py site --company NAME --brand "spelling 1,spelling 2" --type b2b --goal quote --editor me --industry food
   python tools/seo.py rule "<words to catch>" --why "<why, and what to write instead>" [--unless "<fine if this appears>"]
   python tools/seo.py keyword <page path> "term 1, term 2"   search terms this page is in charge of
   python tools/seo.py question 1 "<question for AI>"         the five fixed questions for lesson 8
 
 Day to day
-  python tools/seo.py audit [--from FILE...]          check the whole site and update the dashboard; --from uses files saved by collect-pages.html
-  python tools/seo.py page <address>                  check one page
+  python tools/seo.py status                          where things stand: lessons, last check, hand-off note, open questions
+  python tools/seo.py audit [--from FILE...] [--wait]   check the whole site and update the dashboard; run it again to continue an unfinished check
+  python tools/seo.py page <address>                  check one page and compare it with the last check
   python tools/seo.py brief <address>                 gather what you need to rewrite this page
+  python tools/seo.py links <address>                 who links to this page, and pages that mention it without linking
+  python tools/seo.py moved [--from FILE]             after a redesign or move, check where the old addresses go now
   python tools/seo.py pick <lesson>                   pages that suit this lesson
   python tools/seo.py check <text file> [--before OLD]   check wording, AI phrasing and terms, and compare facts with the old draft
   python tools/seo.py voice                           count the stock phrases this website uses most
   python tools/seo.py term "<name>" --zh … --en … --ja … --avoid "…" --source "who confirmed it"
   python tools/seo.py term "<name>" --seen "<spelling found>" --ask "<question>"
   python tools/seo.py fact "<item>" "<value>" --source "who confirmed it"
-  python tools/seo.py gsc <exported ZIP>              read Search Console data
+  python tools/seo.py gsc <exported file>             read Search Console data; gsc --demo uses practice data
   python tools/seo.py ai --tool ChatGPT --question 1 --mentioned yes [--cited URL] [--wrong NOTE]
   python tools/seo.py lesson 1 --state 3 --evidence "…"   0 not started, 1 seen a demo, 2 done together, 3 alone, 4 still can after a week
   python tools/seo.py handoff                         list of issues for the SEO agency or web team
   python tools/seo.py panel                           rebuild the dashboard
   python tools/seo.py ui zh-TW                        change the interface language: zh-TW or en-US
+
+With several websites, switch to that website's folder or put --site <domain> first.
 """
 
+# AI App 的指令常在兩分鐘左右被中斷，所以一次最多做這麼久，剩下的下次接著做
+SECONDS = 90
 HOWTO = ("""網站防護不接受這支工具，網站本身沒有壞。改用你自己的瀏覽器收集：
   1. 打開工作資料夾裡的「收集頁面.html」，照畫面操作
   2. 檔案會存到「下載」資料夾
@@ -90,7 +105,7 @@ def split(text):
 
 
 def apply_site(cfg, x):
-    for k in ("company", "goal", "editor", "vendor", "market"):
+    for k in ("company", "goal", "editor", "vendor", "market", "platform"):
         if getattr(x, k, None):
             cfg[k] = getattr(x, k)
     if getattr(x, "type", None):
@@ -115,32 +130,51 @@ def apply_site(cfg, x):
     return cfg
 
 
+def need_site(cfg):
+    if not cfg["sites"]:
+        sys.exit(t("這家公司還沒有網站。網站上線後執行：setup <網址> --folder ", "This company has no website yet. When it is live, run: setup <address> --folder ") + store.data_dir().parent.name)
+
+
 def one_page(url):
     cfg = store.site()
+    need_site(cfg)
     if len(url) > 2 and url[1] == ":":  # Git Bash 會把 /about 改成磁碟路徑
         url = "/" + url.replace("\\", "/").rsplit("/", 1)[-1]
     if not re.match(r"https?://", url):
-        url = cfg["sites"][0] + "/" + url.lstrip("/")
+        url = url if "." in url.split("/")[0] and not url.startswith("/") else cfg["sites"][0] + "/" + url.lstrip("/")
+        url = url if "://" in url else "https://" + url
     site = next((s for s in cfg["sites"] if site_audit.same_site(url, s)), None)
     if not site:
         sys.exit(t("這個網址不屬於目前的網站：", "This address is not part of the current website: ") + listed(cfg["sites"]))
     status, final, html = site_audit.fetch(url)
-    if status in (401, 403, 429):
+    if status in site_audit.REFUSED:
         get = site_audit.collected(cfg["sites"])
         status, final, html = get(url) if get else (0, url, "")
         if status != 200:
             sys.exit(tr(HOWTO) + "\n" + t("只看這一頁的話，也可以直接用瀏覽器打開，把標題、描述和內文貼給 AI。", "For a single page you can also open it in a browser and paste the title, description and text to your AI."))
         print(t(f"（使用 {get.when} 收集的資料，不是即時內容）", f"(Using data collected on {get.when}, not the live page)") + "\n")
+    if status in site_audit.SMALL:
+        sys.exit(site_audit.explain(url, status))
+    last = store.read("latest-audit.json", None) or {}
     p = site_audit.extract(site, url, status, html, cfg, final)
-    return cfg, p, site_audit.check([p], {}, {**cfg, "_sampled": True, "type": ""})
+    site_audit.strip(p, set(last.get("common", {}).get(site, [])))
+    old = next((q for q in last.get("pages", []) if q["status"] == 200 and site_audit.mark(q["url"]) == site_audit.mark(url)), None)
+    return cfg, p, site_audit.check([p], {}, {**cfg, "_sampled": True, "type": ""}), old and {**old, "date": last["date"]}
 
 
-def show_page(p, issues):
+def show_page(p, issues, old=None):
     none, sep = t("沒有", "None"), t("：", ": ")
-    rows = [(t("狀態", "Status"), p["status"] or t("連線失敗", "no connection")), (t("種類", "Kind"), tr(site_profile.KIND[p["kind"]])), (t("標題", "Title"), p["title"] or none),
+    rows = [(t("狀態", "Status"), p["status"]), (t("種類", "Kind"), tr(site_profile.KIND[p["kind"]])), (t("標題", "Title"), p["title"] or none),
             (t("描述", "Description"), p["description"] or none), ("H1", listed(p["h1"]) or none), (t("內文", "Text"), t(f"約 {p['words']} 字", f"about {p['words']} words")),
             (t("結構化資料", "Structured data"), listed(p["schema"]) or none)]
-    print(f"# {p['url']}\n\n" + "\n".join(f"- {k}{sep}{v}" for k, v in rows) + "\n\n" + t("## 要處理的", "## To fix"))
+    print(f"# {p['url']}\n\n" + "\n".join(f"- {k}{sep}{v}" for k, v in rows))
+    heads = [x for x in p["outline"] if x[0] != "h1"]
+    if heads:
+        print("\n" + t("## 小標題", "## Subheadings") + "\n" + "\n".join(("  " if h == "h3" else "") + "- " + x[:80] for h, x in heads[:25]))
+    if old:
+        changed = [f"- {name}{sep}{(old[k] or none)!s:.120} → {(p[k] or none)!s:.120}" for k, name in (("title", t("標題", "Title")), ("description", t("描述", "Description")), ("words", t("字數", "Words"))) if old[k] != p[k] and (k != "words" or abs(old[k] - p[k]) > 5)]
+        print("\n" + t(f"## 和 {old['date']} 的檢查比較", f"## Compared with the check on {old['date']}") + "\n" + ("\n".join(changed) or t("- 標題、描述和字數都沒有變", "- The title, description and word count have not changed")))
+    print("\n" + t("## 要處理的", "## To fix"))
     for code, items in site_audit.grouped(issues):
         pr, name, _, fix, who, _ = site_audit.rule(code)
         print(f"- P{pr} {name}{sep}{tr(items[0]['detail'])}" + t(f"。{fix}（{who}）", f". {fix} ({who})"))
@@ -148,13 +182,24 @@ def show_page(p, issues):
         print(t("- 自動檢查沒有找到問題。內容好不好仍要人工判斷。", "- The automatic check found nothing. A person still has to judge whether the content is good."))
 
 
-def audit(cfg, files=None, limit=0):
+def summary(r, cfg):
+    """寫報告，並印出每一類有幾筆。"""
+    out = store.doc("audit")
+    out.write_text(site_audit.markdown(r, cfg), encoding="utf-8")
+    for code, items in site_audit.grouped(r["issues"]):
+        print(f"P{site_audit.rule(code)[0]}  {len(items):>4}  {site_audit.rule(code)[1]}")
+    if not r["issues"]:
+        print(t("沒有找到問題。內容好不好仍要人工判斷。", "No issues found. A person still has to judge whether the content is good."))
+    return out
+
+
+def audit(cfg, files=None, limit=0, seconds=SECONDS):
     """回傳結果；網站擋住工具而且還沒有收集檔時回傳 None。"""
     try:
         get = site_audit.collected(cfg["sites"], files) if files is not None else None
         if files is not None and not get:
             sys.exit(t("下載資料夾裡找不到收集的檔案。", "No collected file in the Downloads folder.") + "\n" + tr(HOWTO))
-        r = site_audit.run(cfg, get or site_audit.fetch, limit=limit, delay=0 if get else 0.15)
+        r = site_audit.run(cfg, get or site_audit.fetch, limit=limit, delay=0 if get else 0.15, seconds=seconds)
     except site_audit.Blocked:
         get = site_audit.collected(cfg["sites"])
         if not get:
@@ -162,35 +207,42 @@ def audit(cfg, files=None, limit=0):
             return None
         print(t(f"網站防護擋住工具，改用 {get.when} 收集的檔案。", f"The website blocked the tool. Using the file collected on {get.when} instead."))
         r = site_audit.run(cfg, get, limit=limit, delay=0)
-    out = store.doc("audit")
-    out.write_text(site_audit.markdown(r, cfg), encoding="utf-8")
-    for rule, items in site_audit.grouped(r["issues"]):
-        print(f"P{site_audit.rule(rule)[0]}  {len(items):>4}  {site_audit.rule(rule)[1]}")
-    print("\n" + t("報告：", "Report: ") + str(out))
+    if r["platform"] and not cfg["platform"]:
+        cfg["platform"] = r["platform"]
+        store.write("site.json", cfg)
+    out = summary(r, cfg)
+    print("\n" + (t(f"架站平台：{r['platform']}（去哪裡改，見 core/platforms.md）", f"Built with: {r['platform']} (where to change things: core/platforms.en.md)") + "\n" if r["platform"] else "") + t("報告：", "Report: ") + str(out))
+    if r["left"]:
+        print(t(f"這次先檢查 {len(r['pages'])} 頁，還有約 {r['left']} 頁。再執行一次 audit 會接著做完。", f"Checked {len(r['pages'])} pages so far, with about {r['left']} to go. Run audit again to continue."))
     return r
 
 
 def setup(x):
-    first = x.url[0] if "://" in x.url[0] else "https://" + x.url[0]
-    status, final, html = site_audit.fetch(first)
-    if status == 0 and "://" not in x.url[0]:
-        status, final, html = site_audit.fetch("http://" + x.url[0])
-    landed = final if status == 200 else first
-    root_ok = urlsplit(landed).path in ("", "/") or site_audit.fetch(site_audit.origin(landed) + "/")[0] == 200
-    base = site_audit.base_of(landed, root_ok)
-    if status == 200 and landed.rstrip("/") != base:  # 給的是內頁時，另外讀首頁
-        html = site_audit.fetch(base + "/")[2] or html
+    if not x.url and not x.no_site:
+        sys.exit(t("請給網址。還沒有網站就用：setup --no-site --company 名稱", "Give the address. No website yet? Use: setup --no-site --company NAME"))
+    base, status, html = "", 0, ""
+    if x.url:
+        first = x.url[0] if "://" in x.url[0] else "https://" + x.url[0]
+        status, final, html = site_audit.fetch(first)
+        if status in site_audit.SMALL and "://" not in x.url[0] and (plain := site_audit.fetch("http://" + x.url[0]))[0] == 200:
+            status, final, html = plain
+        landed = final if status == 200 else first
+        root_ok = urlsplit(landed).path in ("", "/") or site_audit.fetch(site_audit.origin(landed) + "/")[0] == 200
+        base = site_audit.base_of(landed, root_ok)
+        if status == 200 and landed.rstrip("/") != base:  # 給的是內頁時，另外讀首頁
+            html = site_audit.fetch(base + "/")[2] or html
     where = urlsplit(base)
-    folder = store.home() / re.sub(r"[^\w.-]", "-", x.folder or site_audit.bare(where.netloc) + where.path)
-    if not (folder / store.DATA / "site.json").exists() and status not in (200, 401, 403, 429):
-        sys.exit(t(f"打不開 {first}（狀態 {status or '連線失敗'}）。先確認網址有沒有打錯，再用瀏覽器開開看。沒有建立資料夾。",
-                   f"Could not open {first} (status {status or 'no connection'}). Check the address, then try it in a browser. No folder was created."))
+    name = x.folder or (site_audit.bare(where.netloc) + where.path if base else x.company or t("我的公司", "my-company"))
+    folder = store.home() / (re.sub(r"[^\w.-]+", "-", name).strip("-.") or "site")
+    if base and not (folder / store.DATA / "site.json").exists() and status not in (200, *site_audit.REFUSED):
+        sys.exit(site_audit.explain(first, status) + "\n" + t("沒有建立資料夾。", "No folder was created."))
     (folder / store.DATA).mkdir(parents=True, exist_ok=True)
     store.os.environ["SEO_DATA"] = str(folder / store.DATA)
-    store.place_files(folder)
 
     cfg = {**store.EMPTY, **store.read("site.json", {})}
-    cfg["sites"] = list(dict.fromkeys([*cfg["sites"], base, *(site_audit.base_of(u if "://" in u else "https://" + u) for u in x.url[1:])]))
+    if base:
+        cfg["sites"] = list(dict.fromkeys([*cfg["sites"], base, *(site_audit.base_of(u if "://" in u else "https://" + u) for u in x.url[1:])]))
+    store.place_files(folder, bool(cfg["sites"]))
     home = site_audit.extract(base, base + "/", 200, html, cfg) if status == 200 else None
     if home:
         cfg["main_lang"] = cfg["main_lang"] or home["lang"]
@@ -198,7 +250,7 @@ def setup(x):
     apply_site(cfg, x)
     cfg["ui"] = i18n.ui()
     if not cfg["brand"]:
-        cfg["brand"] = [b for b in dict.fromkeys([cfg["company"], site_audit.bare(urlsplit(base).netloc).split(".")[0]]) if b]
+        cfg["brand"] = [b for b in dict.fromkeys([cfg["company"], site_audit.bare(where.netloc).split(".")[0]]) if b]
     store.write("site.json", cfg)
     unknown = t("還不知道，要問使用者", "not known yet, ask the user")
     print(t("網站資料夾：", "Website folder: ") + f"{folder}\n" + t("公司名稱：", "Company: ") + (cfg["company"] or unknown) + t("｜主要語言：", ". Main language: ") + (cfg["main_lang"] or unknown) + "\n")
@@ -206,20 +258,50 @@ def setup(x):
         others = sorted({site_audit.base_of(v) for v in home["hreflang"].values() if not site_audit.same_site(v, base)} - set(cfg["sites"]))
         if others:
             print(t("看到其他語言的網站：", "Found other language versions: ") + listed(others) + "\n" + t("要一起檢查就執行 site --add-site <網址>，再執行 audit。", "To include them, run site --add-site <address>, then audit.") + "\n")
-    r = audit(cfg, None, x.limit)
-    if not r:
+    if base and not audit(cfg, None, x.limit):
         print("\n" + t("資料夾已建立。收集好頁面後再執行一次 setup，會補上公司資料草稿。", "The folder is ready. Collect the pages, then run setup again to add the draft company facts."))
         print(t("面板：", "Dashboard: ") + str(panel.build()))
         return 3
     f, new = site_profile.draft(cfg)
-    state = t("（草稿，請讀過首頁、公司介紹和主要產品後補完）", " (draft: read the home page, company page and main products, then complete it)") if new else t("（已經有了，沒有覆蓋）", " (already there, not overwritten)")
+    state = t("（已經有了，沒有覆蓋）", " (already there, not overwritten)") if not new else t("（草稿，請讀過首頁、公司介紹和主要產品後補完）", " (draft: read the home page, company page and main products, then complete it)") if base else t("（空白表格，一次問一題再填）", " (blank form: ask one question at a time)")
     print(t("公司資料：", "Company facts: ") + str(f) + state)
-    print(t("常見空話：", "Stock phrases: ") + str(site_profile.voice()) + "\n" + t("面板：", "Dashboard: ") + str(panel.build()))
+    if base:
+        print(t("常見空話：", "Stock phrases: ") + str(site_profile.voice()))
+    print(t("面板：", "Dashboard: ") + str(panel.build()))
+    show_missing(cfg)
+    return 0
+
+
+def show_missing(cfg):
     todo = (("type", ("類型 --type", "type --type")), ("goal", ("成交方式 --goal", "how customers buy --goal")), ("editor", ("誰能改網站 --editor", "who can edit the site --editor")),
             ("keywords", ("每頁負責的字 keyword", "terms for each page: keyword")), ("questions", ("問 AI 的五題 question", "five questions for AI: question")))
-    missing = [tr(n) for k, n in todo if not cfg[k]]
+    missing = [tr(n) for k, n in todo if not cfg[k] and (cfg["sites"] or k not in ("editor", "keywords"))]
     print(t("還沒設定：", "Still to set: ") + listed(missing) if missing else t("設定都齊了。", "Everything is set."))
-    return 0
+
+
+def show_status(cfg, prog):
+    """接續用：一次看完做到哪裡，不用逐一打開檔案。"""
+    a, lessons = store.read("latest-audit.json", None), store.lessons()
+    done = prog.get("lessons", {})
+    print(f"# {cfg['company'] or store.data_dir().parent.name}\n")
+    print(t("- 網站：", "- Website: ") + (listed(cfg["sites"]) or t("還沒有", "none yet")) + (t("｜平台：", ". Built with ") + cfg["platform"] if cfg["platform"] else ""))
+    print(t("- 生意：", "- Business: ") + listed(x for x in (cfg["type"], cfg["goal"], *cfg["industries"]) if x) + (t("｜誰能改網站：", ". Who edits the site: ") + cfg["editor"] if cfg["editor"] else ""))
+    if a:
+        top = [f"{site_audit.rule(c)[1]} {len(i)}" for c, i in site_audit.grouped(a["issues"]) if site_audit.RULES[c][0] == 1]
+        print(t(f"- 上次檢查：{a['date']}，{len(a['pages'])} 頁。優先處理：", f"- Last check: {a['date']}, {len(a['pages'])} pages. Handle first: ") + (listed(top) or t("沒有", "nothing")) + (t(f"。還有約 {a['left']} 頁沒檢查，再執行 audit 會接著做", f". About {a['left']} pages left, run audit again to continue") if a.get("left") else ""))
+    n = next((i for i in range(1, len(lessons) + 1) if done.get(str(i), {}).get("state", 0) < 3), None)
+    for i, l in enumerate(lessons, 1):
+        if (st := done.get(str(i))) and st["state"]:
+            print(t(f"- 第 {i} 課 {l['name']}：{tr(panel.STATES[st['state']])}（{st['date'][:10]}）{st['evidence']}", f"- Lesson {i}, {l['name']}: {tr(panel.STATES[st['state']])} ({st['date'][:10]}) {st['evidence']}"))
+    print(t(f"- 接下來：第 {n} 課 {lessons[n - 1]['name']}", f"- Next: lesson {n}, {lessons[n - 1]['name']}") if n else t("- 十課都會了，做每月檢查", "- All ten lessons are done. Run the monthly check"))
+    if waiting := [w["ask"] for w in cfg["ask_terms"] if w["name"] not in prog.get("terms", {})]:
+        print(t("- 等使用者回答的用語：", "- Terms waiting for an answer: ") + listed(waiting[:5]))
+    for name, title in (("handoff", t("交接", "Hand-off note")), ("vendor", t("SEO 公司紀錄", "Agency log"))):
+        f = store.doc(name)
+        if f.exists():
+            print(f"\n## {title}\n\n" + f.read_text(encoding="utf-8").strip()[-2500:])
+    print("\n" + t("公司資料和已確認的事實：", "Company facts: ") + str(store.doc("company")))
+    show_missing(cfg)
 
 
 def switch(lang):
@@ -232,7 +314,7 @@ def switch(lang):
         store.os.environ["SEO_DATA"] = str(folder / store.DATA)
         cfg = {**store.site(), "ui": i18n.ui()}
         store.write("site.json", cfg)
-        store.place_files(folder)
+        store.place_files(folder, bool(cfg["sites"]))
         if r := store.read("latest-audit.json", None):
             store.doc("audit").write_text(site_audit.markdown(r, cfg), encoding="utf-8")
             site_profile.voice()
@@ -248,15 +330,17 @@ def switch(lang):
 
 def parser():
     ap = argparse.ArgumentParser(description=t(__doc__, HELP_EN), formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--site", dest="which", metavar=t("網域", "DOMAIN"), help=t("有好幾個網站時，指定要用哪一個", "which website to use when there are several"))
     sub = ap.add_subparsers(dest="cmd", required=True)
     u = sub.add_parser("setup")
-    u.add_argument("url", nargs="+")
+    u.add_argument("url", nargs="*")
+    u.add_argument("--no-site", action="store_true", help=t("還沒有網站", "no website yet"))
     u.add_argument("--folder", help=t("資料夾名稱，預設用網域", "folder name, the domain by default"))
     u.add_argument("--ui", choices=list(i18n.LANGS), help=t("介面語言", "interface language"))
     u.add_argument("--limit", type=int, default=0)
     s = sub.add_parser("site")
     for q in (u, s):
-        for n in ("company", "goal", "editor", "vendor", "market", "lang", "brand", "industry"):
+        for n in ("company", "goal", "editor", "vendor", "market", "platform", "lang", "brand", "industry"):
             q.add_argument("--" + n)
         q.add_argument("--type", choices=list(store.TYPES))
         q.add_argument("--add-site", nargs="*")
@@ -275,14 +359,18 @@ def parser():
     q.add_argument("text")
     a = sub.add_parser("audit")
     a.add_argument("--limit", type=int, default=0)
+    a.add_argument("--wait", action="store_true", help=t("不限時間，一次做完", "no time limit, finish in one go"))
     a.add_argument("--from", dest="files", nargs="*", help=t("收集頁面.html 存下來的檔案；不寫檔名就自動找", "files saved by collect-pages.html; found automatically if you give no name"))
-    for n in ("page", "brief"):
+    for n in ("page", "brief", "links"):
         sub.add_parser(n).add_argument("url")
+    sub.add_parser("moved").add_argument("--from", dest="files", nargs="*", default=[], help=t("舊網址清單：文字檔、CSV、Search Console 匯出檔", "list of old addresses: text, CSV or a Search Console export"))
     sub.add_parser("pick").add_argument("number", type=int, choices=range(1, 11))
     c = sub.add_parser("check")
     c.add_argument("file")
     c.add_argument("--before", help=t("改稿前的文字檔", "text file from before the rewrite"))
-    sub.add_parser("gsc").add_argument("file")
+    d = sub.add_parser("gsc")
+    d.add_argument("file", nargs="?")
+    d.add_argument("--demo", action="store_true", help=t("看練習資料", "use practice data"))
     w = sub.add_parser("term")
     w.add_argument("name")
     for n in ("zh", "en", "ja", "avoid", "source", "seen", "ask"):
@@ -301,7 +389,7 @@ def parser():
     f.add_argument("name")
     f.add_argument("value")
     f.add_argument("--source", required=True)
-    for n in ("voice", "handoff", "panel"):
+    for n in ("status", "voice", "handoff", "panel"):
         sub.add_parser(n)
     sub.add_parser("ui").add_argument("lang", choices=list(i18n.LANGS))
     return ap
@@ -310,6 +398,9 @@ def parser():
 def main():
     i18n.use(store.saved_ui())
     x = parser().parse_args()
+    if x.which:
+        store.choose(x.which)
+        i18n.use(store.saved_ui())
     if x.cmd == "ui":
         return switch(x.lang)
     if x.cmd == "setup":
@@ -324,16 +415,30 @@ def main():
         print(copy_check.markdown(r))
         return 1 if r["block"] or r["ask"] else 0
 
+    if x.cmd == "gsc" and (x.demo or not x.file):
+        if not x.demo:
+            sys.exit(t("請給匯出的檔案，或用 gsc --demo 看練習資料。", "Give the exported file, or use gsc --demo for practice data."))
+        return print(t("> 這是練習資料，不是你的網站。\n", "> This is practice data, not your website.\n") + "\n" + gsc_report.markdown(gsc_report.demo()))
+
     cfg, prog = store.site(), store.read("progress.json", {})
+    if x.cmd == "status":
+        return show_status(cfg, prog)
     if x.cmd == "audit":
-        if not audit(cfg, x.files, x.limit):
+        need_site(cfg)
+        if not audit(cfg, x.files, x.limit, 0 if x.wait else SECONDS):
             return 3
         site_profile.draft(cfg)
     elif x.cmd == "page":
-        _, p, issues = one_page(x.url)
-        return show_page(p, issues)
+        _, p, issues, old = one_page(x.url)
+        return show_page(p, issues, old)
+    elif x.cmd == "links":
+        need_site(cfg)
+        return print(site_profile.links(cfg, x.url if "://" in x.url else cfg["sites"][0] + "/" + x.url.lstrip("/")))
+    elif x.cmd == "moved":
+        rows, left = moved.check(cfg, x.files)
+        return print(moved.markdown(rows, left, moved.save(rows)))
     elif x.cmd == "brief":
-        cfg, p, issues = one_page(x.url)
+        cfg, p, issues, _ = one_page(x.url)
         show_page(p, issues)
         terms = [w for k in cfg["keywords"] if k["page"].rstrip("/") == p["path"].rstrip("/") for w in k["terms"]]
         print("\n" + t("## 這頁負責的搜尋字（推測，需用 Search Console 驗證）", "## Search terms for this page (a guess, check with Search Console)") + "\n" + ("\n".join("- " + w for w in terms) or t("- 尚未分配", "- Not assigned")))
@@ -352,8 +457,9 @@ def main():
         out.write_text(site_audit.handoff(r, cfg), encoding="utf-8")
         return print(t("清單：", "List: ") + f"{out}\n" + t("先看過再傳，一次談三類就好。", "Read it before you send it, and raise three groups at most."))
     elif x.cmd == "gsc":
-        md = gsc_report.markdown(gsc_report.analyze(x.file))
-        store.doc("search").write_text(md, encoding="utf-8")
+        found = gsc_report.analyze(x.file)
+        md = gsc_report.markdown(found)
+        store.doc("ai" if found.get("ai") else "search").write_text(md, encoding="utf-8")
         print(md)
     elif x.cmd in ("site", "rule", "keyword", "question"):
         if x.cmd == "site":
@@ -378,7 +484,16 @@ def main():
             cfg["questions"] = (cfg["questions"] + [""] * 5)[:5]
             cfg["questions"][x.number - 1] = x.text
         store.write("site.json", cfg)
-        return print(t("已更新。", "Updated."))
+        print(t("已更新。", "Updated."))
+        if x.cmd in ("site", "rule"):  # 紅線和類型改了，用上次讀到的內容重新比對
+            r, more = site_audit.recheck(cfg)
+            if r:
+                store.doc("audit").write_text(site_audit.markdown(r, cfg), encoding="utf-8")
+                panel.build()
+                if more:
+                    print(t(f"用上次檢查的 {len(r['pages'])} 頁重新比對，多找到 {len(more)} 筆：", f"Checked the {len(r['pages'])} saved pages again and found {len(more)} more:"))
+                    print("\n".join(f"- {site_audit.rule(i['rule'])[1]}{t('：', ': ')}{i['url']}" + t(" — ", ": ") + tr(i["detail"])[:120] for i in more[:6]))
+        return
     elif x.cmd == "ai":
         log = store.read("ai-visibility.json", [])
         log.append({"date": store.now()[:10], "tool": x.tool, "question": x.question, "mentioned": x.mentioned == "yes", "cited": x.cited, "wrong": x.wrong})

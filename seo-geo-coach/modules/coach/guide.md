@@ -38,10 +38,13 @@
 - 不用 `seo-progress.md`。進度統一記在 `seo-data/progress.json`。
 - 不用原版的開場、作者介紹、更新檢查和 GA4 課程，除非使用者問到。
 
-## Search Console 有兩種看法
+## 看 Search Console
 
-1. **第 6 課先用匯出檔。** Search Console 的「成效」頁匯出 CSV，再執行 `python tools/seo.py gsc <ZIP>`。不用設定。
-2. **每週都要看時才裝面板。** 在 `modules/coach/` 執行 `node assets/gsc-tools/gsc.mjs serve`，打開 `http://127.0.0.1:8791/`。需要 Node 18 以上和 Google 的唯讀金鑰，設定看 `references/65-gsc-api-setup.md`。金鑰絕對不要貼進對話。還沒接資料時，可以用面板裡的示範資料練習。
+在「成效」頁按「匯出」，選 Excel 或 CSV，把整個檔案給 AI，由 AI 執行 `python tools/seo.py gsc <檔案>`。不用金鑰，也不用設定。
+
+- **日期選 16 個月，** 才能和去年同期比，也看得出哪一週開始掉。
+- **「生成式 AI 成效報表」** 也用同樣的方式匯出，工具會自己認出來。
+- **還沒有權限或資料時，** 用 `gsc --demo` 練習，裡面是一家虛構麵包店的資料。
 
 ## 遇到問題讀哪份
 
