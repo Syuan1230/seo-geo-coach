@@ -64,14 +64,14 @@ For the coach: fill in only what is in `site.json`, on the page or confirmed by 
   "name": "Good Day Bread",
   "url": "https://example.com/",
   "image": "https://example.com/images/storefront.jpg",
-  "telephone": "+1-512-555-0123",
+  "telephone": "+1-503-555-0123",
   "priceRange": "$3–$14",
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "12 Example Street",
-    "addressLocality": "Austin",
-    "addressRegion": "TX",
-    "postalCode": "78701",
+    "addressLocality": "Portland",
+    "addressRegion": "OR",
+    "postalCode": "97205",
     "addressCountry": "US"
   },
   "openingHoursSpecification": [{

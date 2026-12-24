@@ -74,7 +74,7 @@ You can give a product to a blogger to try. Ask them to say it was a gift and to
 **A letter asking for a link** (fictional example)
 
 > Subject: Thank you for including Good Day Bread, and a small favor
-> Hello, I run Good Day Bread. Thank you for mentioning us in your guide to breakfast in Austin. There isn't a link in the article, so readers may not find our current hours. If it's easy to do, could you link our name to https://example.com/ ? We're open Tuesday to Saturday. The article says Sunday, but we now close that day. Thank you.
+> Hello, I run Good Day Bread. Thank you for mentioning us in your guide to breakfast in Portland. There isn't a link in the article, so readers may not find our current hours. If it's easy to do, could you link our name to https://example.com/ ? We're open Tuesday to Saturday. The article says Sunday, but we now close that day. Thank you.
 
 Start with something useful to them, such as an updated detail. Don't open with SEO. Send one letter, and let it go if there's no reply.
 

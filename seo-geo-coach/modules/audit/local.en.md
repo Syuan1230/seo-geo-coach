@@ -50,8 +50,8 @@ The map and the website help each other. At a minimum:
 
 **A service page outline** (fictional example)
 
-> Title: Air Conditioner Cleaning in Austin, from $89 | CoolAir
-> Opening: We clean wall-mounted and window air conditioners across Austin. One unit takes about 60 minutes. Book for weekdays or Saturdays by texting us the model and a photo, and we'll send a quote the same day.
+> Title: Air Conditioner Cleaning in Leeds, from £60 | CoolAir
+> Opening: We clean wall-mounted and window air conditioners across Leeds and Bradford. One unit takes about 60 minutes. Book for weekdays or Saturdays by texting us the model and a photo, and we'll send a quote the same day.
 > Then: when it's worth doing, steps and time, prices, what to prepare, real photos of our work, common questions, how to book.
 
 ## Keep name, address and phone consistent

@@ -47,7 +47,7 @@ Do them in order. The later ones do little until the earlier ones are done.
 
 Write one standard introduction and use it everywhere:
 
-> **One sentence:** Little Island Pottery is a pottery studio in Portland offering two-hour hand-building sessions and eight-week wheel courses.
+> **One sentence:** Little Island Pottery is a pottery studio in Bristol offering two-hour hand-building sessions and eight-week wheel courses.
 > **Three sentences:** The above, plus “Founded in 2016, with at most six people per class. Pieces are fired in the studio and can be collected or shipped after about three weeks.”
 > **Fact sheet:** official name, other spellings, year founded, address, phone, hours, website, main products, certificates, person in charge
 
