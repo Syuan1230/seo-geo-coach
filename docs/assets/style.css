@@ -141,27 +141,6 @@ p{margin:0;text-wrap:pretty}
 .faq [open] summary::after{transform:rotate(225deg);margin-top:6px}
 .faq details p{padding:0 48px 20px 0;max-width:46em}
 
-/* 文章頁 */
-.hero .one{display:block}
-.hero .one p{max-width:36em}
-.band .read{display:block;max-width:860px}
-.read h2:not(:first-child){margin-top:56px}
-.read h3{margin-top:28px}
-.read>:is(h2,h3)+:is(p,ul,ol){margin-top:12px}
-.read>:is(ul,ol):not(.fixes){padding-inline-start:1.4em}
-.read>:is(ul,ol) li+li{margin-top:8px}
-.terms{width:100%;margin-top:28px;border-collapse:collapse;border-top:3px solid var(--ink);line-height:1.6}
-.terms :is(th,td){padding:14px 16px 14px 0;text-align:start;vertical-align:top;border-bottom:1px solid var(--line)}
-.terms tbody th{width:22%}
-.terms td{width:39%}
-.terms td:nth-child(2){color:var(--pen)}
-.terms b{display:inline-block;font-size:14px;line-height:1.5;background:var(--marker-soft);padding:1px 8px;border-radius:5px}
-.fixes{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:16px}
-.fixes li{background:var(--sheet);border-radius:6px;padding:20px 24px;margin:0!important}
-.fixes del{text-decoration:line-through 3px var(--pen)}
-.fixes ins{display:block;font:26px/1.4 var(--pen-font);color:var(--pen);text-decoration:none;margin:4px 0 8px}
-.fixes p+p{font-size:16px;color:var(--soft)}
-
 .end{background:var(--marker);color:var(--marker-ink)}
 .end p{margin-top:12px;max-width:36em}
 footer{background:var(--marker);color:var(--marker-ink);padding:0 max(5vw,18px) 40px;font-size:15px}
@@ -179,7 +158,6 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
 @media (max-width:700px){
   .course{columns:1}.asks{grid-template-columns:minmax(0,1fr)}
   .top nav{order:3;width:100%}
-  .terms :is(th,td){padding-inline-end:10px;font-size:16px}
   .apps dl{grid-template-columns:minmax(0,1fr)}
   .apps dd{border:0;padding-top:0}.apps dt{padding-bottom:0}
   .serp{transform:none}

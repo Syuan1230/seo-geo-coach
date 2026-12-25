@@ -19,9 +19,10 @@ Read only the section for the user's industry. Do it after setting the industry,
 
 ## Cosmetics and skincare (`cosmetic`)
 
-- **Don't write:** anything that sounds like medicine, such as removes scars, regrows hair, treats acne, kills bacteria, erases wrinkles or medical grade. Also avoid boosts collagen, slims the face and never causes allergies.
-- **You can write:** cleanses, moisturizes, softens, firms, brightens, soothes dryness, exfoliates, softens the look of fine lines. Antibacterial, anti-dandruff and blemish care need test data. In the US, treating dandruff or acne makes the product a drug.
-- **Rewrite:** “Resurfacing serum that erases fine lines” becomes “A light, non-sticky moisturizing serum. Use two drops after washing your face at night.”
+- **Don't write:** anything that sounds like medicine, such as removes scars, regrows hair, treats acne, reduces redness and swelling, kills bacteria, repairs damaged skin, erases wrinkles, removes dark circles or medical grade. Also avoid boosts collagen, prevents hair loss, slims the body or face, reduces cellulite and never causes allergies.
+- **You can write:** cleanses, moisturizes, softens, firms, brightens, soothes dryness, exfoliates, controls oil, evens a dull tone, softens the look of fine lines. Antibacterial, anti-dandruff, blemish care and improving dark circles need test data. In the US, treating dandruff or acne makes the product a drug.
+- **The whole page counts:** the product name, pictures, tags and video are judged together with the text. Copy that only says “moisturizing” can still break the rules next to before-and-after photos of acne scars.
+- **Rewrite:** “Resurfacing serum that erases fine lines” becomes “A light, non-sticky moisturizing serum. Use two drops after washing your face at night.” “Kills bacteria and clears acne scars” becomes “A gel cleanser for oily skin that washes away excess oil.”
 
 ## Clinics, dentists, aesthetic medicine (`medical`)
 
